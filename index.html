@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e9">
+  <meta name="description" content="働くを、計画する。学生のための仕事とお金の管理アプリ。">
+  <title>folio.Arbeit</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="wordmark" href="#home" aria-label="folio.Arbeit ホーム">folio<span>.</span><b>Arbeit</b></a>
+      <div class="topbar-actions">
+        <span class="status-pill"><i></i> ローカル保存</span>
+        <button class="icon-button" id="installButton" type="button" hidden aria-label="アプリをインストール">＋</button>
+      </div>
+    </header>
+
+    <main id="appMain" class="main-content" tabindex="-1">
+      <section class="page active" id="page-home" data-page="home">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">YOUR WORK & MONEY PLANNER</p>
+            <h1>働くを、<br><span class="highlight">計画する。</span></h1>
+            <p class="muted">毎日の仕事も、お金のことも。<br>自分のペースで整えていこう。</p>
+          </div>
+          <div class="mascot-wrap" aria-label="コロン">
+            <div class="mascot" role="img" aria-label="カラフルなコインのキャラクター、コロン">
+              <span class="mascot-eye left"></span><span class="mascot-eye right"></span>
+              <span class="mascot-mouth"></span><span class="mascot-arm arm-left"></span><span class="mascot-arm arm-right"></span>
+            </div>
+            <span class="mascot-name">コロン</span>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>今日のダッシュボード</h2></div><span class="date-chip" id="todayLabel"></span></div>
+        <div class="metric-grid">
+          <article class="metric-card apricot"><span>今月の収入予定</span><strong>¥<b id="incomeTotal">0</b></strong><small>記録した収入の合計</small></article>
+          <article class="metric-card mint"><span>今月の勤務時間</span><strong><b id="hoursTotal">0</b><em>時間</em></strong><small>勤務記録から集計</small></article>
+          <article class="metric-card lavender"><span>今月の支出</span><strong>¥<b id="expenseTotal">0</b></strong><small>記録した支出の合計</small></article>
+          <article class="metric-card pink"><span>貯金残高</span><strong>¥<b id="savingTotal">0</b></strong><small>設定した貯金額</small></article>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>クイックアクセス</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" data-go="work"><span class="quick-icon apricot-bg">＋</span><b>勤務を記録</b><small>働いた時間を入力</small></button>
+          <button class="quick-card" data-go="money"><span class="quick-icon mint-bg">↗</span><b>お金を記録</b><small>収入・支出を管理</small></button>
+          <button class="quick-card" data-go="simulation"><span class="quick-icon lavender-bg">◎</span><b>収入をシミュレーション</b><small>これからの計画を考える</small></button>
+        </div>
+        <div class="note-card"><span class="note-mark">✳</span><div><b>まずは少しずつ。</b><p>勤務先や記録を登録すると、ここにあなたのデータがまとまっていきます。</p></div></div>
+      </section>
+
+      <section class="page" id="page-work" data-page="work">
+        <p class="eyebrow">WORK</p><h1 class="page-title">働くを管理する。</h1><p class="muted">勤務先やシフト、働いた時間をまとめて管理。</p>
+        <div class="panel-card"><div class="panel-title"><h2>勤務記録</h2><span class="tag">準備中</span></div><p class="muted">第一弾では画面とデータ保存の基盤を用意しています。勤務記録機能は次の開発段階で追加します。</p></div>
+      </section>
+
+      <section class="page" id="page-money" data-page="money">
+        <p class="eyebrow">MONEY</p><h1 class="page-title">お金の流れを見える化。</h1><p class="muted">収入・支出・貯金をひとつに。</p>
+        <div class="panel-card"><div class="panel-title"><h2>マネー管理</h2><span class="tag">準備中</span></div><p class="muted">収支の入力・カテゴリ管理・貯金目標は、基盤完成後に順番に実装します。</p></div>
+      </section>
+
+      <section class="page" id="page-simulation" data-page="simulation">
+        <p class="eyebrow">SIMULATION</p><h1 class="page-title">これからを、試算する。</h1><p class="muted">働き方や収入の変化を、わかりやすく整理。</p>
+        <div class="panel-card"><div class="panel-title"><h2>収入シミュレーション</h2><span class="tag">準備中</span></div><p class="muted">税金・扶養・社会保険などは、制度の適用年と公的情報を確認できる形で後続実装します。</p></div>
+      </section>
+
+      <section class="page" id="page-mypage" data-page="mypage">
+        <p class="eyebrow">MY PAGE</p><h1 class="page-title">自分に合わせて整える。</h1><p class="muted">アプリの設定とデータを管理。</p>
+        <div class="panel-card"><h2>データ管理</h2><p class="muted">この端末のブラウザ内に保存します。バックアップ機能は次の開発段階で追加します。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">データを読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+        <p class="privacy-note">データはこの端末のブラウザ内に保存されます。現時点ではアカウント登録やクラウド同期はありません。</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-item active" data-page="home" aria-current="page"><span>⌂</span><small>HOME</small></button>
+      <button class="nav-item" data-page="work"><span>▣</span><small>WORK</small></button>
+      <button class="nav-item" data-page="money"><span>◉</span><small>MONEY</small></button>
+      <button class="nav-item" data-page="simulation"><span>⌁</span><small>SIMULATION</small></button>
+      <button class="nav-item" data-page="mypage"><span>☻</span><small>MY PAGE</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
