@@ -194,6 +194,7 @@ document.querySelector("#saveBasicSettings").addEventListener("click", async () 
   };
   try {
     await setValue("onboarding-settings", settings);
+    await refreshDashboard();
     showToast("基本設定を保存しました");
   } catch (error) { showToast("設定を保存できませんでした"); }
 });
@@ -312,13 +313,14 @@ async function initializeOnboarding() {
       await setValue("onboarding-settings", normalized);
       await setValue("onboarding-complete", true);
       overlay.hidden = true;
+      await refreshDashboard();
       showToast("初期設定を保存しました");
     } catch (error) {
       showToast("設定を保存できませんでした。もう一度お試しください。");
     }
   });
 }
-\nasync function startApp() {
+async function startApp() {
   const loading = document.querySelector("#appLoading");
   const main = document.querySelector("#appMain");
   try {
