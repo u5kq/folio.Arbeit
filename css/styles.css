@@ -212,3 +212,14 @@
 .simulation-calendar-totals span{color:var(--muted)}
 .simulation-calendar-totals strong{text-align:right;font-size:12px}
 :root[data-theme="dark"] .simulation-selected-day{background:#293246}
+
+/* STEP 12: saved scenario monthly income comparison */
+.simulation-scenario-chart{margin-top:14px;padding:13px;border-radius:15px;background:var(--surface-soft,var(--surface))}
+.scenario-chart-bars{display:grid;gap:12px;margin-top:13px}
+.scenario-chart-item{display:grid;grid-template-columns:minmax(64px,1fr) minmax(70px,2fr) auto;align-items:center;gap:9px}
+.scenario-chart-name{font-size:9px;font-weight:700;overflow-wrap:anywhere}
+.scenario-chart-track{height:13px;border-radius:99px;background:var(--line);overflow:hidden}
+.scenario-chart-track span{display:block;height:100%;min-width:2px;border-radius:99px;background:linear-gradient(90deg,#bfc9ef,#f5a66b)}
+.scenario-chart-item strong{font-size:10px;white-space:nowrap}
+:root[data-theme="dark"] .simulation-scenario-chart{background:#293246}
+@media(max-width:360px){.scenario-chart-item{grid-template-columns:minmax(52px,.9fr) minmax(50px,1.5fr) auto;gap:6px}.scenario-chart-item strong{font-size:9px}}
