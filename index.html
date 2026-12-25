@@ -176,6 +176,18 @@
           <p id="simulationAdvice" class="simulation-advice" aria-live="polite">勤務時間と時給を入力すると、ここに試算結果が表示されます。</p>
         </div>
         <div class="panel-card">
+          <div class="panel-title"><h2>年間の収入イメージ</h2><span class="tag">今月から12か月</span></div>
+          <p class="form-hint">現在の条件が12か月続いた場合の月収見込みです。月ごとのシフト変動や季節差は反映しません。</p>
+          <div id="simulationProjection" class="simulation-projection" role="img" aria-label="現在の月収見込みを12か月分表示したグラフ"></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>シナリオを保存・比較</h2><span class="tag">最大12件</span></div>
+          <p class="form-hint">今の条件に名前を付けて保存できます。たとえば「週2日」「週3日」など、働き方の違いを比べられます。</p>
+          <div class="scenario-save-row"><label class="onboarding-field">シナリオ名<input id="simulationScenarioName" type="text" maxlength="30" placeholder="例：週2日ペース"></label><button type="button" class="primary-button" id="saveSimulationScenario">シナリオ保存</button></div>
+          <div id="simulationScenarioList" class="simulation-scenario-list"></div>
+          <div id="simulationCompare" class="simulation-compare"></div>
+        </div>
+        <div class="panel-card">
           <div class="panel-title"><h2>試算の前提</h2><span class="tag">必ず確認</span></div>
           <ul class="simulation-caveats"><li>1か月は平均4.33週間、1年は52週間として計算します。</li><li>収入は「時給 × 週の勤務時間」の単純な総支給額の目安です。</li><li>税金・社会保険料・交通費・割増賃金・勤務先ごとの控除などは含みません。</li><li>税金や扶養の判定を行う機能ではありません。実際の条件は勤務先や公的窓口で確認してください。</li></ul>
         </div>
