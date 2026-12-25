@@ -13,17 +13,27 @@ function showToast(message) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
 
-function navigate(page) {
+function navigate(page, options = {}) {
+  const { push = true, focus = false, smooth = true } = options;
   if (!pages.includes(page)) return;
-  document.querySelectorAll(".page").forEach((node) => node.classList.toggle("active", node.dataset.page === page));
+  document.querySelectorAll(".page").forEach((node) => {
+    const active = node.dataset.page === page;
+    node.classList.toggle("active", active);
+    node.setAttribute("aria-hidden", String(!active));
+  });
   document.querySelectorAll(".nav-item").forEach((node) => {
     const active = node.dataset.page === page;
     node.classList.toggle("active", active);
     if (active) node.setAttribute("aria-current", "page");
     else node.removeAttribute("aria-current");
   });
-  history.replaceState(null, "", `#${page}`);
-  document.querySelector("#appMain").scrollTo({ top: 0, behavior: "smooth" });
+  if (push) history.pushState({ page }, "", `#${page}`);
+  else if (location.hash !== `#${page}`) history.replaceState({ page }, "", `#${page}`);
+  const main = document.querySelector("#appMain");
+  main.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+  document.querySelector("#pageAnnouncement").textContent =
+    document.querySelector(`#page-${page} h1`)?.textContent || page;
+  if (focus) main.focus({ preventScroll: true });
 }
 
 function applyTheme(preference) {
@@ -58,7 +68,11 @@ systemTheme.addEventListener?.("change", async () => {
   if (saved === "system" || !saved) applyTheme("system");
 });
 
-document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.page)));
+document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.page, { focus: true })));
+window.addEventListener("popstate", () => {
+  const page = location.hash.slice(1);
+  navigate(pages.includes(page) ? page : "home", { push: false, smooth: false });
+});
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
 
 const today = new Date();
@@ -124,8 +138,21 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
-const initialPage = location.hash.replace("#", "");
-navigate(pages.includes(initialPage) ? initialPage : "home");
-refreshDashboard();
-initializeTheme();
-setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" }).catch(() => {});
+async function startApp() {
+  const loading = document.querySelector("#appLoading");
+  const main = document.querySelector("#appMain");
+  try {
+    const initialPage = location.hash.replace("#", "");
+    navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
+    await Promise.all([refreshDashboard(), initializeTheme()]);
+    await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
+  } catch (error) {
+    showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
+    console.error("folio.Arbeit initialization failed:", error);
+  } finally {
+    main.setAttribute("aria-busy", "false");
+    loading.classList.add("is-hidden");
+    window.setTimeout(() => loading.remove(), 250);
+  }
+}
+startApp();
