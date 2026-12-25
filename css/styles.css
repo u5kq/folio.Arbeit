@@ -177,3 +177,19 @@
 .scenario-compare-line span{overflow-wrap:anywhere}
 :root[data-theme="dark"] .projection-track{background:#414b61}
 @media(max-width:360px){.scenario-save-row{align-items:stretch;flex-direction:column}.scenario-save-row .primary-button{width:100%}}
+
+/* STEP 10: daily / weekly / monthly work-hour analysis */
+.simulation-day-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.simulation-day-inputs .onboarding-field{font-size:9px}
+.simulation-day-inputs input{width:100%;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 7px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
+.simulation-hours-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.simulation-hours-summary article{padding:12px 8px;border-radius:14px;background:var(--surface-soft,var(--surface));min-width:0}
+.simulation-hours-summary span{display:block;font-size:9px;color:var(--muted)}
+.simulation-hours-summary strong{display:block;font-size:clamp(14px,3.8vw,19px);margin-top:6px;overflow-wrap:anywhere}
+.simulation-day-analysis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;align-items:end;margin-top:16px}
+.simulation-day-column{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.simulation-day-column strong{font-size:8px;color:var(--muted);white-space:nowrap}
+.simulation-day-track{height:100px;width:100%;max-width:34px;border-radius:9px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden}
+.simulation-day-track span{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#bfc9ef,#b9ddbd)}
+.simulation-day-column small{font-size:10px;font-weight:800}
+@media(max-width:360px){.simulation-day-inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.simulation-hours-summary{gap:5px}.simulation-hours-summary article{padding:10px 6px}}
