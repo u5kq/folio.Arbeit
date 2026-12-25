@@ -402,7 +402,6 @@ function calculateSimulation() {
   document.querySelector("#simulationMonthIncome").textContent=yen(monthly);
   renderSimulationProjection(monthly);
   renderSimulationDayAnalysis();
-  renderSimulationCalendar();
   const advice = document.querySelector("#simulationAdvice");
   const status = document.querySelector("#simulationStatus");
   if (inputs.monthlySaving > Math.max(0,remainder)) {
@@ -461,7 +460,7 @@ function renderSimulationCalendar() {
   for(let i=0;i<firstDay;i++){const blank=document.createElement("span");blank.className="simulation-calendar-blank";calendar.append(blank);}
   for(let day=1;day<=days;day++){
     const date=monthKey+"-"+String(day).padStart(2,"0");
-    const button=document.createElement("button");button.type="button";button.className="simulation-calendar-day"+(date===simulationSelectedDate?" is-selected":"");
+    const button=document.createElement("button");button.type="button";button.dataset.date=date;button.className="simulation-calendar-day"+(date===simulationSelectedDate?" is-selected":"");
     const total=simulationRows.reduce((sum,row)=>sum+getSimulationDateHours(date,row),0);
     const number=document.createElement("b");number.textContent=String(day);
     const hours=document.createElement("small");hours.textContent=total.toFixed(1)+"h";
@@ -471,6 +470,12 @@ function renderSimulationCalendar() {
   }
   if(!simulationSelectedDate.startsWith(monthKey+"-")) simulationSelectedDate=monthKey+"-01";
   renderSimulationSelectedInputs();
+}
+function updateSimulationCalendarDay(date) {
+  const button=[...document.querySelectorAll(".simulation-calendar-day")].find(item=>item.dataset.date===date);
+  if(!button)return;
+  const total=simulationRows.reduce((sum,row)=>sum+getSimulationDateHours(date,row),0);
+  const hours=button.querySelector("small");if(hours)hours.textContent=total.toFixed(1)+"h";
 }
 function renderSimulationSelectedInputs() {
   const title=document.querySelector("#simulationSelectedDate");
@@ -488,7 +493,7 @@ function renderSimulationSelectedInputs() {
       const totals=getSimulationMonthTotals();
       document.querySelector("#simulationMonthHours").textContent=totals.hours.toFixed(1)+"時間";
       document.querySelector("#simulationMonthIncome").textContent=yen(totals.income);
-      renderSimulationCalendar();
+      updateSimulationCalendarDay(simulationSelectedDate);
       calculateSimulation();
     });
     label.append(input);container.append(label);
@@ -578,6 +583,7 @@ async function initializeSimulation() {
     sum + (record.type === "deposit" ? 1 : -1) * Number(record.amount || 0), 0);
   renderSimulationRows();
   renderSimulationScenarios();
+  renderSimulationCalendar();
   calculateSimulation();
   ["#simulationExpenses","#simulationMonthlySaving","#simulationGoal"].forEach(selector => {
     document.querySelector(selector).addEventListener("input", calculateSimulation);
@@ -585,7 +591,7 @@ async function initializeSimulation() {
   document.querySelector("#addSimulationWorkplace").addEventListener("click", () => {
     addSimulationRow({name:"勤務先"+(simulationRows.length+1),hourlyWage:1200,dailyHours:[0,0,0,0,0,0,0]});
   });
-  document.querySelector("#simulationMonth").addEventListener("change",()=>{simulationSelectedDate="";calculateSimulation();});
+  document.querySelector("#simulationMonth").addEventListener("change",()=>{simulationSelectedDate="";renderSimulationCalendar();calculateSimulation();});
   document.querySelector("#resetSimulation").addEventListener("click", () => {
     simulationDateHours={};simulationSelectedDate="";
     simulationRows = workplacesCache.map(place => createSimulationRow({
