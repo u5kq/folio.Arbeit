@@ -146,8 +146,39 @@
       </section>
 
       <section class="page" id="page-simulation" data-page="simulation">
-        <p class="eyebrow">SIMULATION</p><h1 class="page-title">これからを、試算する。</h1><p class="muted">働き方や収入の変化を、わかりやすく整理。</p>
-        <div class="panel-card"><div class="panel-title"><h2>収入シミュレーション</h2><span class="tag">準備中</span></div><p class="muted">税金・扶養・社会保険などは、制度の適用年と公的情報を確認できる形で後続実装します。</p></div>
+        <p class="eyebrow">SIMULATION</p><h1 class="page-title">これからを、試算する。</h1><p class="muted">働き方を変えながら、収入と貯金の未来をシミュレーション。</p>
+        <div class="panel-card">
+          <div class="panel-title"><h2>働き方を設定</h2><span class="tag">複数勤務先OK</span></div>
+          <p class="form-hint">勤務先ごとの時給と、1週間あたりの予定勤務時間を入力。ここでの変更はWORKの登録内容には影響しません。</p>
+          <div id="simulationWorkplaces" class="simulation-workplaces"></div>
+          <button type="button" class="secondary-button" id="addSimulationWorkplace">＋ 勤務先を追加</button>
+          <div class="form-two-columns simulation-assumptions">
+            <label class="onboarding-field">月の支出予定（円）<input id="simulationExpenses" type="number" min="0" max="100000000" step="100" inputmode="numeric" value="0"></label>
+            <label class="onboarding-field">毎月の貯金目標（円）<input id="simulationMonthlySaving" type="number" min="0" max="100000000" step="100" inputmode="numeric" value="0"></label>
+          </div>
+          <label class="onboarding-field">貯金の目標額（円）<input id="simulationGoal" type="number" min="0" max="1000000000" step="1000" inputmode="numeric" value="0"></label>
+          <div class="form-actions"><button type="button" class="secondary-button" id="resetSimulation">初期設定に戻す</button><button type="button" class="primary-button" id="saveSimulation">この条件を保存</button></div>
+          <p class="form-hint">試算条件はこの端末内に保存されます。勤務時間や時給は、実際の勤務・給与を保証するものではありません。</p>
+        </div>
+        <div class="panel-card simulation-results">
+          <div class="panel-title"><h2>収入シミュレーション結果</h2><span class="tag" id="simulationStatus">試算中</span></div>
+          <div class="simulation-result-grid">
+            <article class="simulation-result-card apricot"><span>1週間の収入見込み</span><strong id="simulationWeekly">¥0</strong></article>
+            <article class="simulation-result-card lavender"><span>1か月の収入見込み</span><strong id="simulationMonthly">¥0</strong></article>
+            <article class="simulation-result-card mint"><span>1年間の収入見込み</span><strong id="simulationYearly">¥0</strong></article>
+            <article class="simulation-result-card pink"><span>月の支出後の残り（概算）</span><strong id="simulationRemainder">¥0</strong></article>
+          </div>
+          <div class="simulation-detail">
+            <div><span>現在の貯金残高</span><strong id="simulationCurrentSavings">¥0</strong></div>
+            <div><span>目標まであと</span><strong id="simulationRemainingGoal">—</strong></div>
+            <div><span>目標達成までの目安</span><strong id="simulationMonthsToGoal">—</strong></div>
+          </div>
+          <p id="simulationAdvice" class="simulation-advice" aria-live="polite">勤務時間と時給を入力すると、ここに試算結果が表示されます。</p>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>試算の前提</h2><span class="tag">必ず確認</span></div>
+          <ul class="simulation-caveats"><li>1か月は平均4.33週間、1年は52週間として計算します。</li><li>収入は「時給 × 週の勤務時間」の単純な総支給額の目安です。</li><li>税金・社会保険料・交通費・割増賃金・勤務先ごとの控除などは含みません。</li><li>税金や扶養の判定を行う機能ではありません。実際の条件は勤務先や公的窓口で確認してください。</li></ul>
+        </div>
       </section>
 
       <section class="page" id="page-mypage" data-page="mypage">
