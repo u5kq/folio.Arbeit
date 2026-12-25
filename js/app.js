@@ -81,16 +81,47 @@ window.addEventListener("hashchange", () => {
 });
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
 
-const today = new Date();
-document.querySelector("#todayLabel").textContent = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric", weekday: "short" }).format(today);
 
+function monthKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+}
+function formatYen(value) {
+  return Math.round(Number(value) || 0).toLocaleString("ja-JP");
+}
+function setupDashboardMonth() {
+  const select = document.querySelector("#dashboardMonth");
+  const now = new Date();
+  for (let offset=0; offset<12; offset++) {
+    const date = new Date(now.getFullYear(), now.getMonth()-offset, 1);
+    const option = document.createElement("option");
+    option.value = monthKey(date);
+    option.textContent = new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"long"}).format(date);
+    select.append(option);
+  }
+  select.value = monthKey(now);
+  select.addEventListener("change", refreshDashboard);
+}
 async function refreshDashboard() {
-  const summary = await getValue("dashboard-summary").catch(() => null);
-  const values = summary || { income: 0, hours: 0, expenses: 0, savings: 0 };
-  document.querySelector("#incomeTotal").textContent = Number(values.income || 0).toLocaleString("ja-JP");
-  document.querySelector("#hoursTotal").textContent = Number(values.hours || 0).toLocaleString("ja-JP");
-  document.querySelector("#expenseTotal").textContent = Number(values.expenses || 0).toLocaleString("ja-JP");
-  document.querySelector("#savingTotal").textContent = Number(values.savings || 0).toLocaleString("ja-JP");
+  const month = document.querySelector("#dashboardMonth")?.value || monthKey(new Date());
+  const summary = await getValue(`dashboard-summary-${month}`).catch(() => null)
+    || (month === monthKey(new Date()) ? await getValue("dashboard-summary").catch(() => null) : null);
+  const values = summary && typeof summary === "object" ? summary : {};
+  const income = Number(values.income) || 0;
+  const hours = Number(values.hours) || 0;
+  const expenses = Number(values.expenses) || 0;
+  const savings = Number(values.savings) || 0;
+  document.querySelector("#incomeTotal").textContent = formatYen(income);
+  document.querySelector("#hoursTotal").textContent = Number(hours.toFixed(1)).toLocaleString("ja-JP");
+  document.querySelector("#expenseTotal").textContent = formatYen(expenses);
+  document.querySelector("#savingTotal").textContent = formatYen(savings);
+  const settings = await getValue("onboarding-settings").catch(() => ({})) || {};
+  const goal = Number(settings.savingGoal) || 0;
+  const percent = goal > 0 ? Math.min(100, Math.max(0, savings / goal * 100)) : 0;
+  document.querySelector("#goalProgressText").textContent = goal > 0 ? `${Math.floor(percent)}% · ¥${formatYen(savings)} / ¥${formatYen(goal)}` : "目標未設定";
+  document.querySelector("#goalProgressBar").style.width = `${percent}%`;
+  document.querySelector("#goalCaption").textContent = goal > 0
+    ? (savings >= goal ? "目標達成！この調子で続けよう。" : `あと ¥${formatYen(Math.max(0,goal-savings))} で目標達成。`)
+    : "MY PAGEから貯金目標を設定できます。";
 }
 
 function makeBackupPayload(records) {
@@ -293,6 +324,7 @@ async function initializeOnboarding() {
   try {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
+    setupDashboardMonth();
     await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings()]);
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
