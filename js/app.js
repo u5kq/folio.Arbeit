@@ -485,9 +485,12 @@ async function initializeSimulation() {
     const nameInput=document.querySelector("#simulationScenarioName");
     const name=nameInput.value.trim();
     if(!name){showToast("シナリオ名を入力してください");nameInput.focus();return;}
+    if(simulationScenarios.length>=12){showToast("保存できるシナリオは最大12件です。不要なものを削除してください");return;}
+    const scenarioInputs=readSimulationInputs();
+    if(scenarioInputs.expenses>100000000||scenarioInputs.monthlySaving>100000000||scenarioInputs.goal>1000000000){showToast("支出・貯金目標の金額を確認してください");return;}
     if(simulationRows.some(row=>!Number.isFinite(row.hourlyWage)||row.hourlyWage<0||row.hourlyWage>100000||!Number.isFinite(row.hoursPerWeek)||row.hoursPerWeek<0||row.hoursPerWeek>168)){showToast("時給と勤務時間を確認してください");return;}
     const snapshot=getSimulationSnapshot();
-    const scenario={id:makeId(),name:name.slice(0,30),...snapshot,...readSimulationInputs(),createdAt:new Date().toISOString()};
+    const scenario={id:makeId(),name:name.slice(0,30),...snapshot,...scenarioInputs,createdAt:new Date().toISOString()};
     try{
       simulationScenarios=[scenario,...simulationScenarios].slice(0,12);
       await setValue(SIMULATION_SCENARIOS_KEY,simulationScenarios);
