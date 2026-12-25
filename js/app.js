@@ -1,6 +1,8 @@
 import { getValue, setValue, exportAll, importAll } from "./database.js";
 
 const pages = ["home", "work", "money", "simulation", "mypage"];
+const THEME_KEY = "appearance-theme";
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 const toast = document.querySelector("#toast");
 let toastTimer;
 
@@ -23,6 +25,38 @@ function navigate(page) {
   history.replaceState(null, "", `#${page}`);
   document.querySelector("#appMain").scrollTo({ top: 0, behavior: "smooth" });
 }
+
+function applyTheme(preference) {
+  const resolved = preference === "system" ? (systemTheme.matches ? "dark" : "light") : preference;
+  document.documentElement.dataset.theme = resolved;
+  document.querySelector('meta[name="theme-color"]').content = resolved === "dark" ? "#20283a" : "#f5f1e9";
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === preference));
+  });
+}
+
+async function initializeTheme() {
+  const saved = await getValue(THEME_KEY).catch(() => null);
+  const preference = ["light", "dark", "system"].includes(saved) ? saved : "system";
+  applyTheme(preference);
+  document.querySelectorAll("[data-theme-choice]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const next = button.dataset.themeChoice;
+      applyTheme(next);
+      try {
+        await setValue(THEME_KEY, next);
+        showToast("テーマを保存しました");
+      } catch (error) {
+        showToast("テーマを保存できませんでした");
+      }
+    });
+  });
+}
+
+systemTheme.addEventListener?.("change", async () => {
+  const saved = await getValue(THEME_KEY).catch(() => "system");
+  if (saved === "system" || !saved) applyTheme("system");
+});
 
 document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.page)));
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
@@ -93,4 +127,5 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 const initialPage = location.hash.replace("#", "");
 navigate(pages.includes(initialPage) ? initialPage : "home");
 refreshDashboard();
+initializeTheme();
 setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" }).catch(() => {});
