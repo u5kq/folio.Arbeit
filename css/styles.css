@@ -113,3 +113,22 @@
 :root[data-theme="dark"] .work-estimate{background:#454332}
 :root[data-theme="dark"] .work-estimate span{color:#e1d7b5}
 :root[data-theme="dark"] .work-estimate strong{color:#fff4c7}
+
+/* MONEY management */
+.money-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.money-summary-card{border-radius:18px;padding:14px;min-width:0}
+.money-summary-card>span{font-size:9px;font-weight:700;display:block;line-height:1.5}
+.money-summary-card strong{display:block;font-size:clamp(17px,4.5vw,23px);margin-top:8px;overflow-wrap:anywhere}
+.money-record-list{display:grid;gap:0}
+.money-record-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.money-record-main{display:grid;gap:5px;min-width:0}
+.money-record-main strong{font-size:11px}
+.money-record-main span{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.money-record-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.money-record-actions .small-action{padding:6px 7px}
+.money-positive{font-size:12px;color:#548d65;white-space:nowrap}
+.money-negative{font-size:12px;color:#b45e67;white-space:nowrap}
+.money-note-card>p{margin:8px 0 12px}
+:root[data-theme="dark"] .money-positive{color:#9ed4a8}
+:root[data-theme="dark"] .money-negative{color:#f0a5ae}
+@media(max-width:390px){.money-record-item{align-items:flex-start}.money-record-actions{max-width:130px}.money-record-actions .small-action{font-size:9px}}
