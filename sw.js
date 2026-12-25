@@ -1,4 +1,4 @@
-const CACHE_NAME = "folio-arbeit-shell-v3";
+const CACHE_NAME = "folio-arbeit-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
