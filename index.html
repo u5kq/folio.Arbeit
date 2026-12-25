@@ -40,7 +40,7 @@
 
         <div class="section-heading dashboard-heading"><div><p class="eyebrow">OVERVIEW</p><h2>今月のダッシュボード</h2></div><label class="month-picker-label" for="dashboardMonth">対象月</label><select id="dashboardMonth" class="month-picker" aria-label="集計する月"></select></div>
         <div class="metric-grid">
-          <article class="metric-card apricot"><span>今月の収入</span><strong>¥<b id="incomeTotal">0</b></strong><small>登録した収入の合計</small></article>
+          <article class="metric-card apricot"><span>今月の収入</span><strong>¥<b id="incomeTotal">0</b></strong><small>登録した実際の収入の合計</small></article>
           <article class="metric-card mint"><span>今月の勤務時間</span><strong><b id="hoursTotal">0</b><em>時間</em></strong><small>登録した勤務記録の合計</small></article>
           <article class="metric-card lavender"><span>今月の支出</span><strong>¥<b id="expenseTotal">0</b></strong><small>登録した支出の合計</small></article>
           <article class="metric-card pink"><span>貯金残高</span><strong>¥<b id="savingTotal">0</b></strong><small>登録した貯金残高</small></article>
@@ -111,8 +111,38 @@
       </section>
 
       <section class="page" id="page-money" data-page="money">
-        <p class="eyebrow">MONEY</p><h1 class="page-title">お金の流れを見える化。</h1><p class="muted">収入・支出・貯金をひとつに。</p>
-        <div class="panel-card"><div class="panel-title"><h2>マネー管理</h2><span class="tag">準備中</span></div><p class="muted">収支の入力・カテゴリ管理・貯金目標は、基盤完成後に順番に実装します。</p></div>
+        <p class="eyebrow">MONEY</p><h1 class="page-title">お金の流れを見える化。</h1><p class="muted">受け取った収入・使ったお金・貯金の動きを記録しよう。</p>
+        <div class="money-summary-grid">
+          <article class="money-summary-card apricot"><span>今月の実際の収入</span><strong id="moneyMonthIncome">¥0</strong></article>
+          <article class="money-summary-card lavender"><span>今月の支出</span><strong id="moneyMonthExpense">¥0</strong></article>
+          <article class="money-summary-card mint"><span>貯金残高</span><strong id="moneySavingBalance">¥0</strong></article>
+          <article class="money-summary-card pink"><span>今月の貯金増減</span><strong id="moneySavingChange">+¥0</strong></article>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2 id="moneyFormTitle">収入・支出を記録</h2><span class="tag">実際の金額</span></div>
+          <form id="moneyForm" class="work-form">
+            <input id="moneyRecordId" type="hidden">
+            <label class="onboarding-field">記録の種類<select id="moneyType" required><option value="income">収入</option><option value="expense">支出</option></select></label>
+            <label class="onboarding-field">金額（円）<input id="moneyAmount" type="number" min="1" max="100000000" step="1" inputmode="numeric" placeholder="例：5000" required></label>
+            <div class="form-two-columns"><label class="onboarding-field">日付<input id="moneyDate" type="date" required></label><label class="onboarding-field">カテゴリ<select id="moneyCategory" required></select></label></div>
+            <label class="onboarding-field">メモ（任意）<input id="moneyNote" type="text" maxlength="80" placeholder="例：おこづかい、昼食"></label>
+            <div class="form-actions"><button class="secondary-button" id="cancelMoneyEdit" type="button" hidden>編集をやめる</button><button class="primary-button" id="saveMoneyRecord" type="submit">記録を保存</button></div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>貯金を記録</h2><span class="tag">入金・引き出し</span></div>
+          <form id="savingForm" class="work-form">
+            <input id="savingRecordId" type="hidden">
+            <label class="onboarding-field">種類<select id="savingType" required><option value="deposit">貯金する（入金）</option><option value="withdrawal">貯金から使う（引き出し）</option></select></label>
+            <div class="form-two-columns"><label class="onboarding-field">金額（円）<input id="savingAmount" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label><label class="onboarding-field">日付<input id="savingDate" type="date" required></label></div>
+            <label class="onboarding-field">メモ（任意）<input id="savingNote" type="text" maxlength="80" placeholder="例：毎月の貯金"></label>
+            <div class="form-actions"><button class="secondary-button" id="cancelSavingEdit" type="button" hidden>編集をやめる</button><button class="primary-button" type="submit" id="saveSavingRecord">貯金を保存</button></div>
+          </form>
+          <p class="form-hint">貯金残高は、登録した入金の合計から引き出しの合計を差し引いて計算します。最初の残高がある場合は、入金として登録してください。</p>
+        </div>
+        <div class="panel-card"><div class="panel-title"><h2>収支の履歴</h2><span class="tag">新しい順</span></div><div id="moneyRecordList" class="money-record-list"><p class="muted">収入・支出の記録はまだありません。</p></div></div>
+        <div class="panel-card"><div class="panel-title"><h2>貯金の履歴</h2><span class="tag">新しい順</span></div><div id="savingRecordList" class="money-record-list"><p class="muted">貯金の記録はまだありません。</p></div></div>
+        <div class="panel-card money-note-card"><b>給与見込みと実際の収入は別々に管理</b><p class="muted">WORKに登録した勤務記録は給与の参考見込みです。MONEYには、給与などを実際に受け取ったタイミングで収入として登録してください。自動で二重計上されることはありません。</p><div class="work-estimate"><div><span>今月の給与見込み（WORK）</span><strong id="moneyWorkEstimate">¥0</strong></div><div><span>今月の勤務時間</span><strong id="moneyWorkHours">0時間</strong></div></div></div>
       </section>
 
       <section class="page" id="page-simulation" data-page="simulation">
