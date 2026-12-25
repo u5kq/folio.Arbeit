@@ -81,7 +81,7 @@
             <button class="theme-option" type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-preview system-preview">◐</span><b>システム</b><small>端末設定に合わせる</small></button>
           </div>
         </div>
-        <div class="panel-card"><h2>データ管理</h2><p class="muted">この端末のブラウザ内に保存します。バックアップ機能は次の開発段階で追加します。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">データを読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
+        <div class="panel-card"><h2>データ管理</h2><p class="muted">端末内のデータをJSON形式で保存・復元できます。復元・初期化の前には、現在のデータを自動でバックアップします。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">バックアップを復元</button><button class="secondary-button" id="resetDataButton" type="button">データを初期化</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
         <p class="privacy-note">データはこの端末のブラウザ内に保存されます。現時点ではアカウント登録やクラウド同期はありません。</p>
       </section>
     </main>
