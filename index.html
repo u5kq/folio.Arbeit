@@ -149,7 +149,7 @@
         <p class="eyebrow">SIMULATION</p><h1 class="page-title">これからを、試算する。</h1><p class="muted">働き方を変えながら、収入と貯金の未来をシミュレーション。</p>
         <div class="panel-card">
           <div class="panel-title"><h2>働き方を設定</h2><span class="tag">複数勤務先OK</span></div>
-          <p class="form-hint">勤務先ごとの時給と、1週間あたりの予定勤務時間を入力。ここでの変更はWORKの登録内容には影響しません。</p>
+          <p class="form-hint">勤務先ごとに曜日別の予定勤務時間を入力。複数の勤務先を合算して、日・週・月の働き方を確認できます。ここでの変更はWORKの登録内容には影響しません。</p>
           <div id="simulationWorkplaces" class="simulation-workplaces"></div>
           <button type="button" class="secondary-button" id="addSimulationWorkplace">＋ 勤務先を追加</button>
           <div class="form-two-columns simulation-assumptions">
@@ -174,6 +174,12 @@
             <div><span>目標達成までの目安</span><strong id="simulationMonthsToGoal">—</strong></div>
           </div>
           <p id="simulationAdvice" class="simulation-advice" aria-live="polite">勤務時間と時給を入力すると、ここに試算結果が表示されます。</p>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>日別・週別・月別の勤務時間分析</h2><span class="tag">曜日ごとに集計</span></div>
+          <div class="simulation-hours-summary"><article><span>1日の平均</span><strong id="simulationDailyHours">0時間</strong></article><article><span>1週間の合計</span><strong id="simulationWeeklyHours">0時間</strong></article><article><span>1か月の目安</span><strong id="simulationMonthlyHours">0時間</strong></article></div>
+          <p class="form-hint">月間は週の勤務パターンが平均4.33週間続く想定です。実際の月の日数・休み・シフト変更とは異なる場合があります。</p>
+          <div id="simulationDayAnalysis" class="simulation-day-analysis" role="img" aria-label="曜日別の合計勤務時間"></div>
         </div>
         <div class="panel-card">
           <div class="panel-title"><h2>年間の収入イメージ</h2><span class="tag">今月から12か月</span></div>
