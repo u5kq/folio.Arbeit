@@ -132,3 +132,23 @@
 :root[data-theme="dark"] .money-positive{color:#9ed4a8}
 :root[data-theme="dark"] .money-negative{color:#f0a5ae}
 @media(max-width:390px){.money-record-item{align-items:flex-start}.money-record-actions{max-width:130px}.money-record-actions .small-action{font-size:9px}}
+
+/* SIMULATION */
+.simulation-workplaces{display:grid;gap:12px;margin:14px 0}
+.simulation-workplace-row{padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--surface))}
+.simulation-row-heading{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+.simulation-row-heading .onboarding-field{flex:1}
+.simulation-row-heading .danger-action{margin-bottom:5px}
+.simulation-assumptions{margin-top:18px}
+.simulation-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.simulation-result-card{padding:14px;border-radius:16px;min-width:0}
+.simulation-result-card span{display:block;font-size:10px;line-height:1.5}
+.simulation-result-card strong{display:block;font-size:clamp(17px,4vw,22px);margin-top:8px;overflow-wrap:anywhere}
+.simulation-detail{display:grid;gap:0;margin-top:16px;border-top:1px solid var(--line)}
+.simulation-detail>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:11px}
+.simulation-detail span{color:var(--muted)}
+.simulation-detail strong{text-align:right}
+.simulation-advice{margin:14px 0 0;padding:13px;border-radius:14px;background:var(--surface-soft,var(--surface));font-size:11px;line-height:1.8}
+.simulation-caveats{padding-left:20px;margin:0;color:var(--muted);font-size:11px;line-height:1.9}
+.simulation-caveats li+li{margin-top:5px}
+:root[data-theme="dark"] .simulation-workplace-row,:root[data-theme="dark"] .simulation-advice{background:#293246}
