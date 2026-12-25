@@ -38,14 +38,31 @@
           </div>
         </div>
 
-        <div class="section-heading"><div><p class="eyebrow">OVERVIEW</p><h2>今日のダッシュボード</h2></div><span class="date-chip" id="todayLabel"></span></div>
+        <div class="section-heading dashboard-heading"><div><p class="eyebrow">OVERVIEW</p><h2>今月のダッシュボード</h2></div><label class="month-picker-label" for="dashboardMonth">対象月</label><select id="dashboardMonth" class="month-picker" aria-label="集計する月"></select></div>
         <div class="metric-grid">
-          <article class="metric-card apricot"><span>今月の収入予定</span><strong>¥<b id="incomeTotal">0</b></strong><small>記録した収入の合計</small></article>
-          <article class="metric-card mint"><span>今月の勤務時間</span><strong><b id="hoursTotal">0</b><em>時間</em></strong><small>勤務記録から集計</small></article>
-          <article class="metric-card lavender"><span>今月の支出</span><strong>¥<b id="expenseTotal">0</b></strong><small>記録した支出の合計</small></article>
-          <article class="metric-card pink"><span>貯金残高</span><strong>¥<b id="savingTotal">0</b></strong><small>設定した貯金額</small></article>
+          <article class="metric-card apricot"><span>今月の収入</span><strong>¥<b id="incomeTotal">0</b></strong><small>登録した収入の合計</small></article>
+          <article class="metric-card mint"><span>今月の勤務時間</span><strong><b id="hoursTotal">0</b><em>時間</em></strong><small>登録した勤務記録の合計</small></article>
+          <article class="metric-card lavender"><span>今月の支出</span><strong>¥<b id="expenseTotal">0</b></strong><small>登録した支出の合計</small></article>
+          <article class="metric-card pink"><span>貯金残高</span><strong>¥<b id="savingTotal">0</b></strong><small>登録した貯金残高</small></article>
         </div>
 
+
+        <section class="dashboard-section goal-section" aria-labelledby="goalHeading">
+          <div class="section-heading"><div><p class="eyebrow">SAVING GOAL</p><h2 id="goalHeading">貯金目標</h2></div></div>
+          <div class="goal-card">
+            <div class="goal-copy"><span>目標までの進捗</span><strong id="goalProgressText">目標未設定</strong></div>
+            <div class="goal-track"><span id="goalProgressBar"></span></div>
+            <p id="goalCaption" class="goal-caption">MY PAGEから貯金目標を設定できます。</p>
+          </div>
+        </section>
+        <section class="dashboard-section" aria-labelledby="shiftHeading">
+          <div class="section-heading"><div><p class="eyebrow">THIS WEEK</p><h2 id="shiftHeading">今週の勤務予定</h2></div><button class="text-link" type="button" data-go="work">WORKを見る</button></div>
+          <div class="dashboard-empty" id="shiftEmpty"><span class="empty-icon">▣</span><div><b>勤務予定はまだありません</b><p>シフトを登録すると、ここに表示されます。</p></div></div>
+        </section>
+        <section class="dashboard-section" aria-labelledby="activityHeading">
+          <div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2 id="activityHeading">最近の記録</h2></div><button class="text-link" type="button" data-go="money">MONEYを見る</button></div>
+          <div class="dashboard-empty" id="activityEmpty"><span class="empty-icon">↗</span><div><b>記録はまだありません</b><p>収入や支出を登録すると、履歴がここにまとまります。</p></div></div>
+        </section>
         <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>クイックアクセス</h2></div></div>
         <div class="quick-grid">
           <button class="quick-card" data-go="work"><span class="quick-icon apricot-bg">＋</span><b>勤務を記録</b><small>働いた時間を入力</small></button>
