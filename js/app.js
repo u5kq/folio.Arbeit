@@ -169,13 +169,102 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
-async function startApp() {
+
+const onboardingSteps = [
+  { label: "WELCOME", title: "自分のペースで、<br>はじめよう。", description: "最初の設定をしておくと、folio.Arbeitを使いやすくできます。すべて任意で、あとから変更できます。", fields: [] },
+  { label: "PROFILE", title: "表示名を決めよう。", description: "アプリ内で使うニックネームです。本名を入力する必要はありません。", fields: [{ key: "displayName", label: "ニックネーム（任意）", type: "text", placeholder: "例：Arbeitユーザー", max: 20 }] },
+  { label: "WORK SETUP", title: "勤務先を登録する？", description: "今はスキップしても大丈夫。登録する場合も、勤務先の呼び名と時給だけで始められます。", fields: [{ key: "workplaceLabel", label: "勤務先の呼び名（任意）", type: "text", placeholder: "例：アルバイト先", max: 30 }, { key: "hourlyWage", label: "時給（円・任意）", type: "number", placeholder: "例：1200", min: 0, max: 100000 }] },
+  { label: "GOAL SETUP", title: "貯金の目標を決めよう。", description: "目標がまだ決まっていなければ、空欄のままでOK。あとから設定できます。", fields: [{ key: "savingGoal", label: "貯金目標（円・任意）", type: "number", placeholder: "例：30000", min: 0, max: 100000000 }] },
+  { label: "TAX & FAMILY", title: "制度の設定について。", description: "税金・扶養・社会保険の試算は、必要になったときに条件を確認しながら設定できます。ここでは個人情報や家族の情報を入力する必要はありません。", fields: [] },
+  { label: "COMPLETE", title: "準備できました！", description: "設定はいつでもMY PAGEから見直せます。まずはHOMEから始めましょう。", fields: [] }
+];
+let onboardingIndex = 0;
+let onboardingData = {};
+
+function renderOnboardingStep() {
+  const step = onboardingSteps[onboardingIndex];
+  document.querySelector("#onboardingStepLabel").textContent = step.label;
+  document.querySelector("#onboardingTitle").innerHTML = step.title;
+  document.querySelector("#onboardingDescription").textContent = step.description;
+  document.querySelector("#onboardingProgress").style.width = `${((onboardingIndex + 1) / onboardingSteps.length) * 100}%`;
+  document.querySelector("#onboardingBack").hidden = onboardingIndex === 0;
+  document.querySelector("#onboardingNext").textContent = onboardingIndex === onboardingSteps.length - 1 ? "HOMEへ進む" : onboardingIndex === 0 ? "はじめる" : "次へ";
+  const fields = document.querySelector("#onboardingFields");
+  fields.replaceChildren();
+  for (const field of step.fields) {
+    const wrap = document.createElement("label");
+    wrap.className = "onboarding-field";
+    const caption = document.createElement("span");
+    caption.textContent = field.label;
+    const input = document.createElement("input");
+    input.type = field.type;
+    input.name = field.key;
+    input.placeholder = field.placeholder;
+    input.value = onboardingData[field.key] ?? "";
+    if (field.max) input.maxLength = field.max;
+    if (field.min !== undefined) input.min = String(field.min);
+    if (field.max !== undefined && field.type === "number") input.max = String(field.max);
+    if (field.type === "number") input.inputMode = "numeric";
+    input.addEventListener("input", () => { onboardingData[field.key] = input.value; });
+    wrap.append(caption, input);
+    fields.append(wrap);
+  }
+}
+
+async function initializeOnboarding() {
+  const completed = await getValue("onboarding-complete").catch(() => true);
+  if (completed) return;
+  const saved = await getValue("onboarding-settings").catch(() => ({}));
+  onboardingData = saved && typeof saved === "object" ? { ...saved } : {};
+  const overlay = document.querySelector("#onboarding");
+  overlay.hidden = false;
+  renderOnboardingStep();
+  document.querySelector("#onboardingSkip").addEventListener("click", async () => {
+    await setValue("onboarding-complete", true);
+    overlay.hidden = true;
+    showToast("初期設定はいつでもMY PAGEから行えます");
+  });
+  document.querySelector("#onboardingBack").addEventListener("click", () => {
+    if (onboardingIndex > 0) { onboardingIndex -= 1; renderOnboardingStep(); }
+  });
+  document.querySelector("#onboardingNext").addEventListener("click", async () => {
+    const current = onboardingSteps[onboardingIndex];
+    for (const field of current.fields) {
+      const raw = onboardingData[field.key] ?? "";
+      if (raw === "") continue;
+      if (field.type === "number") {
+        const value = Number(raw);
+        if (!Number.isFinite(value) || value < field.min || value > field.max) {
+          showToast(`${field.label}の入力を確認してください`);
+          return;
+        }
+      }
+    }
+    if (onboardingIndex < onboardingSteps.length - 1) {
+      onboardingIndex += 1;
+      renderOnboardingStep();
+      return;
+    }
+    try {
+      const normalized = { ...onboardingData };
+      if (normalized.hourlyWage !== undefined && normalized.hourlyWage !== "") normalized.hourlyWage = Number(normalized.hourlyWage);
+      if (normalized.savingGoal !== undefined && normalized.savingGoal !== "") normalized.savingGoal = Number(normalized.savingGoal);
+      await setValue("onboarding-settings", normalized);
+      await setValue("onboarding-complete", true);
+      overlay.hidden = true;
+      showToast("初期設定を保存しました");
+    } catch (error) {
+      showToast("設定を保存できませんでした。もう一度お試しください。");
+    }
+  });
+}
+\nasync function startApp() {
   const loading = document.querySelector("#appLoading");
   const main = document.querySelector("#appMain");
   try {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
-    await Promise.all([refreshDashboard(), initializeTheme()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding()]);
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
