@@ -103,28 +103,31 @@ function setupDashboardMonth() {
 }
 async function refreshDashboard() {
   const month = document.querySelector("#dashboardMonth")?.value || monthKey(new Date());
-  const summary = await getValue(`dashboard-summary-${month}`).catch(() => null)
+  const summary = await getValue("dashboard-summary-" + month).catch(() => null)
     || (month === monthKey(new Date()) ? await getValue("dashboard-summary").catch(() => null) : null);
   const values = summary && typeof summary === "object" ? summary : {};
   const records = await getValue("work-records").catch(() => []) || [];
-  const monthRecords = records.filter((record) => String(record.date || "").startsWith(month));
-  const workIncome = monthRecords.reduce((sum, record) => sum + (Number(record.estimatedPay) || 0), 0);
-  const workHours = monthRecords.reduce((sum, record) => sum + (Number(record.actualMinutes) || 0), 0) / 60;
-  const income = monthRecords.length ? workIncome : (Number(values.income) || 0);
-  const hours = monthRecords.length ? workHours : (Number(values.hours) || 0);
-  const expenses = Number(values.expenses) || 0;
-  const savings = Number(values.savings) || 0;
+  const monthRecords = records.filter(record => String(record.date || "").startsWith(month));
+  const moneyRecords = await getValue("money-transactions").catch(() => []) || [];
+  const monthMoney = moneyRecords.filter(record => String(record.date || "").startsWith(month));
+  const actualIncome = monthMoney.filter(r => r.type === "income").reduce((sum,r) => sum + Number(r.amount || 0),0);
+  const actualExpense = monthMoney.filter(r => r.type === "expense").reduce((sum,r) => sum + Number(r.amount || 0),0);
+  const income = monthMoney.length ? actualIncome : (Number(values.income) || 0);
+  const hours = monthRecords.reduce((sum,record) => sum + (Number(record.actualMinutes) || 0),0) / 60;
+  const savingRecords = await getValue("saving-transactions").catch(() => []) || [];
+  const balance = savingRecords.reduce((sum,r) => sum + (r.type === "deposit" ? 1 : -1) * Number(r.amount || 0),0);
   document.querySelector("#incomeTotal").textContent = formatYen(income);
   document.querySelector("#hoursTotal").textContent = Number(hours.toFixed(1)).toLocaleString("ja-JP");
-  document.querySelector("#expenseTotal").textContent = formatYen(expenses);
-  document.querySelector("#savingTotal").textContent = formatYen(savings);
+  document.querySelector("#expenseTotal").textContent = formatYen(monthMoney.length ? actualExpense : (Number(values.expenses) || 0));
+  document.querySelector("#savingTotal").textContent = formatYen(savingRecords.length ? balance : (Number(values.savings) || 0));
   const settings = await getValue("onboarding-settings").catch(() => ({})) || {};
   const goal = Number(settings.savingGoal) || 0;
-  const percent = goal > 0 ? Math.min(100, Math.max(0, savings / goal * 100)) : 0;
-  document.querySelector("#goalProgressText").textContent = goal > 0 ? `${Math.floor(percent)}% · ¥${formatYen(savings)} / ¥${formatYen(goal)}` : "目標未設定";
-  document.querySelector("#goalProgressBar").style.width = `${percent}%`;
+  const currentSavings = savingRecords.length ? balance : (Number(values.savings) || 0);
+  const percent = goal > 0 ? Math.min(100, Math.max(0, currentSavings / goal * 100)) : 0;
+  document.querySelector("#goalProgressText").textContent = goal > 0 ? Math.floor(percent) + "% · ¥" + formatYen(currentSavings) + " / ¥" + formatYen(goal) : "目標未設定";
+  document.querySelector("#goalProgressBar").style.width = percent + "%";
   document.querySelector("#goalCaption").textContent = goal > 0
-    ? (savings >= goal ? "目標達成！この調子で続けよう。" : `あと ¥${formatYen(Math.max(0,goal-savings))} で目標達成。`)
+    ? (currentSavings >= goal ? "目標達成！この調子で続けよう。" : "あと ¥" + formatYen(Math.max(0,goal-currentSavings)) + " で目標達成。")
     : "MY PAGEから貯金目標を設定できます。";
 }
 
@@ -258,6 +261,149 @@ async function initializeWork(){
     catch(error){showToast("勤務記録を保存できませんでした");}
   });
   document.querySelector("#cancelWorkEdit").addEventListener("click",resetWorkRecordForm);
+}
+
+
+const MONEY_KEY = "money-transactions";
+const SAVING_KEY = "saving-transactions";
+const incomeCategories = ["給与","おこづかい","臨時収入","その他"];
+const expenseCategories = ["食費","交通費","趣味・娯楽","買い物","学用品","その他"];
+let moneyRecordsCache = [];
+let savingRecordsCache = [];
+let editingMoneyId = null;
+let editingSavingId = null;
+function renderMoneyCategories(selected) {
+  const type = document.querySelector("#moneyType").value;
+  const select = document.querySelector("#moneyCategory");
+  select.replaceChildren();
+  (type === "income" ? incomeCategories : expenseCategories).forEach(category => {
+    const option = document.createElement("option"); option.value = category; option.textContent = category; select.append(option);
+  });
+  if (selected && [...select.options].some(option => option.value === selected)) select.value = selected;
+}
+function resetMoneyForm() {
+  editingMoneyId = null; document.querySelector("#moneyForm").reset();
+  document.querySelector("#moneyRecordId").value = ""; document.querySelector("#moneyDate").value = localDateString();
+  document.querySelector("#moneyFormTitle").textContent = "収入・支出を記録";
+  document.querySelector("#saveMoneyRecord").textContent = "記録を保存";
+  document.querySelector("#cancelMoneyEdit").hidden = true; renderMoneyCategories();
+}
+function resetSavingForm() {
+  editingSavingId = null; document.querySelector("#savingForm").reset();
+  document.querySelector("#savingRecordId").value = ""; document.querySelector("#savingDate").value = localDateString();
+  document.querySelector("#saveSavingRecord").textContent = "貯金を保存";
+  document.querySelector("#cancelSavingEdit").hidden = true;
+}
+function renderMoneyRecords() {
+  const list = document.querySelector("#moneyRecordList"); list.replaceChildren();
+  const sorted = [...moneyRecordsCache].sort((a,b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  if (!sorted.length) { const p=document.createElement("p"); p.className="muted"; p.textContent="収入・支出の記録はまだありません。"; list.append(p); }
+  sorted.forEach(record => {
+    const row=document.createElement("article"); row.className="money-record-item";
+    const main=document.createElement("div"); main.className="money-record-main";
+    const title=document.createElement("strong"); title.textContent=record.type==="income"?"収入":"支出";
+    const meta=document.createElement("span"); meta.textContent=record.date+" · "+record.category+(record.note?" · "+record.note:"");
+    main.append(title,meta);
+    const actions=document.createElement("div"); actions.className="money-record-actions";
+    const amount=document.createElement("b"); amount.className=record.type==="income"?"money-positive":"money-negative"; amount.textContent=(record.type==="income"?"+":"−")+"¥"+formatYen(record.amount);
+    const edit=document.createElement("button"); edit.type="button"; edit.className="small-action"; edit.textContent="編集"; edit.addEventListener("click",()=>editMoneyRecord(record.id));
+    const del=document.createElement("button"); del.type="button"; del.className="small-action danger-action"; del.textContent="削除"; del.addEventListener("click",()=>deleteMoneyRecord(record.id));
+    actions.append(amount,edit,del); row.append(main,actions); list.append(row);
+  });
+}
+function renderSavingRecords() {
+  const list=document.querySelector("#savingRecordList"); list.replaceChildren();
+  const sorted=[...savingRecordsCache].sort((a,b)=>b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
+  if (!sorted.length) { const p=document.createElement("p"); p.className="muted"; p.textContent="貯金の記録はまだありません。"; list.append(p); }
+  sorted.forEach(record => {
+    const row=document.createElement("article"); row.className="money-record-item";
+    const main=document.createElement("div"); main.className="money-record-main";
+    const title=document.createElement("strong"); title.textContent=record.type==="deposit"?"貯金に入金":"貯金から引き出し";
+    const meta=document.createElement("span"); meta.textContent=record.date+(record.note?" · "+record.note:"");
+    main.append(title,meta);
+    const actions=document.createElement("div"); actions.className="money-record-actions";
+    const amount=document.createElement("b"); amount.className=record.type==="deposit"?"money-positive":"money-negative"; amount.textContent=(record.type==="deposit"?"+":"−")+"¥"+formatYen(record.amount);
+    const edit=document.createElement("button"); edit.type="button"; edit.className="small-action"; edit.textContent="編集"; edit.addEventListener("click",()=>editSavingRecord(record.id));
+    const del=document.createElement("button"); del.type="button"; del.className="small-action danger-action"; del.textContent="削除"; del.addEventListener("click",()=>deleteSavingRecord(record.id));
+    actions.append(amount,edit,del); row.append(main,actions); list.append(row);
+  });
+}
+function updateMoneySummary() {
+  const key=monthKey(new Date());
+  const month=moneyRecordsCache.filter(r=>r.date.startsWith(key));
+  const income=month.filter(r=>r.type==="income").reduce((s,r)=>s+r.amount,0);
+  const expense=month.filter(r=>r.type==="expense").reduce((s,r)=>s+r.amount,0);
+  const balance=savingRecordsCache.reduce((s,r)=>s+(r.type==="deposit"?1:-1)*r.amount,0);
+  const monthSaving=savingRecordsCache.filter(r=>r.date.startsWith(key)).reduce((s,r)=>s+(r.type==="deposit"?1:-1)*r.amount,0);
+  const work=workRecordsCache.filter(r=>r.date.startsWith(key));
+  document.querySelector("#moneyMonthIncome").textContent=yen(income);
+  document.querySelector("#moneyMonthExpense").textContent=yen(expense);
+  document.querySelector("#moneySavingBalance").textContent=yen(balance);
+  document.querySelector("#moneySavingChange").textContent=(monthSaving<0?"−":"+")+yen(Math.abs(monthSaving));
+  document.querySelector("#moneyWorkEstimate").textContent=yen(work.reduce((s,r)=>s+r.estimatedPay,0));
+  document.querySelector("#moneyWorkHours").textContent=(work.reduce((s,r)=>s+r.actualMinutes,0)/60).toFixed(1)+"時間";
+}
+function editMoneyRecord(id) {
+  const r=moneyRecordsCache.find(x=>x.id===id); if(!r)return;
+  editingMoneyId=id; document.querySelector("#moneyRecordId").value=id;
+  document.querySelector("#moneyType").value=r.type; renderMoneyCategories(r.category);
+  document.querySelector("#moneyAmount").value=r.amount; document.querySelector("#moneyDate").value=r.date; document.querySelector("#moneyNote").value=r.note||"";
+  document.querySelector("#moneyFormTitle").textContent="収支記録を編集"; document.querySelector("#saveMoneyRecord").textContent="変更を保存";
+  document.querySelector("#cancelMoneyEdit").hidden=false; document.querySelector("#moneyForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function editSavingRecord(id) {
+  const r=savingRecordsCache.find(x=>x.id===id); if(!r)return;
+  editingSavingId=id; document.querySelector("#savingRecordId").value=id;
+  document.querySelector("#savingType").value=r.type; document.querySelector("#savingAmount").value=r.amount;
+  document.querySelector("#savingDate").value=r.date; document.querySelector("#savingNote").value=r.note||"";
+  document.querySelector("#saveSavingRecord").textContent="変更を保存"; document.querySelector("#cancelSavingEdit").hidden=false;
+  document.querySelector("#savingForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteMoneyRecord(id) {
+  if(!confirm("この収支記録を削除しますか？"))return;
+  const next=moneyRecordsCache.filter(r=>r.id!==id);
+  try { await setValue(MONEY_KEY,next); moneyRecordsCache=next; renderMoneyRecords(); updateMoneySummary(); await refreshDashboard(); showToast("収支記録を削除しました"); }
+  catch(error) { showToast("削除できませんでした"); }
+}
+async function deleteSavingRecord(id) {
+  if(!confirm("この貯金記録を削除しますか？"))return;
+  const next=savingRecordsCache.filter(r=>r.id!==id);
+  try { await setValue(SAVING_KEY,next); savingRecordsCache=next; renderSavingRecords(); updateMoneySummary(); await refreshDashboard(); showToast("貯金記録を削除しました"); }
+  catch(error) { showToast("削除できませんでした"); }
+}
+async function initializeMoney() {
+  moneyRecordsCache=await getValue(MONEY_KEY).catch(()=>[])||[];
+  savingRecordsCache=await getValue(SAVING_KEY).catch(()=>[])||[];
+  if(!Array.isArray(moneyRecordsCache))moneyRecordsCache=[];
+  if(!Array.isArray(savingRecordsCache))savingRecordsCache=[];
+  renderMoneyCategories(); renderMoneyRecords(); renderSavingRecords(); updateMoneySummary();
+  resetMoneyForm(); resetSavingForm();
+  document.querySelector("#moneyType").addEventListener("change",()=>renderMoneyCategories());
+  document.querySelector("#moneyForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const amount=Number(document.querySelector("#moneyAmount").value), date=document.querySelector("#moneyDate").value;
+    const type=document.querySelector("#moneyType").value, category=document.querySelector("#moneyCategory").value;
+    const note=document.querySelector("#moneyNote").value.trim().slice(0,80);
+    if(!Number.isSafeInteger(amount)||amount<1||amount>100000000||!date){showToast("金額と日付を確認してください");return;}
+    const old=moneyRecordsCache.find(r=>r.id===editingMoneyId);
+    const record={id:editingMoneyId||makeId(),type,amount,date,category,note,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+    const next=editingMoneyId?moneyRecordsCache.map(r=>r.id===editingMoneyId?record:r):[...moneyRecordsCache,record];
+    try { await setValue(MONEY_KEY,next); moneyRecordsCache=next; resetMoneyForm(); renderMoneyRecords(); updateMoneySummary(); await refreshDashboard(); showToast("収支を保存しました"); }
+    catch(error) { showToast("収支を保存できませんでした"); }
+  });
+  document.querySelector("#cancelMoneyEdit").addEventListener("click",resetMoneyForm);
+  document.querySelector("#savingForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const amount=Number(document.querySelector("#savingAmount").value), date=document.querySelector("#savingDate").value;
+    const type=document.querySelector("#savingType").value, note=document.querySelector("#savingNote").value.trim().slice(0,80);
+    if(!Number.isSafeInteger(amount)||amount<1||amount>100000000||!date){showToast("金額と日付を確認してください");return;}
+    const old=savingRecordsCache.find(r=>r.id===editingSavingId);
+    const record={id:editingSavingId||makeId(),type,amount,date,note,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+    const next=editingSavingId?savingRecordsCache.map(r=>r.id===editingSavingId?record:r):[...savingRecordsCache,record];
+    try { await setValue(SAVING_KEY,next); savingRecordsCache=next; resetSavingForm(); renderSavingRecords(); updateMoneySummary(); await refreshDashboard(); showToast("貯金を保存しました"); }
+    catch(error) { showToast("貯金を保存できませんでした"); }
+  });
+  document.querySelector("#cancelSavingEdit").addEventListener("click",resetSavingForm);
 }
 
 function makeBackupPayload(records) {
@@ -463,7 +609,7 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney()]);
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
