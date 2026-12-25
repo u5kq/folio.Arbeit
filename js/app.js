@@ -264,6 +264,166 @@ async function initializeWork(){
 }
 
 
+
+const SIMULATION_KEY = "simulation-settings";
+let simulationRows = [];
+let simulationCurrentSavings = 0;
+function createSimulationRow(data = {}) {
+  return {
+    id: data.id || makeId(),
+    name: String(data.name || "勤務先").slice(0,40),
+    hourlyWage: Math.min(100000, Math.max(0, Number(data.hourlyWage) || 0)),
+    hoursPerWeek: Math.min(168, Math.max(0, Number(data.hoursPerWeek) || 0))
+  };
+}
+function addSimulationRow(data = {}) {
+  const row = createSimulationRow(data);
+  simulationRows.push(row);
+  renderSimulationRows();
+  calculateSimulation();
+}
+function renderSimulationRows() {
+  const container = document.querySelector("#simulationWorkplaces");
+  container.replaceChildren();
+  if (!simulationRows.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "勤務先がまだありません。「勤務先を追加」から条件を入力してください。";
+    container.append(empty);
+  }
+  simulationRows.forEach((row) => {
+    const card = document.createElement("div");
+    card.className = "simulation-workplace-row";
+    card.dataset.rowId = row.id;
+    const heading = document.createElement("div");
+    heading.className = "simulation-row-heading";
+    const name = document.createElement("label");
+    name.className = "onboarding-field";
+    name.textContent = "勤務先名";
+    const nameInput = document.createElement("input");
+    nameInput.type = "text"; nameInput.maxLength = 40; nameInput.value = row.name;
+    nameInput.addEventListener("input", () => { row.name = nameInput.value; });
+    name.append(nameInput);
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "small-action danger-action"; remove.textContent = "削除";
+    remove.setAttribute("aria-label", row.name + "を試算から削除");
+    remove.addEventListener("click", () => {
+      simulationRows = simulationRows.filter(item => item.id !== row.id);
+      renderSimulationRows(); calculateSimulation();
+    });
+    heading.append(name, remove);
+    const fields = document.createElement("div");
+    fields.className = "form-two-columns";
+    const wageLabel = document.createElement("label");
+    wageLabel.className = "onboarding-field"; wageLabel.textContent = "時給（円）";
+    const wage = document.createElement("input");
+    wage.type = "number"; wage.min = "0"; wage.max = "100000"; wage.step = "1"; wage.inputMode = "numeric"; wage.value = row.hourlyWage;
+    wage.addEventListener("input", () => { row.hourlyWage = Number(wage.value); calculateSimulation(); });
+    wageLabel.append(wage);
+    const hoursLabel = document.createElement("label");
+    hoursLabel.className = "onboarding-field"; hoursLabel.textContent = "週の勤務時間";
+    const hours = document.createElement("input");
+    hours.type = "number"; hours.min = "0"; hours.max = "168"; hours.step = "0.5"; hours.inputMode = "decimal"; hours.value = row.hoursPerWeek;
+    hours.addEventListener("input", () => { row.hoursPerWeek = Number(hours.value); calculateSimulation(); });
+    hoursLabel.append(hours);
+    fields.append(wageLabel, hoursLabel);
+    card.append(heading, fields);
+    container.append(card);
+  });
+}
+function readSimulationInputs() {
+  return {
+    expenses: Math.max(0, Number(document.querySelector("#simulationExpenses").value) || 0),
+    monthlySaving: Math.max(0, Number(document.querySelector("#simulationMonthlySaving").value) || 0),
+    goal: Math.max(0, Number(document.querySelector("#simulationGoal").value) || 0)
+  };
+}
+function calculateSimulation() {
+  const validRows = simulationRows.filter(row =>
+    Number.isFinite(row.hourlyWage) && row.hourlyWage >= 0 && row.hourlyWage <= 100000 &&
+    Number.isFinite(row.hoursPerWeek) && row.hoursPerWeek >= 0 && row.hoursPerWeek <= 168
+  );
+  const weekly = validRows.reduce((sum,row) => sum + row.hourlyWage * row.hoursPerWeek, 0);
+  const monthly = weekly * 52 / 12;
+  const yearly = weekly * 52;
+  const inputs = readSimulationInputs();
+  const remainder = monthly - inputs.expenses;
+  const goalRemaining = Math.max(0, inputs.goal - simulationCurrentSavings);
+  const months = inputs.monthlySaving > 0 ? Math.ceil(goalRemaining / inputs.monthlySaving) : null;
+  document.querySelector("#simulationWeekly").textContent = yen(weekly);
+  document.querySelector("#simulationMonthly").textContent = yen(monthly);
+  document.querySelector("#simulationYearly").textContent = yen(yearly);
+  document.querySelector("#simulationRemainder").textContent = yen(remainder);
+  document.querySelector("#simulationCurrentSavings").textContent = yen(simulationCurrentSavings);
+  document.querySelector("#simulationRemainingGoal").textContent = inputs.goal > 0 ? yen(goalRemaining) : "目標未設定";
+  document.querySelector("#simulationMonthsToGoal").textContent = inputs.goal <= simulationCurrentSavings && inputs.goal > 0
+    ? "目標達成済み"
+    : months === null ? "貯金額を入力" : months.toLocaleString("ja-JP") + "か月";
+  const advice = document.querySelector("#simulationAdvice");
+  const status = document.querySelector("#simulationStatus");
+  if (inputs.monthlySaving > Math.max(0,remainder)) {
+    advice.textContent = "設定した毎月の貯金額が、収入見込みから支出予定を引いた金額を上回っています。支出や勤務時間などの条件を見直してみましょう。";
+    status.textContent = "条件を確認";
+  } else if (inputs.goal > 0 && inputs.goal <= simulationCurrentSavings) {
+    advice.textContent = "設定した貯金目標に到達しています。新しい目標を設定することもできます。";
+    status.textContent = "目標達成";
+  } else if (weekly <= 0) {
+    advice.textContent = "勤務先の時給と週の勤務時間を入力すると、収入の目安を計算できます。";
+    status.textContent = "入力待ち";
+  } else {
+    advice.textContent = "この結果は入力した条件に基づく概算です。実際の収入や貯金額は、シフト・休み・給与条件・支出などによって変わります。";
+    status.textContent = "試算結果";
+  }
+}
+async function initializeSimulation() {
+  const saved = await getValue(SIMULATION_KEY).catch(() => null);
+  if (saved && Array.isArray(saved.rows)) {
+    simulationRows = saved.rows.map(createSimulationRow);
+    document.querySelector("#simulationExpenses").value = saved.expenses ?? 0;
+    document.querySelector("#simulationMonthlySaving").value = saved.monthlySaving ?? 0;
+    document.querySelector("#simulationGoal").value = saved.goal ?? 0;
+  } else {
+    simulationRows = workplacesCache.map(place => createSimulationRow({
+      name: place.name, hourlyWage: place.hourlyWage, hoursPerWeek: 0
+    }));
+    if (!simulationRows.length) simulationRows = [createSimulationRow({name:"勤務先1",hourlyWage:1200,hoursPerWeek:0})];
+  }
+  const savingRecords = await getValue(SAVING_KEY).catch(() => []) || [];
+  simulationCurrentSavings = savingRecords.reduce((sum,record) =>
+    sum + (record.type === "deposit" ? 1 : -1) * Number(record.amount || 0), 0);
+  renderSimulationRows();
+  calculateSimulation();
+  ["#simulationExpenses","#simulationMonthlySaving","#simulationGoal"].forEach(selector => {
+    document.querySelector(selector).addEventListener("input", calculateSimulation);
+  });
+  document.querySelector("#addSimulationWorkplace").addEventListener("click", () => {
+    addSimulationRow({name:"勤務先"+(simulationRows.length+1),hourlyWage:1200,hoursPerWeek:0});
+  });
+  document.querySelector("#resetSimulation").addEventListener("click", () => {
+    simulationRows = workplacesCache.map(place => createSimulationRow({
+      name:place.name,hourlyWage:place.hourlyWage,hoursPerWeek:0
+    }));
+    if (!simulationRows.length) simulationRows = [createSimulationRow({name:"勤務先1",hourlyWage:1200,hoursPerWeek:0})];
+    document.querySelector("#simulationExpenses").value = 0;
+    document.querySelector("#simulationMonthlySaving").value = 0;
+    document.querySelector("#simulationGoal").value = 0;
+    renderSimulationRows(); calculateSimulation();
+    showToast("初期条件に戻しました");
+  });
+  document.querySelector("#saveSimulation").addEventListener("click", async () => {
+    const inputs = readSimulationInputs();
+    if (simulationRows.some(row => !Number.isFinite(row.hourlyWage) || row.hourlyWage < 0 || row.hourlyWage > 100000 ||
+      !Number.isFinite(row.hoursPerWeek) || row.hoursPerWeek < 0 || row.hoursPerWeek > 168) ||
+      inputs.expenses > 100000000 || inputs.monthlySaving > 100000000 || inputs.goal > 1000000000) {
+      showToast("入力値を確認してください"); return;
+    }
+    try {
+      await setValue(SIMULATION_KEY,{rows:simulationRows, ...inputs, updatedAt:new Date().toISOString()});
+      showToast("シミュレーション条件を保存しました");
+    } catch(error) { showToast("条件を保存できませんでした"); }
+  });
+}
+
 const MONEY_KEY = "money-transactions";
 const SAVING_KEY = "saving-transactions";
 const incomeCategories = ["給与","おこづかい","臨時収入","その他"];
@@ -612,7 +772,7 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney(), initializeSimulation()]);
     updateMoneySummary();
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
