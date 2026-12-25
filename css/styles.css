@@ -26,3 +26,16 @@
 .system-preview{background:linear-gradient(90deg,#f5f1e9 50%,#20283a 50%);color:#e99b6e}
 .theme-option b{font-size:11px}
 .theme-option small{font-size:9px;color:var(--muted)}
+
+
+/* Navigation, loading and accessibility states */
+.app-loading{position:fixed;inset:64px 0 0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--paper);color:var(--muted);font-size:12px;transition:opacity .2s ease,visibility .2s ease}
+.app-loading.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loading-spinner{width:25px;height:25px;border:3px solid var(--line);border-top-color:#e99b6e;border-radius:50%;animation:arbeit-spin .8s linear infinite}
+@keyframes arbeit-spin{to{transform:rotate(360deg)}}
+.page[aria-hidden="true"]{pointer-events:none}
+.nav-item,.quick-card,.secondary-button,.theme-option,.icon-button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.nav-item:focus-visible,.quick-card:focus-visible,.secondary-button:focus-visible,.theme-option:focus-visible,.icon-button:focus-visible{outline:3px solid #e99b6e;outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.main-content[aria-busy="true"]{min-height:55vh}
+@media(prefers-reduced-motion:reduce){.loading-spinner{animation:none;border-top-color:var(--line)}}
