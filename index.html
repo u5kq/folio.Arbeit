@@ -73,8 +73,41 @@
       </section>
 
       <section class="page" id="page-work" data-page="work">
-        <p class="eyebrow">WORK</p><h1 class="page-title">働くを管理する。</h1><p class="muted">勤務先やシフト、働いた時間をまとめて管理。</p>
-        <div class="panel-card"><div class="panel-title"><h2>勤務記録</h2><span class="tag">準備中</span></div><p class="muted">第一弾では画面とデータ保存の基盤を用意しています。勤務記録機能は次の開発段階で追加します。</p></div>
+        <p class="eyebrow">WORK</p><h1 class="page-title">働くを管理する。</h1><p class="muted">勤務先と勤務記録をまとめて管理。給与は時給をもとにした参考見込みです。</p>
+        <div class="work-summary-grid">
+          <article class="work-summary-card apricot"><span>今月の実働時間</span><strong id="workMonthHours">0<small>時間</small></strong></article>
+          <article class="work-summary-card mint"><span>今月の給与見込み</span><strong id="workMonthPay">¥0</strong></article>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>勤務先</h2><span class="tag" id="workplaceCount">0件</span></div>
+          <div id="workplaceList" class="workplace-list"><p class="muted">勤務先はまだ登録されていません。</p></div>
+          <form id="workplaceForm" class="work-form compact-form">
+            <h3 id="workplaceFormTitle">勤務先を追加</h3>
+            <label class="onboarding-field">勤務先の呼び名<input id="workplaceName" type="text" maxlength="40" placeholder="例：カフェA" required></label>
+            <label class="onboarding-field">時給（円）<input id="workplaceWage" type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="例：1200" required></label>
+            <div class="form-actions"><button class="secondary-button" id="cancelWorkplaceEdit" type="button" hidden>編集をやめる</button><button class="primary-button" type="submit" id="saveWorkplaceButton">勤務先を登録</button></div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2 id="workRecordFormTitle">勤務を記録</h2><span class="tag">時給から自動計算</span></div>
+          <form id="workRecordForm" class="work-form">
+            <input id="workRecordId" type="hidden">
+            <label class="onboarding-field">勤務先<select id="workRecordPlace" required><option value="">勤務先を選択</option></select></label>
+            <label class="onboarding-field">勤務日<input id="workDate" type="date" required></label>
+            <div class="form-two-columns">
+              <label class="onboarding-field">開始時刻<input id="workStart" type="time" required></label>
+              <label class="onboarding-field">終了時刻<input id="workEnd" type="time" required></label>
+            </div>
+            <label class="onboarding-field">休憩時間（分）<input id="workBreak" type="number" min="0" max="1440" step="1" value="0" inputmode="numeric" required></label>
+            <div class="work-estimate" aria-live="polite"><div><span>実働時間</span><strong id="workCalculatedHours">—</strong></div><div><span>給与見込み</span><strong id="workCalculatedPay">—</strong></div></div>
+            <p class="form-hint">日をまたぐ勤務は、終了時刻を翌日として計算します。給与見込みは時給×実働時間の単純計算で、割増賃金・控除などは含みません。</p>
+            <div class="form-actions"><button class="secondary-button" id="cancelWorkEdit" type="button" hidden>編集をやめる</button><button class="primary-button" type="submit" id="saveWorkRecord">勤務を保存</button></div>
+          </form>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>勤務履歴</h2><span class="tag">新しい順</span></div>
+          <div id="workRecordList" class="work-record-list"><p class="muted">勤務記録はまだありません。</p></div>
+        </div>
       </section>
 
       <section class="page" id="page-money" data-page="money">
