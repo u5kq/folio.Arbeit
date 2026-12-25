@@ -71,6 +71,15 @@
 
       <section class="page" id="page-mypage" data-page="mypage">
         <p class="eyebrow">MY PAGE</p><h1 class="page-title">自分に合わせて整える。</h1><p class="muted">アプリの設定とデータを管理。</p>
+        <div class="panel-card theme-panel">
+          <h2>テーマ設定</h2>
+          <p class="muted">アプリ全体の表示テーマを選べます。</p>
+          <div class="theme-options" role="group" aria-label="表示テーマ">
+            <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="false"><span class="theme-preview light-preview">☀</span><b>ライト</b><small>明るい配色</small></button>
+            <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false"><span class="theme-preview dark-preview">☾</span><b>ダーク</b><small>落ち着いた配色</small></button>
+            <button class="theme-option" type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-preview system-preview">◐</span><b>システム</b><small>端末設定に合わせる</small></button>
+          </div>
+        </div>
         <div class="panel-card"><h2>データ管理</h2><p class="muted">この端末のブラウザ内に保存します。バックアップ機能は次の開発段階で追加します。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">データを読み込む</button><input id="importFile" type="file" accept="application/json" hidden></div></div>
         <p class="privacy-note">データはこの端末のブラウザ内に保存されます。現時点ではアカウント登録やクラウド同期はありません。</p>
       </section>
