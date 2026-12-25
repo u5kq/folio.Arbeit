@@ -225,7 +225,7 @@ function editWorkRecord(id){
 async function deleteWorkRecord(id){
   if(!confirm("この勤務記録を削除しますか？"))return;
   workRecordsCache=workRecordsCache.filter(r=>r.id!==id);
-  await setValue(WORK_RECORDS_KEY,workRecordsCache);renderWorkRecords();await refreshDashboard();showToast("勤務記録を削除しました");
+  await setValue(WORK_RECORDS_KEY,workRecordsCache);renderWorkRecords();await refreshDashboard();updateMoneySummary();showToast("勤務記録を削除しました");
 }
 async function initializeWork(){
   await loadWorkData();
@@ -257,7 +257,7 @@ async function initializeWork(){
     if(!calc){showToast("休憩時間は勤務時間より短く入力してください");return;}
     const record={id:id||makeId(),workplaceId:place.id,date,start,end,breakMinutes,hourlyWage:place.hourlyWage,actualMinutes:calc.actualMinutes,estimatedPay:calc.estimatedPay,updatedAt:new Date().toISOString(),createdAt:workRecordsCache.find(r=>r.id===id)?.createdAt||new Date().toISOString()};
     const next=id?workRecordsCache.map(r=>r.id===id?record:r):[...workRecordsCache,record];
-    try{await setValue(WORK_RECORDS_KEY,next);workRecordsCache=next;renderWorkRecords();resetWorkRecordForm();await refreshDashboard();showToast(id?"勤務記録を更新しました":"勤務を記録しました");}
+    try{await setValue(WORK_RECORDS_KEY,next);workRecordsCache=next;renderWorkRecords();resetWorkRecordForm();await refreshDashboard();updateMoneySummary();showToast(id?"勤務記録を更新しました":"勤務を記録しました");}
     catch(error){showToast("勤務記録を保存できませんでした");}
   });
   document.querySelector("#cancelWorkEdit").addEventListener("click",resetWorkRecordForm);
@@ -398,6 +398,9 @@ async function initializeMoney() {
     const type=document.querySelector("#savingType").value, note=document.querySelector("#savingNote").value.trim().slice(0,80);
     if(!Number.isSafeInteger(amount)||amount<1||amount>100000000||!date){showToast("金額と日付を確認してください");return;}
     const old=savingRecordsCache.find(r=>r.id===editingSavingId);
+    const currentBalance=savingRecordsCache.reduce((sum,r)=>sum+(r.type==="deposit"?1:-1)*r.amount,0);
+    const balanceWithoutEdited=currentBalance-(old?(old.type==="deposit"?1:-1)*old.amount:0);
+    if(type==="withdrawal" && amount>balanceWithoutEdited){showToast("貯金残高を超える金額は引き出せません");return;}
     const record={id:editingSavingId||makeId(),type,amount,date,note,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     const next=editingSavingId?savingRecordsCache.map(r=>r.id===editingSavingId?record:r):[...savingRecordsCache,record];
     try { await setValue(SAVING_KEY,next); savingRecordsCache=next; resetSavingForm(); renderSavingRecords(); updateMoneySummary(); await refreshDashboard(); showToast("貯金を保存しました"); }
@@ -610,6 +613,7 @@ async function startApp() {
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
     await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney()]);
+    updateMoneySummary();
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
