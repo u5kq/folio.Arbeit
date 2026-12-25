@@ -180,6 +180,16 @@
           <div class="simulation-hours-summary"><article><span>1日の平均</span><strong id="simulationDailyHours">0時間</strong></article><article><span>1週間の合計</span><strong id="simulationWeeklyHours">0時間</strong></article><article><span>1か月の目安</span><strong id="simulationMonthlyHours">0時間</strong></article></div>
           <p class="form-hint">月間は週の勤務パターンが平均4.33週間続く想定です。実際の月の日数・休み・シフト変更とは異なる場合があります。</p>
           <div id="simulationDayAnalysis" class="simulation-day-analysis" role="img" aria-label="曜日別の合計勤務時間"></div>
+          <div class="simulation-calendar">
+            <div class="panel-title"><h3>月間シフトカレンダー</h3><label class="month-picker-label" for="simulationMonth">対象月</label><input id="simulationMonth" class="month-picker" type="month"></div>
+            <p class="form-hint">日付を選び、勤務先ごとの予定時間を入力できます。入力した日は曜日別の基本パターンより優先されます。</p>
+            <div id="simulationCalendar" class="simulation-calendar-grid"></div>
+            <div class="simulation-selected-day">
+              <strong id="simulationSelectedDate">日付を選択してください</strong>
+              <div id="simulationSelectedInputs" class="simulation-selected-inputs"></div>
+            </div>
+            <div class="simulation-calendar-totals"><span>選択月の予定勤務時間</span><strong id="simulationMonthHours">0時間</strong><span>選択月の収入見込み</span><strong id="simulationMonthIncome">¥0</strong></div>
+          </div>
         </div>
         <div class="panel-card">
           <div class="panel-title"><h2>年間の収入イメージ</h2><span class="tag">今月から12か月</span></div>
