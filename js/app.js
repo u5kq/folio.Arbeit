@@ -266,6 +266,8 @@ async function initializeWork(){
 
 
 const SIMULATION_KEY = "simulation-settings";
+const SIMULATION_SCENARIOS_KEY = "simulation-scenarios";
+let simulationScenarios = [];
 let simulationRows = [];
 let simulationCurrentSavings = 0;
 function createSimulationRow(data = {}) {
@@ -359,6 +361,7 @@ function calculateSimulation() {
   document.querySelector("#simulationMonthsToGoal").textContent = inputs.goal <= simulationCurrentSavings && inputs.goal > 0
     ? "目標達成済み"
     : months === null ? "貯金額を入力" : months.toLocaleString("ja-JP") + "か月";
+  renderSimulationProjection(monthly);
   const advice = document.querySelector("#simulationAdvice");
   const status = document.querySelector("#simulationStatus");
   if (inputs.monthlySaving > Math.max(0,remainder)) {
@@ -375,8 +378,75 @@ function calculateSimulation() {
     status.textContent = "試算結果";
   }
 }
+function getSimulationSnapshot() {
+  const inputs = readSimulationInputs();
+  const weekly = simulationRows.reduce((sum,row) => sum + Math.max(0,Number(row.hourlyWage)||0) * Math.max(0,Number(row.hoursPerWeek)||0),0);
+  const monthly = weekly * 52 / 12;
+  return { rows:simulationRows.map(row=>({...row})), ...inputs, weekly, monthly, yearly:weekly*52,
+    remainder:monthly-inputs.expenses, totalHours:simulationRows.reduce((sum,row)=>sum+Math.max(0,Number(row.hoursPerWeek)||0),0) };
+}
+function renderSimulationProjection(monthly) {
+  const chart=document.querySelector("#simulationProjection");
+  if(!chart) return;
+  chart.replaceChildren();
+  const max=Math.max(monthly,1);
+  const start=new Date();
+  for(let i=0;i<12;i++){
+    const date=new Date(start.getFullYear(),start.getMonth()+i,1);
+    const item=document.createElement("div"); item.className="projection-month";
+    const amount=document.createElement("span"); amount.className="projection-amount"; amount.textContent=yen(monthly);
+    const track=document.createElement("div"); track.className="projection-track";
+    const bar=document.createElement("span"); bar.style.height=(monthly>0?Math.max(5,monthly/max*100):3)+"%"; track.append(bar);
+    const label=document.createElement("small"); label.textContent=(date.getMonth()+1)+"月";
+    item.append(amount,track,label); chart.append(item);
+  }
+}
+function renderSimulationScenarios() {
+  const list=document.querySelector("#simulationScenarioList");
+  const compare=document.querySelector("#simulationCompare");
+  list.replaceChildren(); compare.replaceChildren();
+  if(!simulationScenarios.length){
+    const empty=document.createElement("p"); empty.className="muted"; empty.textContent="保存したシナリオはまだありません。条件を入力して保存してみましょう。"; list.append(empty);
+    return;
+  }
+  simulationScenarios.forEach(scenario=>{
+    const row=document.createElement("article"); row.className="scenario-row";
+    const info=document.createElement("div"); info.className="scenario-info";
+    const title=document.createElement("strong"); title.textContent=scenario.name;
+    const meta=document.createElement("span"); meta.textContent="月収見込み "+yen(scenario.monthly)+" · 週 "+scenario.totalHours+"時間";
+    info.append(title,meta);
+    const actions=document.createElement("div"); actions.className="inline-actions";
+    const load=document.createElement("button"); load.type="button"; load.className="small-action"; load.textContent="呼び出す";
+    load.addEventListener("click",()=>{
+      simulationRows=scenario.rows.map(createSimulationRow);
+      document.querySelector("#simulationExpenses").value=scenario.expenses;
+      document.querySelector("#simulationMonthlySaving").value=scenario.monthlySaving;
+      document.querySelector("#simulationGoal").value=scenario.goal;
+      renderSimulationRows(); calculateSimulation(); showToast("シナリオを呼び出しました");
+    });
+    const del=document.createElement("button"); del.type="button"; del.className="small-action danger-action"; del.textContent="削除";
+    del.addEventListener("click",async()=>{
+      simulationScenarios=simulationScenarios.filter(item=>item.id!==scenario.id);
+      try{await setValue(SIMULATION_SCENARIOS_KEY,simulationScenarios);renderSimulationScenarios();showToast("シナリオを削除しました");}
+      catch(error){showToast("削除できませんでした");}
+    });
+    actions.append(load,del); row.append(info,actions); list.append(row);
+  });
+  const table=document.createElement("div"); table.className="scenario-compare-table";
+  const head=document.createElement("div"); head.className="scenario-compare-head";
+  ["シナリオ","月収見込み","年収見込み","週の時間","支出後"].forEach(label=>{const cell=document.createElement("span");cell.textContent=label;head.append(cell);});
+  table.append(head);
+  simulationScenarios.forEach(s=>{
+    const line=document.createElement("div");line.className="scenario-compare-line";
+    [s.name,yen(s.monthly),yen(s.yearly),s.totalHours+"時間",yen(s.remainder)].forEach(value=>{const cell=document.createElement("span");cell.textContent=value;line.append(cell);});
+    table.append(line);
+  });
+  compare.append(table);
+}
+
 async function initializeSimulation() {
   const saved = await getValue(SIMULATION_KEY).catch(() => null);
+  simulationScenarios = await getValue(SIMULATION_SCENARIOS_KEY).catch(() => []) || [];
   if (saved && Array.isArray(saved.rows)) {
     simulationRows = saved.rows.map(createSimulationRow);
     document.querySelector("#simulationExpenses").value = saved.expenses ?? 0;
@@ -392,6 +462,7 @@ async function initializeSimulation() {
   simulationCurrentSavings = savingRecords.reduce((sum,record) =>
     sum + (record.type === "deposit" ? 1 : -1) * Number(record.amount || 0), 0);
   renderSimulationRows();
+  renderSimulationScenarios();
   calculateSimulation();
   ["#simulationExpenses","#simulationMonthlySaving","#simulationGoal"].forEach(selector => {
     document.querySelector(selector).addEventListener("input", calculateSimulation);
@@ -409,6 +480,19 @@ async function initializeSimulation() {
     document.querySelector("#simulationGoal").value = 0;
     renderSimulationRows(); calculateSimulation();
     showToast("初期条件に戻しました");
+  });
+  document.querySelector("#saveSimulationScenario").addEventListener("click", async () => {
+    const nameInput=document.querySelector("#simulationScenarioName");
+    const name=nameInput.value.trim();
+    if(!name){showToast("シナリオ名を入力してください");nameInput.focus();return;}
+    if(simulationRows.some(row=>!Number.isFinite(row.hourlyWage)||row.hourlyWage<0||row.hourlyWage>100000||!Number.isFinite(row.hoursPerWeek)||row.hoursPerWeek<0||row.hoursPerWeek>168)){showToast("時給と勤務時間を確認してください");return;}
+    const snapshot=getSimulationSnapshot();
+    const scenario={id:makeId(),name:name.slice(0,30),...snapshot,...readSimulationInputs(),createdAt:new Date().toISOString()};
+    try{
+      simulationScenarios=[scenario,...simulationScenarios].slice(0,12);
+      await setValue(SIMULATION_SCENARIOS_KEY,simulationScenarios);
+      nameInput.value="";renderSimulationScenarios();showToast("シナリオを保存しました");
+    }catch(error){showToast("シナリオを保存できませんでした");}
   });
   document.querySelector("#saveSimulation").addEventListener("click", async () => {
     const inputs = readSimulationInputs();
