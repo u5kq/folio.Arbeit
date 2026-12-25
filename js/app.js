@@ -106,8 +106,12 @@ async function refreshDashboard() {
   const summary = await getValue(`dashboard-summary-${month}`).catch(() => null)
     || (month === monthKey(new Date()) ? await getValue("dashboard-summary").catch(() => null) : null);
   const values = summary && typeof summary === "object" ? summary : {};
-  const income = Number(values.income) || 0;
-  const hours = Number(values.hours) || 0;
+  const records = await getValue("work-records").catch(() => []) || [];
+  const monthRecords = records.filter((record) => String(record.date || "").startsWith(month));
+  const workIncome = monthRecords.reduce((sum, record) => sum + (Number(record.estimatedPay) || 0), 0);
+  const workHours = monthRecords.reduce((sum, record) => sum + (Number(record.actualMinutes) || 0), 0) / 60;
+  const income = monthRecords.length ? workIncome : (Number(values.income) || 0);
+  const hours = monthRecords.length ? workHours : (Number(values.hours) || 0);
   const expenses = Number(values.expenses) || 0;
   const savings = Number(values.savings) || 0;
   document.querySelector("#incomeTotal").textContent = formatYen(income);
@@ -122,6 +126,131 @@ async function refreshDashboard() {
   document.querySelector("#goalCaption").textContent = goal > 0
     ? (savings >= goal ? "目標達成！この調子で続けよう。" : `あと ¥${formatYen(Math.max(0,goal-savings))} で目標達成。`)
     : "MY PAGEから貯金目標を設定できます。";
+}
+
+
+const WORKPLACES_KEY = "workplaces";
+const WORK_RECORDS_KEY = "work-records";
+let workplacesCache = [];
+let workRecordsCache = [];
+let editingWorkplaceId = null;
+function makeId() { return `w${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}`; }
+function localDateString(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+function yen(value) { return `¥${Math.round(Number(value)||0).toLocaleString("ja-JP")}`; }
+function calculateWork(start, end, breakMinutes, wage) {
+  if (!start || !end) return null;
+  const [sh,sm]=start.split(":").map(Number), [eh,em]=end.split(":").map(Number);
+  let minutes=eh*60+em-(sh*60+sm);
+  if (minutes<=0) minutes+=24*60;
+  const pause=Number(breakMinutes);
+  if (!Number.isInteger(pause)||pause<0||pause>=minutes) return null;
+  const actualMinutes=minutes-pause;
+  return {actualMinutes,estimatedPay:Math.round(actualMinutes/60*Number(wage))};
+}
+async function loadWorkData() {
+  workplacesCache=await getValue(WORKPLACES_KEY).catch(()=>[])||[];
+  workRecordsCache=await getValue(WORK_RECORDS_KEY).catch(()=>[])||[];
+  if(!Array.isArray(workplacesCache)) workplacesCache=[];
+  if(!Array.isArray(workRecordsCache)) workRecordsCache=[];
+}
+function renderWorkplaces() {
+  const list=document.querySelector("#workplaceList");
+  list.replaceChildren();
+  document.querySelector("#workplaceCount").textContent=`${workplacesCache.length}件`;
+  if(!workplacesCache.length){const p=document.createElement("p");p.className="muted";p.textContent="勤務先はまだ登録されていません。下のフォームから追加できます。";list.append(p);}
+  workplacesCache.forEach((place)=>{
+    const row=document.createElement("div");row.className="workplace-row";
+    const info=document.createElement("div");info.className="workplace-info";
+    const name=document.createElement("strong");name.textContent=place.name;
+    const wage=document.createElement("span");wage.textContent=`時給 ${yen(place.hourlyWage)}`;
+    info.append(name,wage);
+    const actions=document.createElement("div");actions.className="inline-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";
+    edit.addEventListener("click",()=>{editingWorkplaceId=place.id;document.querySelector("#workplaceName").value=place.name;document.querySelector("#workplaceWage").value=place.hourlyWage;document.querySelector("#workplaceFormTitle").textContent="勤務先を編集";document.querySelector("#saveWorkplaceButton").textContent="変更を保存";document.querySelector("#cancelWorkplaceEdit").hidden=false;document.querySelector("#workplaceName").focus();});
+    const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="削除";
+    remove.addEventListener("click",async()=>{if(workRecordsCache.some(r=>r.workplaceId===place.id)){showToast("勤務記録がある勤務先は削除できません。記録を先に整理してください。");return;}if(!confirm(`「${place.name}」を削除しますか？`))return;workplacesCache=workplacesCache.filter(p=>p.id!==place.id);await setValue(WORKPLACES_KEY,workplacesCache);renderWorkplaces();renderWorkplaceSelect();showToast("勤務先を削除しました");});
+    actions.append(edit,remove);row.append(info,actions);list.append(row);
+  });
+  renderWorkplaceSelect();
+}
+function renderWorkplaceSelect() {
+  const select=document.querySelector("#workRecordPlace"), current=select.value;
+  select.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent="勤務先を選択";select.append(first);
+  workplacesCache.forEach(place=>{const option=document.createElement("option");option.value=place.id;option.textContent=place.name;select.append(option);});
+  if(workplacesCache.some(p=>p.id===current))select.value=current;
+}
+function renderWorkRecords() {
+  const list=document.querySelector("#workRecordList");list.replaceChildren();
+  const sorted=[...workRecordsCache].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+  if(!sorted.length){const p=document.createElement("p");p.className="muted";p.textContent="勤務記録はまだありません。勤務を保存すると、ここに表示されます。";list.append(p);}
+  sorted.forEach(record=>{
+    const place=workplacesCache.find(p=>p.id===record.workplaceId);
+    const row=document.createElement("article");row.className="work-record-item";
+    const top=document.createElement("div");top.className="record-top";
+    const date=document.createElement("strong");date.textContent=new Intl.DateTimeFormat("ja-JP",{month:"numeric",day:"numeric",weekday:"short"}).format(new Date(`${record.date}T12:00:00`));
+    const pay=document.createElement("strong");pay.textContent=yen(record.estimatedPay);
+    top.append(date,pay);
+    const detail=document.createElement("p");detail.textContent=`${place?.name||"勤務先不明"} · ${record.start}〜${record.end} · 休憩 ${record.breakMinutes}分`;
+    const sub=document.createElement("span");sub.className="record-sub";sub.textContent=`実働 ${(record.actualMinutes/60).toFixed(2).replace(/0+$/,"").replace(/\.$/,"")}時間 · 時給 ${yen(record.hourlyWage)}`;
+    const actions=document.createElement("div");actions.className="inline-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editWorkRecord(record.id));
+    const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="削除";remove.addEventListener("click",()=>deleteWorkRecord(record.id));
+    actions.append(edit,remove);row.append(top,detail,sub,actions);list.append(row);
+  });
+  const now=new Date(), key=monthKey(now), month=workRecordsCache.filter(r=>r.date.startsWith(key));
+  const minutes=month.reduce((sum,r)=>sum+r.actualMinutes,0), pay=month.reduce((sum,r)=>sum+r.estimatedPay,0);
+  document.querySelector("#workMonthHours").innerHTML=`${(minutes/60).toFixed(1)}<small>時間</small>`;
+  document.querySelector("#workMonthPay").textContent=yen(pay);
+}
+function resetWorkplaceForm(){editingWorkplaceId=null;document.querySelector("#workplaceForm").reset();document.querySelector("#workplaceFormTitle").textContent="勤務先を追加";document.querySelector("#saveWorkplaceButton").textContent="勤務先を登録";document.querySelector("#cancelWorkplaceEdit").hidden=true;}
+function resetWorkRecordForm(){document.querySelector("#workRecordForm").reset();document.querySelector("#workRecordId").value="";document.querySelector("#workDate").value=localDateString();document.querySelector("#workBreak").value="0";document.querySelector("#workRecordFormTitle").textContent="勤務を記録";document.querySelector("#saveWorkRecord").textContent="勤務を保存";document.querySelector("#cancelWorkEdit").hidden=true;updateWorkEstimate();}
+function updateWorkEstimate(){
+  const place=workplacesCache.find(p=>p.id===document.querySelector("#workRecordPlace").value);
+  const result=calculateWork(document.querySelector("#workStart").value,document.querySelector("#workEnd").value,document.querySelector("#workBreak").value,place?.hourlyWage||0);
+  document.querySelector("#workCalculatedHours").textContent=result?`${(result.actualMinutes/60).toFixed(2)}時間`:"—";
+  document.querySelector("#workCalculatedPay").textContent=result?yen(result.estimatedPay):"—";
+}
+function editWorkRecord(id){
+  const record=workRecordsCache.find(r=>r.id===id);if(!record)return;
+  document.querySelector("#workRecordId").value=record.id;document.querySelector("#workRecordPlace").value=record.workplaceId;document.querySelector("#workDate").value=record.date;document.querySelector("#workStart").value=record.start;document.querySelector("#workEnd").value=record.end;document.querySelector("#workBreak").value=record.breakMinutes;
+  document.querySelector("#workRecordFormTitle").textContent="勤務記録を編集";document.querySelector("#saveWorkRecord").textContent="変更を保存";document.querySelector("#cancelWorkEdit").hidden=false;updateWorkEstimate();document.querySelector("#workRecordForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteWorkRecord(id){
+  if(!confirm("この勤務記録を削除しますか？"))return;
+  workRecordsCache=workRecordsCache.filter(r=>r.id!==id);
+  await setValue(WORK_RECORDS_KEY,workRecordsCache);renderWorkRecords();await refreshDashboard();showToast("勤務記録を削除しました");
+}
+async function initializeWork(){
+  await loadWorkData();renderWorkplaces();renderWorkRecords();resetWorkRecordForm();
+  document.querySelector("#workplaceForm").addEventListener("submit",async event=>{
+    event.preventDefault();const name=document.querySelector("#workplaceName").value.trim(),wage=Number(document.querySelector("#workplaceWage").value);
+    if(!name||!Number.isInteger(wage)||wage<1||wage>100000){showToast("勤務先名と時給を確認してください");return;}
+    if(editingWorkplaceId){workplacesCache=workplacesCache.map(p=>p.id===editingWorkplaceId?{...p,name,hourlyWage:wage}:p);}
+    else workplacesCache.push({id:makeId(),name,hourlyWage:wage,createdAt:new Date().toISOString()});
+    try{await setValue(WORKPLACES_KEY,workplacesCache);resetWorkplaceForm();renderWorkplaces();showToast("勤務先を保存しました");}
+    catch(error){showToast("勤務先を保存できませんでした");}
+  });
+  document.querySelector("#cancelWorkplaceEdit").addEventListener("click",resetWorkplaceForm);
+  document.querySelector("#workplaceName").addEventListener("input",()=>{});
+  document.querySelector("#workRecordPlace").addEventListener("change",updateWorkEstimate);
+  ["#workStart","#workEnd","#workBreak"].forEach(selector=>document.querySelector(selector).addEventListener("input",updateWorkEstimate));
+  document.querySelector("#workRecordForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const id=document.querySelector("#workRecordId").value,place=workplacesCache.find(p=>p.id===document.querySelector("#workRecordPlace").value);
+    const date=document.querySelector("#workDate").value,start=document.querySelector("#workStart").value,end=document.querySelector("#workEnd").value,breakMinutes=Number(document.querySelector("#workBreak").value);
+    if(!place){showToast("勤務先を選択してください");return;}
+    if(!date||!start||!end||!Number.isInteger(breakMinutes)||breakMinutes<0||breakMinutes>1440){showToast("勤務内容を確認してください");return;}
+    const calc=calculateWork(start,end,breakMinutes,place.hourlyWage);
+    if(!calc){showToast("休憩時間は勤務時間より短く入力してください");return;}
+    const record={id:id||makeId(),workplaceId:place.id,date,start,end,breakMinutes,hourlyWage:place.hourlyWage,actualMinutes:calc.actualMinutes,estimatedPay:calc.estimatedPay,updatedAt:new Date().toISOString(),createdAt:workRecordsCache.find(r=>r.id===id)?.createdAt||new Date().toISOString()};
+    const next=id?workRecordsCache.map(r=>r.id===id?record:r):[...workRecordsCache,record];
+    try{await setValue(WORK_RECORDS_KEY,next);workRecordsCache=next;renderWorkRecords();resetWorkRecordForm();await refreshDashboard();showToast(id?"勤務記録を更新しました":"勤務を記録しました");}
+    catch(error){showToast("勤務記録を保存できませんでした");}
+  });
+  document.querySelector("#cancelWorkEdit").addEventListener("click",resetWorkRecordForm);
 }
 
 function makeBackupPayload(records) {
@@ -327,7 +456,7 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork()]);
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
