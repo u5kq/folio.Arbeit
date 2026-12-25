@@ -772,8 +772,9 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney(), initializeSimulation()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney()]);
     updateMoneySummary();
+    await initializeSimulation();
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
