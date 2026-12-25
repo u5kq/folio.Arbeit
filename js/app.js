@@ -138,6 +138,35 @@ importFile.addEventListener("change", async () => {
   finally { importFile.value = ""; }
 });
 
+async function initializeBasicSettings() {
+  const settings = await getValue("onboarding-settings").catch(() => ({})) || {};
+  document.querySelector("#settingDisplayName").value = settings.displayName || "";
+  document.querySelector("#settingWorkplace").value = settings.workplaceLabel || "";
+  document.querySelector("#settingHourlyWage").value = settings.hourlyWage ?? "";
+  document.querySelector("#settingSavingGoal").value = settings.savingGoal ?? "";
+}
+document.querySelector("#saveBasicSettings").addEventListener("click", async () => {
+  const hourlyRaw = document.querySelector("#settingHourlyWage").value;
+  const goalRaw = document.querySelector("#settingSavingGoal").value;
+  const hourly = hourlyRaw === "" ? null : Number(hourlyRaw);
+  const goal = goalRaw === "" ? null : Number(goalRaw);
+  if ((hourly !== null && (!Number.isFinite(hourly) || hourly < 0 || hourly > 100000)) ||
+      (goal !== null && (!Number.isFinite(goal) || goal < 0 || goal > 100000000))) {
+    showToast("金額の入力を確認してください");
+    return;
+  }
+  const settings = {
+    displayName: document.querySelector("#settingDisplayName").value.trim().slice(0,20),
+    workplaceLabel: document.querySelector("#settingWorkplace").value.trim().slice(0,30),
+    hourlyWage: hourly,
+    savingGoal: goal
+  };
+  try {
+    await setValue("onboarding-settings", settings);
+    showToast("基本設定を保存しました");
+  } catch (error) { showToast("設定を保存できませんでした"); }
+});
+
 document.querySelector("#resetDataButton").addEventListener("click", async () => {
   if (!confirm("端末内の folio.Arbeit のデータをすべて削除します。先にバックアップを書き出します。続けますか？")) return;
   try {
@@ -264,7 +293,7 @@ async function initializeOnboarding() {
   try {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings()]);
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
   } catch (error) {
     showToast("一部のデータを読み込めませんでした。再読み込みしてください。");
