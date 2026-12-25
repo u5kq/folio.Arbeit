@@ -143,7 +143,8 @@ function calculateWork(start, end, breakMinutes, wage) {
   if (!start || !end) return null;
   const [sh,sm]=start.split(":").map(Number), [eh,em]=end.split(":").map(Number);
   let minutes=eh*60+em-(sh*60+sm);
-  if (minutes<=0) minutes+=24*60;
+  if (minutes===0) return null;
+  if (minutes<0) minutes+=24*60;
   const pause=Number(breakMinutes);
   if (!Number.isInteger(pause)||pause<0||pause>=minutes) return null;
   const actualMinutes=minutes-pause;
@@ -224,7 +225,13 @@ async function deleteWorkRecord(id){
   await setValue(WORK_RECORDS_KEY,workRecordsCache);renderWorkRecords();await refreshDashboard();showToast("勤務記録を削除しました");
 }
 async function initializeWork(){
-  await loadWorkData();renderWorkplaces();renderWorkRecords();resetWorkRecordForm();
+  await loadWorkData();
+  const profile=await getValue("onboarding-settings").catch(()=>({}))||{};
+  if(!workplacesCache.length&&profile.workplaceLabel&&Number(profile.hourlyWage)>0){
+    workplacesCache=[{id:makeId(),name:String(profile.workplaceLabel).slice(0,40),hourlyWage:Number(profile.hourlyWage),createdAt:new Date().toISOString()}];
+    await setValue(WORKPLACES_KEY,workplacesCache);
+  }
+  renderWorkplaces();renderWorkRecords();resetWorkRecordForm();
   document.querySelector("#workplaceForm").addEventListener("submit",async event=>{
     event.preventDefault();const name=document.querySelector("#workplaceName").value.trim(),wage=Number(document.querySelector("#workplaceWage").value);
     if(!name||!Number.isInteger(wage)||wage<1||wage>100000){showToast("勤務先名と時給を確認してください");return;}
