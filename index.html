@@ -86,6 +86,18 @@
       </section>
     </main>
 
+    <section class="onboarding-overlay" id="onboarding" hidden aria-modal="true" role="dialog" aria-labelledby="onboardingTitle">
+      <div class="onboarding-card">
+        <div class="onboarding-top"><span class="onboarding-brand">folio<span>.</span>Arbeit</span><button class="onboarding-skip" id="onboardingSkip" type="button">あとで設定</button></div>
+        <div class="onboarding-progress" aria-label="設定の進行状況"><span id="onboardingProgress"></span></div>
+        <p class="eyebrow" id="onboardingStepLabel">WELCOME</p>
+        <h2 id="onboardingTitle">自分のペースで、<br>はじめよう。</h2>
+        <p class="onboarding-description" id="onboardingDescription">最初の設定をしておくと、folio.Arbeitを使いやすくできます。すべて任意で、あとから変更できます。</p>
+        <div class="onboarding-fields" id="onboardingFields"></div>
+        <div class="onboarding-actions"><button class="secondary-button" id="onboardingBack" type="button" hidden>戻る</button><button class="primary-button" id="onboardingNext" type="button">はじめる</button></div>
+        <p class="onboarding-footnote">入力内容はこの端末内に保存されます。氏名・住所・学校名などの個人情報は入力不要です。</p>
+      </div>
+    </section>
     <nav class="bottom-nav" aria-label="メインナビゲーション">
       <button class="nav-item active" data-page="home" aria-current="page"><span>⌂</span><small>HOME</small></button>
       <button class="nav-item" data-page="work"><span>▣</span><small>WORK</small></button>
