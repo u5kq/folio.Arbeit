@@ -16,6 +16,8 @@ function showToast(message) {
 function navigate(page, options = {}) {
   const { push = true, focus = false, smooth = true } = options;
   if (!pages.includes(page)) return;
+  const currentPage = document.querySelector(".page.active")?.dataset.page;
+  if (push && currentPage === page) return;
   document.querySelectorAll(".page").forEach((node) => {
     const active = node.dataset.page === page;
     node.classList.toggle("active", active);
@@ -72,6 +74,10 @@ document.querySelectorAll(".nav-item").forEach((button) => button.addEventListen
 window.addEventListener("popstate", () => {
   const page = location.hash.slice(1);
   navigate(pages.includes(page) ? page : "home", { push: false, smooth: false });
+});
+window.addEventListener("hashchange", () => {
+  const page = location.hash.slice(1);
+  if (pages.includes(page)) navigate(page, { push: false, smooth: false });
 });
 document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
 
