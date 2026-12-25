@@ -1,4 +1,4 @@
-import { getValue, setValue, exportAll, importAll } from "./database.js";
+import { getValue, setValue, exportAll, importAll, validateRecords, clearAll } from "./database.js";
 
 const pages = ["home", "work", "money", "simulation", "mypage"];
 const THEME_KEY = "appearance-theme";
@@ -93,16 +93,25 @@ async function refreshDashboard() {
   document.querySelector("#savingTotal").textContent = Number(values.savings || 0).toLocaleString("ja-JP");
 }
 
+function makeBackupPayload(records) {
+  return { app: "folio.Arbeit", schemaVersion: 1, exportedAt: new Date().toISOString(), records };
+}
+
+function downloadBackup(payload, suffix = "backup") {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `folio-arbeit-${suffix}-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 document.querySelector("#exportButton").addEventListener("click", async () => {
   try {
-    const payload = { app: "folio.Arbeit", schemaVersion: 1, exportedAt: new Date().toISOString(), records: await exportAll() };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `folio-arbeit-backup-${today.toISOString().slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadBackup(makeBackupPayload(await exportAll()));
     showToast("バックアップを書き出しました");
   } catch (error) { showToast(error.message || "書き出しに失敗しました"); }
 });
@@ -113,16 +122,32 @@ importFile.addEventListener("change", async () => {
   const file = importFile.files?.[0];
   if (!file) return;
   try {
+    if (file.size > 10 * 1024 * 1024) throw new Error("バックアップは10MB以下のファイルを選んでください。");
     const payload = JSON.parse(await file.text());
-    if (payload.app !== "folio.Arbeit" || payload.schemaVersion !== 1 || !Array.isArray(payload.records)) {
+    if (payload?.app !== "folio.Arbeit" || payload?.schemaVersion !== 1) {
       throw new Error("folio.Arbeitの対応バックアップではありません。");
     }
-    if (!confirm("現在の端末データをバックアップ内容で置き換えます。続けますか？")) return;
+    validateRecords(payload.records);
+    if (!confirm("復元を始めます。現在のデータを自動でバックアップしてから置き換えます。続けますか？")) return;
+    const currentRecords = await exportAll();
+    downloadBackup(makeBackupPayload(currentRecords), "before-restore");
     await importAll(payload.records);
     await refreshDashboard();
-    showToast("バックアップを読み込みました");
+    showToast("復元しました。復元前のバックアップも保存しました。");
   } catch (error) { showToast(error.message || "読み込みに失敗しました"); }
   finally { importFile.value = ""; }
+});
+
+document.querySelector("#resetDataButton").addEventListener("click", async () => {
+  if (!confirm("端末内の folio.Arbeit のデータをすべて削除します。先にバックアップを書き出します。続けますか？")) return;
+  try {
+    const records = await exportAll();
+    downloadBackup(makeBackupPayload(records), "before-reset");
+    await clearAll();
+    await refreshDashboard();
+    applyTheme("system");
+    showToast("データを初期化しました。初期化前のバックアップを保存しました。");
+  } catch (error) { showToast(error.message || "初期化に失敗しました"); }
 });
 
 const installButton = document.querySelector("#installButton");
