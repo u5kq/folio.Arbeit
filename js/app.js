@@ -518,16 +518,18 @@ function renderSimulationProjection(monthly) {
 function renderSimulationScenarios() {
   const list=document.querySelector("#simulationScenarioList");
   const compare=document.querySelector("#simulationCompare");
-  list.replaceChildren(); compare.replaceChildren();
+  const chart=document.querySelector("#simulationScenarioChart");
+  list.replaceChildren(); compare.replaceChildren(); chart.replaceChildren();
   if(!simulationScenarios.length){
     const empty=document.createElement("p"); empty.className="muted"; empty.textContent="保存したシナリオはまだありません。条件を入力して保存してみましょう。"; list.append(empty);
+    chart.textContent="シナリオを2件以上保存すると、月収をグラフで比較できます。";
     return;
   }
   simulationScenarios.forEach(scenario=>{
     const row=document.createElement("article"); row.className="scenario-row";
     const info=document.createElement("div"); info.className="scenario-info";
     const title=document.createElement("strong"); title.textContent=scenario.name;
-    const meta=document.createElement("span"); meta.textContent="月収見込み "+yen(scenario.monthly)+" · 週 "+scenario.totalHours+"時間";
+    const meta=document.createElement("span"); meta.textContent="月収見込み "+yen(scenario.monthly)+" · 週 "+Number(scenario.totalHours||0).toFixed(1)+"時間";
     info.append(title,meta);
     const actions=document.createElement("div"); actions.className="inline-actions";
     const load=document.createElement("button"); load.type="button"; load.className="small-action"; load.textContent="呼び出す";
@@ -548,13 +550,26 @@ function renderSimulationScenarios() {
     });
     actions.append(load,del); row.append(info,actions); list.append(row);
   });
+  const maxMonthly=Math.max(...simulationScenarios.map(s=>Math.max(0,Number(s.monthly)||0)),1);
+  const chartTitle=document.createElement("p");chartTitle.className="form-hint";chartTitle.textContent="保存したシナリオの月収見込み（総支給額）";
+  chart.append(chartTitle);
+  const bars=document.createElement("div");bars.className="scenario-chart-bars";
+  simulationScenarios.forEach((scenario,index)=>{
+    const item=document.createElement("div");item.className="scenario-chart-item";
+    const label=document.createElement("span");label.className="scenario-chart-name";label.textContent=scenario.name;
+    const track=document.createElement("div");track.className="scenario-chart-track";
+    const bar=document.createElement("span");bar.style.width=(Math.max(0,Number(scenario.monthly)||0)/maxMonthly*100)+"%";track.append(bar);
+    const amount=document.createElement("strong");amount.textContent=yen(scenario.monthly);
+    item.append(label,track,amount);bars.append(item);
+  });
+  chart.append(bars);
   const table=document.createElement("div"); table.className="scenario-compare-table";
   const head=document.createElement("div"); head.className="scenario-compare-head";
   ["シナリオ","月収見込み","年収見込み","週の時間","支出後"].forEach(label=>{const cell=document.createElement("span");cell.textContent=label;head.append(cell);});
   table.append(head);
   simulationScenarios.forEach(s=>{
     const line=document.createElement("div");line.className="scenario-compare-line";
-    [s.name,yen(s.monthly),yen(s.yearly),s.totalHours.toFixed(1)+"時間",yen(s.remainder)].forEach(value=>{const cell=document.createElement("span");cell.textContent=value;line.append(cell);});
+    [s.name,yen(s.monthly),yen(s.yearly),Number(s.totalHours||0).toFixed(1)+"時間",yen(s.remainder)].forEach(value=>{const cell=document.createElement("span");cell.textContent=value;line.append(cell);});
     table.append(line);
   });
   compare.append(table);
