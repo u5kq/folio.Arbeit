@@ -1,0 +1,96 @@
+import { getValue, setValue, exportAll, importAll } from "./database.js";
+
+const pages = ["home", "work", "money", "simulation", "mypage"];
+const toast = document.querySelector("#toast");
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function navigate(page) {
+  if (!pages.includes(page)) return;
+  document.querySelectorAll(".page").forEach((node) => node.classList.toggle("active", node.dataset.page === page));
+  document.querySelectorAll(".nav-item").forEach((node) => {
+    const active = node.dataset.page === page;
+    node.classList.toggle("active", active);
+    if (active) node.setAttribute("aria-current", "page");
+    else node.removeAttribute("aria-current");
+  });
+  history.replaceState(null, "", `#${page}`);
+  document.querySelector("#appMain").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-item").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.page)));
+document.querySelectorAll("[data-go]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.go)));
+
+const today = new Date();
+document.querySelector("#todayLabel").textContent = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric", weekday: "short" }).format(today);
+
+async function refreshDashboard() {
+  const summary = await getValue("dashboard-summary").catch(() => null);
+  const values = summary || { income: 0, hours: 0, expenses: 0, savings: 0 };
+  document.querySelector("#incomeTotal").textContent = Number(values.income || 0).toLocaleString("ja-JP");
+  document.querySelector("#hoursTotal").textContent = Number(values.hours || 0).toLocaleString("ja-JP");
+  document.querySelector("#expenseTotal").textContent = Number(values.expenses || 0).toLocaleString("ja-JP");
+  document.querySelector("#savingTotal").textContent = Number(values.savings || 0).toLocaleString("ja-JP");
+}
+
+document.querySelector("#exportButton").addEventListener("click", async () => {
+  try {
+    const payload = { app: "folio.Arbeit", schemaVersion: 1, exportedAt: new Date().toISOString(), records: await exportAll() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `folio-arbeit-backup-${today.toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast("バックアップを書き出しました");
+  } catch (error) { showToast(error.message || "書き出しに失敗しました"); }
+});
+
+const importFile = document.querySelector("#importFile");
+document.querySelector("#importButton").addEventListener("click", () => importFile.click());
+importFile.addEventListener("change", async () => {
+  const file = importFile.files?.[0];
+  if (!file) return;
+  try {
+    const payload = JSON.parse(await file.text());
+    if (payload.app !== "folio.Arbeit" || payload.schemaVersion !== 1 || !Array.isArray(payload.records)) {
+      throw new Error("folio.Arbeitの対応バックアップではありません。");
+    }
+    if (!confirm("現在の端末データをバックアップ内容で置き換えます。続けますか？")) return;
+    await importAll(payload.records);
+    await refreshDashboard();
+    showToast("バックアップを読み込みました");
+  } catch (error) { showToast(error.message || "読み込みに失敗しました"); }
+  finally { importFile.value = ""; }
+});
+
+const installButton = document.querySelector("#installButton");
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener("click", async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+
+const initialPage = location.hash.replace("#", "");
+navigate(pages.includes(initialPage) ? initialPage : "home");
+refreshDashboard();
+setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" }).catch(() => {});
