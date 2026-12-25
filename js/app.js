@@ -392,7 +392,7 @@ function calculateSimulation() {
 }
 function getSimulationSnapshot() {
   const inputs = readSimulationInputs();
-  const weekly = simulationRows.reduce((sum,row) => sum + Math.max(0,Number(row.hourlyWage)||0) * Math.max(0,Number(row.hoursPerWeek)||0),0);
+  const weekly = simulationRows.reduce((sum,row) => sum + Math.max(0,Number(row.hourlyWage)||0) * simulationRowWeeklyHours(row),0);
   const monthly = weekly * 52 / 12;
   return { rows:simulationRows.map(row=>({...row})), ...inputs, weekly, monthly, yearly:weekly*52,
     remainder:monthly-inputs.expenses, totalHours:simulationRows.reduce((sum,row)=>sum+simulationRowWeeklyHours(row),0) };
@@ -500,13 +500,13 @@ async function initializeSimulation() {
     document.querySelector(selector).addEventListener("input", calculateSimulation);
   });
   document.querySelector("#addSimulationWorkplace").addEventListener("click", () => {
-    addSimulationRow({name:"勤務先"+(simulationRows.length+1),hourlyWage:1200,hoursPerWeek:0});
+    addSimulationRow({name:"勤務先"+(simulationRows.length+1),hourlyWage:1200,dailyHours:[0,0,0,0,0,0,0]});
   });
   document.querySelector("#resetSimulation").addEventListener("click", () => {
     simulationRows = workplacesCache.map(place => createSimulationRow({
-      name:place.name,hourlyWage:place.hourlyWage,hoursPerWeek:0
+      name:place.name,hourlyWage:place.hourlyWage,dailyHours:[0,0,0,0,0,0,0]
     }));
-    if (!simulationRows.length) simulationRows = [createSimulationRow({name:"勤務先1",hourlyWage:1200,hoursPerWeek:0})];
+    if (!simulationRows.length) simulationRows = [createSimulationRow({name:"勤務先1",hourlyWage:1200,dailyHours:[0,0,0,0,0,0,0]})];
     document.querySelector("#simulationExpenses").value = 0;
     document.querySelector("#simulationMonthlySaving").value = 0;
     document.querySelector("#simulationGoal").value = 0;
