@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "folio.Arbeit",
+  "short_name": "Arbeit",
+  "description": "働くを、計画する。学生のための仕事とお金の管理アプリ。",
+  "lang": "ja",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f1e9",
+  "theme_color": "#f5f1e9",
+  "icons": [
+    { "src": "./assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
