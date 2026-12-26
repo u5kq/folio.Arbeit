@@ -128,12 +128,54 @@ function initializePocketGuide(){
   $("#pocketGuideDismiss").addEventListener("click",()=>{localStorage.setItem("folio-pocket-guide-seen","1");guide.hidden=true;});
 }
 function toast(message){const node=$("#pocketToast");node.textContent=message;node.classList.add("show");setTimeout(()=>node.classList.remove("show"),2200);}
+function getFilteredRecords(){
+  const query=$("#pocketSearch").value.trim().toLocaleLowerCase("ja");
+  const type=$("#pocketTypeFilter").value,category=$("#pocketCategoryFilter").value;
+  const from=$("#pocketDateFrom").value,to=$("#pocketDateTo").value;
+  if(from&&to&&from>to)return {items:[],invalid:true};
+  const items=records.filter(record=>{
+    const searchable=[record.category,record.memo,record.date].filter(Boolean).join(" ").toLocaleLowerCase("ja");
+    return (!query||searchable.includes(query))&&(type==="all"||record.type===type)&&(category==="all"||record.category===category)&&(!from||record.date>=from)&&(!to||record.date<=to);
+  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||0)-(a.createdAt||0));
+  return {items,invalid:false};
+}
+function renderRecordFilters(){
+  const select=$("#pocketCategoryFilter"),current=select.value;
+  const categories=[...new Set(records.map(record=>record.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
+  select.replaceChildren();
+  const all=document.createElement("option");all.value="all";all.textContent="すべて";select.append(all);
+  categories.forEach(category=>{const option=document.createElement("option");option.value=category;option.textContent=category;select.append(option);});
+  select.value=categories.includes(current)?current:"all";
+}
+function renderCategorySummary(items){
+  const host=$("#pocketCategorySummary");host.replaceChildren();
+  const totals=new Map();
+  items.filter(record=>record.type==="out").forEach(record=>totals.set(record.category,(totals.get(record.category)||0)+record.amount));
+  const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){const p=document.createElement("p");p.textContent="まだ支出の記録がないよ。";host.append(p);return;}
+  const total=entries.reduce((sum,item)=>sum+item[1],0);
+  entries.forEach(([category,amount])=>{
+    const row=document.createElement("div");row.className="pocket-category-row";
+    const top=document.createElement("div");top.className="pocket-category-top";
+    const name=document.createElement("span");name.textContent=category;
+    const value=document.createElement("strong");value.textContent="¥"+yen(amount);
+    top.append(name,value);
+    const track=document.createElement("div");track.className="pocket-category-track";
+    const bar=document.createElement("span");bar.style.width=(amount/total*100)+"%";track.append(bar);
+    row.append(top,track);host.append(row);
+  });
+}
 function render(){
   $("#pocketBalance").textContent=yen(balance());
   renderGoal();renderMonth();renderHistoryCharts();
+  renderRecordFilters();
   const host=$("#pocketHistory");host.replaceChildren();
+  const {items,invalid}=getFilteredRecords();
+  $("#pocketFilterCount").textContent=items.length+"件表示 / 全"+records.length+"件";
+  const message=$("#pocketFilterMessage");message.textContent=invalid?"開始日は終了日以前の日付にしてね。":"";
   if(!records.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="まだ記録がないよ。最初のおこづかいを登録してみよう！";host.append(empty);return;}
-  [...records].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).forEach(record=>{
+  if(!items.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent=invalid?"日付の範囲を確認してね。":"条件に合う記録がないよ。検索条件を変えてみてね。";host.append(empty);return;}
+  items.forEach(record=>{
     const row=document.createElement("article");row.className="pocket-history-row "+(record.type==="in"?"is-in":"is-out");
     const icon=document.createElement("span");icon.className="pocket-history-icon";icon.textContent=record.type==="in"?"🎁":"🛍️";
     const info=document.createElement("div");info.className="pocket-history-info";
@@ -142,9 +184,13 @@ function render(){
     info.append(title,date);
     const amount=document.createElement("b");amount.textContent=(record.type==="in"?"+":"−")+"¥"+yen(record.amount);
     const del=document.createElement("button");del.type="button";del.className="pocket-delete";del.textContent="×";del.setAttribute("aria-label","この記録を削除");
-    del.addEventListener("click",()=>{if(!confirm("この記録を削除する？"))return;records=records.filter(r=>r.id!==record.id);save();render();toast("記録を削除したよ");});
+    del.addEventListener("click",()=>{if(!confirm("この記録を削除する？"))return;records=records.filter(r=>r.id!==record.id);save();render();toast("この記録を削除したよ");});
     row.append(icon,info,amount,del);host.append(row);
   });
+}
+function initializeRecordFilters(){
+  ["#pocketSearch","#pocketTypeFilter","#pocketCategoryFilter","#pocketDateFrom","#pocketDateTo"].forEach(selector=>$(selector).addEventListener("input",render));
+  $("#pocketFilterReset").addEventListener("click",()=>{$("#pocketSearch").value="";$("#pocketTypeFilter").value="all";$("#pocketCategoryFilter").value="all";$("#pocketDateFrom").value="";$("#pocketDateTo").value="";render();});
 }
 function add(type,amount,date,category){
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!date){toast("金額と日付を確認してね");return false;}
@@ -162,4 +208,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();initializePocketInsights();load();render();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();
