@@ -113,3 +113,28 @@ button,input,select{font:inherit}
 .pocket-calendar-blank{min-height:43px}
 @media(min-width:760px){.pocket-shell{width:min(100%,980px)}.pocket-insights{grid-template-columns:.9fr 1.1fr;align-items:stretch}.pocket-goal-card,.pocket-month-card{min-width:0}.pocket-calendar-day{min-height:48px}.pocket-history{margin-top:20px}}
 @media(max-width:380px){.pocket-goal-input-row button{padding:0 9px;font-size:10px}.pocket-calendar{gap:3px}.pocket-calendar-day{min-height:39px;border-radius:8px}}
+
+
+.pocket-trends{margin-top:17px}
+.pocket-trends-intro{font-size:10px;color:#968ba0;margin:2px 0 12px}
+.pocket-chart-legend{display:flex;gap:15px;font-size:10px;color:#8e8498;margin-bottom:5px}
+.pocket-chart-legend span{display:flex;align-items:center;gap:5px}
+.pocket-chart-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.pocket-chart-legend i.received{background:#69bda2}.pocket-chart-legend i.spent{background:#ef9ab0}
+.pocket-flow-chart{height:128px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch;padding:5px 2px 0}
+.pocket-flow-month{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.pocket-flow-bars{height:100px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid #eee8f1}
+.pocket-flow-bar{width:min(13px,34%);min-height:0;border-radius:6px 6px 2px 2px}
+.pocket-flow-bar.received{background:#8bd4bc}.pocket-flow-bar.spent{background:#f3b0c2}
+.pocket-flow-month>small,.pocket-balance-month>small{font-size:9px;color:#9b91a5;white-space:nowrap}
+.pocket-trends-divider{height:1px;background:#f0eaf1;margin:17px 0}
+.pocket-trends-subhead{margin-bottom:5px}
+.pocket-balance-chart{height:145px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch;padding:4px 2px 0}
+.pocket-balance-month{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.pocket-balance-month>small:first-child{font-size:9px;color:#8e8498;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pocket-balance-track{height:94px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #eee8f1}
+.pocket-balance-track span{width:min(19px,55%);min-height:2px;border-radius:6px 6px 1px 1px}
+.pocket-balance-track span.positive{background:linear-gradient(#a7dcca,#75bda5)}
+.pocket-balance-track span.negative{background:linear-gradient(#f2b5c4,#e88da5)}
+@media(min-width:760px){.pocket-trends{padding:22px}.pocket-flow-chart{height:150px}.pocket-flow-bars{height:120px}.pocket-balance-chart{height:165px}.pocket-balance-track{height:112px}}
+@media(max-width:380px){.pocket-flow-chart,.pocket-balance-chart{gap:4px}.pocket-flow-bars{gap:2px}.pocket-balance-month>small:first-child{font-size:8px}}
