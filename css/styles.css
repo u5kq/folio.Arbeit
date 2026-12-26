@@ -261,3 +261,17 @@
 .tax-profile-fields input,.tax-profile-fields select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 11px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
 .tax-profile-status{font-size:9px;color:var(--muted);text-align:right;margin:9px 0 0}
 @media(max-width:360px){.tax-profile-fields{grid-template-columns:1fr}}
+
+
+/* STEP 16: transparent tax and insurance rule-check results */
+.tax-check-list{display:grid;gap:12px;margin-top:14px}
+.tax-check-meta{font-size:10px;color:var(--muted);margin:0 0 2px}
+.tax-check-item{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:15px}
+.tax-check-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tax-check-head h3{font-size:14px;line-height:1.5;margin:0}
+.tax-check-status{flex:0 0 auto;border-radius:99px;background:#fff0d9;color:#8a5c24;padding:5px 9px;font-size:10px;font-weight:800}
+.tax-check-item p{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 9px}
+.tax-check-item ul{margin:5px 0 10px;padding-left:18px;color:var(--muted);font-size:11px;line-height:1.8}
+.tax-check-subtitle{font-size:11px}
+.tax-check-sources{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid var(--line);padding-top:10px}
+.tax-check-sources a{font-size:10px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
