@@ -30,12 +30,100 @@ function validatePocketBackup(payload){
     ids.add(record.id);
   }
   if(payload.wishes!==undefined&&(!Array.isArray(payload.wishes)||payload.wishes.length>50||payload.wishes.some(w=>!w||typeof w.id!=="string"||typeof w.name!=="string"||!w.name.trim()||w.name.length>40||!Number.isSafeInteger(w.amount)||w.amount<1||w.amount>1000000||typeof w.done!=="boolean")))throw new Error("ほしいものリストの内容を確認できなかったよ。");
-  return {records:payload.records,wishes:payload.wishes||[]};
+  if(payload.plans!==undefined&&(!Array.isArray(payload.plans)||payload.plans.length>200||payload.plans.some(p=>!p||typeof p.id!=="string"||typeof p.title!=="string"||!p.title.trim()||p.title.length>40||!["in","out"].includes(p.type)||!Number.isSafeInteger(p.amount)||p.amount<1||p.amount>1000000||!isValidDate(p.date)||(p.memo!==undefined&&(typeof p.memo!=="string"||p.memo.length>80))||typeof p.done!=="boolean")))throw new Error("予定カレンダーの内容を確認できなかったよ。");
+  return {records:payload.records,wishes:payload.wishes||[],plans:payload.plans||[]};
 }
 const WISH_KEY="folio-pocket-wishes-v1";
+const PLAN_KEY="folio-pocket-plans-v1";
+let plans=[];
 let wishes=[];
 function loadWishes(){try{const value=JSON.parse(localStorage.getItem(WISH_KEY)||"[]");wishes=Array.isArray(value)?value.filter(w=>w&&typeof w.id==="string"&&typeof w.name==="string"&&w.name.length<=40&&Number.isSafeInteger(w.amount)&&w.amount>0&&w.amount<=1000000&&typeof w.done==="boolean").slice(0,50):[];}catch{wishes=[];}}
 function saveWishes(){localStorage.setItem(WISH_KEY,JSON.stringify(wishes));}
+function loadPlans(){
+  try{
+    const value=JSON.parse(localStorage.getItem(PLAN_KEY)||"[]");
+    plans=Array.isArray(value)?value.filter(p=>p&&typeof p.id==="string"&&typeof p.title==="string"&&p.title.trim()&&p.title.length<=40&&["in","out"].includes(p.type)&&Number.isSafeInteger(p.amount)&&p.amount>0&&p.amount<=1000000&&isValidDate(p.date)&&(p.memo===undefined||typeof p.memo==="string"&&p.memo.length<=80)&&typeof p.done==="boolean").slice(0,200):[];
+  }catch{plans=[];}
+}
+function savePlans(){localStorage.setItem(PLAN_KEY,JSON.stringify(plans));}
+function renderPlans(){
+  const host=$("#pocketPlanList"),todayHost=$("#pocketPlanToday");
+  if(!host||!todayHost)return;
+  host.replaceChildren();todayHost.replaceChildren();
+  const active=plans.filter(p=>!p.done).sort((a,b)=>a.date.localeCompare(b.date));
+  const due=active.filter(p=>p.date===today());
+  if(due.length){
+    const title=document.createElement("strong");title.className="pocket-plan-today-title";title.textContent="☀️ 今日の予定";
+    todayHost.append(title);
+    due.forEach(p=>{const line=document.createElement("p");line.textContent=(p.type==="in"?"もらう予定：":"使う予定：")+p.title+" · ¥"+yen(p.amount);todayHost.append(line);});
+  }else{
+    const note=document.createElement("p");note.className="pocket-plan-no-today";note.textContent="今日の予定はありません。";todayHost.append(note);
+  }
+  $("#pocketPlanCount").textContent=active.length+"件";
+  if(!plans.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="予定はまだないよ。最初の予定を登録してみよう！";host.append(empty);return;}
+  const sorted=[...plans].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.date.localeCompare(b.date));
+  sorted.forEach(plan=>{
+    const card=document.createElement("article");card.className="pocket-plan-item"+(plan.done?" is-done":"");
+    const date=document.createElement("time");date.className="pocket-plan-date";date.dateTime=plan.date;date.textContent=plan.date.replace(/^(\\d{4})-(\\d{2})-(\\d{2})$/,"$2/$3");
+    const body=document.createElement("div");body.className="pocket-plan-body";
+    const name=document.createElement("strong");name.textContent=plan.title;
+    const meta=document.createElement("small");meta.textContent=(plan.type==="in"?"収入予定":"支出予定")+" · ¥"+yen(plan.amount)+(plan.memo?" · "+plan.memo:"");
+    body.append(name,meta);
+    const actions=document.createElement("div");actions.className="pocket-plan-actions";
+    if(!plan.done){
+      const done=document.createElement("button");done.type="button";done.textContent="実績にする";
+      done.addEventListener("click",()=>{
+        if(!confirm("この予定を実際の記録に追加する？予定日ではなく、今日の日付で記録するよ。"))return;
+        if(!add(plan.type,plan.amount,today(),plan.title,plan.memo||""))return;
+        plans=plans.map(p=>p.id===plan.id?{...p,done:true}:p);savePlans();renderPlans();toast("予定を実績にしたよ！");
+      });
+      actions.append(done);
+    }else{const label=document.createElement("span");label.textContent="記録済み";actions.append(label);}
+    const remove=document.createElement("button");remove.type="button";remove.textContent="削除";
+    remove.addEventListener("click",()=>{if(!confirm("この予定を削除する？"))return;plans=plans.filter(p=>p.id!==plan.id);savePlans();renderPlans();toast("予定を削除したよ");});
+    actions.append(remove);card.append(date,body,actions);host.append(card);
+  });
+}
+function notifyDuePlans(){
+  const due=plans.filter(p=>!p.done&&p.date===today());
+  if(!due.length)return;
+  const status=$("#pocketPlanNotificationStatus");
+  if(!("Notification" in window)||Notification.permission!=="granted"){
+    status.textContent="今日の予定が"+due.length+"件あるよ。通知を使う場合は「通知を設定」を押してね。";
+    return;
+  }
+  const already=localStorage.getItem("folio-pocket-plan-notified-"+today());
+  if(already==="1")return;
+  const message=due.slice(0,3).map(p=>p.title+" ¥"+yen(p.amount)).join(" / ")+(due.length>3?" ほか"+(due.length-3)+"件":"");
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification("おこづかいノート｜今日の予定",{body:message,icon:"./assets/icon.svg",tag:"folio-pocket-plan-"+today()})).catch(()=>{});
+  }else{
+    try{new Notification("おこづかいノート｜今日の予定",{body:message});}catch{}
+  }
+  localStorage.setItem("folio-pocket-plan-notified-"+today(),"1");
+  status.textContent="今日の予定をお知らせしたよ。";
+}
+function initializePlans(){
+  const dateInput=$("#pocketPlanDate");dateInput.min=today();dateInput.value=today();
+  $("#pocketPlanForm").addEventListener("submit",event=>{
+    event.preventDefault();
+    const title=$("#pocketPlanTitle").value.trim(),type=$("#pocketPlanType").value,amount=Number($("#pocketPlanAmount").value),date=$("#pocketPlanDate").value,memo=$("#pocketPlanMemo").value.trim();
+    if(!title||title.length>40||!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!isValidDate(date)||date<today()||memo.length>80){toast("予定の名前・金額・日付を確認してね");return;}
+    if(plans.length>=200){toast("予定は200件まで登録できるよ");return;}
+    plans.unshift({id:"pl"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title,type,amount,date,memo,done:false});
+    try{savePlans();event.target.reset();dateInput.min=today();dateInput.value=today();renderPlans();toast("予定を登録したよ！");}
+    catch{plans.shift();toast("保存できなかったよ");}
+  });
+  $("#pocketPlanNotificationButton").addEventListener("click",async()=>{
+    if(!("Notification" in window)){toast("このブラウザは通知に対応していないよ");return;}
+    try{
+      const permission=await Notification.requestPermission();
+      $("#pocketPlanNotificationStatus").textContent=permission==="granted"?"通知を許可しました。アプリを開いたときに今日の予定をお知らせするよ。": "通知は許可されていません。アプリ内の今日の予定は確認できるよ。";
+      if(permission==="granted")notifyDuePlans();
+    }catch{$("#pocketPlanNotificationStatus").textContent="通知の設定を完了できなかったよ。";}
+  });
+  renderPlans();notifyDuePlans();
+}
 function renderWishes(){
   const host=$("#pocketWishList");if(!host)return;host.replaceChildren();
   if(!wishes.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="ほしいものを登録してみよう！";host.append(empty);return;}
@@ -147,7 +235,7 @@ function initializePocketInsights(){
   renderGoal();renderMonth();
 }
 function initializePocketDataTools(){
-  $("#pocketExport").addEventListener("click",()=>{try{downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes});toast("バックアップを保存したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
+  $("#pocketExport").addEventListener("click",()=>{try{downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes,plans});toast("バックアップを保存したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
   const input=$("#pocketImportFile");
   $("#pocketImport").addEventListener("click",()=>input.click());
   input.addEventListener("change",async()=>{
@@ -158,7 +246,7 @@ function initializePocketDataTools(){
       const restored=validatePocketBackup(payload);
       if(!confirm("今の記録を先にバックアップしてから、このファイルの内容に置き換えるよ。いいかな？"))return;
       downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes},"before-restore");
-      records=restored.records;wishes=restored.wishes;save();saveWishes();render();toast("記録とほしいものリストを復元したよ！");
+      records=restored.records;wishes=restored.wishes;plans=restored.plans;save();saveWishes();savePlans();render();renderPlans();toast("記録・ほしいもの・予定を復元したよ！");
     }catch(error){toast(error.message||"読み込めなかったよ");}
     finally{input.value="";}
   });
@@ -311,4 +399,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();initializeWishList();load();loadWishes();render();applyShortcutEntry();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();initializeWishList();load();loadWishes();loadPlans();render();initializePlans();applyShortcutEntry();
