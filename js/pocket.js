@@ -2,13 +2,20 @@ const STORAGE_KEY="folio-pocket-records-v1";
 const $=selector=>document.querySelector(selector);
 const yen=value=>Math.round(Number(value)||0).toLocaleString("ja-JP");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const isValidDate=value=>{
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const [year,month,day]=value.split("-").map(Number);
+  if(year<1900||month<1||month>12||day<1||day>31)return false;
+  const date=new Date(year,month-1,day);
+  return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day;
+};
 let records=[];
 let installPrompt=null;
 const POCKET_BACKUP_APP="folio.PocketMoney";
 const POCKET_BACKUP_VERSION=1;
-function load(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");records=Array.isArray(value)?value.filter(r=>r&&typeof r.id==="string"&&["in","out"].includes(r.type)&&Number.isSafeInteger(r.amount)&&r.amount>0&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)):[];}catch{records=[];}}
+function load(){try{const value=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");records=Array.isArray(value)?value.filter(r=>r&&typeof r.id==="string"&&["in","out"].includes(r.type)&&Number.isSafeInteger(r.amount)&&r.amount>0&&r.amount<=1000000&&isValidDate(r.date)&&typeof r.category==="string"&&r.category.length<=20&&(r.memo===undefined||typeof r.memo==="string"&&r.memo.length<=80)):[];}catch{records=[];}}
 function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
-function balance(){return records.reduce((sum,r)=>sum+(r.type==="in"?r.amount:-r.amount),0);}
+function balance(){const cutoff=today();return records.filter(r=>r.date<=cutoff).reduce((sum,r)=>sum+(r.type==="in"?r.amount:-r.amount),0);}
 function downloadPocketBackup(data,suffix="backup"){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");
@@ -19,7 +26,7 @@ function validatePocketBackup(payload){
   if(payload?.app!==POCKET_BACKUP_APP||payload?.schemaVersion!==POCKET_BACKUP_VERSION||!Array.isArray(payload.records)||payload.records.length>10000)throw new Error("おこづかいノートのバックアップファイルを選んでね。");
   const ids=new Set();
   for(const record of payload.records){
-    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20||(record.memo!==undefined&&(typeof record.memo!=="string"||record.memo.length>80)))throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
+    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||!isValidDate(record.date)||typeof record.category!=="string"||record.category.length>20||(record.memo!==undefined&&(typeof record.memo!=="string"||record.memo.length>80)))throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
     ids.add(record.id);
   }
   if(payload.wishes!==undefined&&(!Array.isArray(payload.wishes)||payload.wishes.length>50||payload.wishes.some(w=>!w||typeof w.id!=="string"||typeof w.name!=="string"||!w.name.trim()||w.name.length>40||!Number.isSafeInteger(w.amount)||w.amount<1||w.amount>1000000||typeof w.done!=="boolean")))throw new Error("ほしいものリストの内容を確認できなかったよ。");
@@ -245,7 +252,7 @@ function render(){
     editor.addEventListener("submit",event=>{
       event.preventDefault();
       const amount=Number(amountInput.value),dateValue=dateInput.value,categoryValue=categoryInput.value.trim(),memoValue=memoInput.value.trim();
-      if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!dateValue||!categoryValue||categoryValue.length>20||memoValue.length>80){toast("入力内容を確認してね");return;}
+      if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!isValidDate(dateValue)||!categoryValue||categoryValue.length>20||memoValue.length>80){toast("入力内容を確認してね");return;}
       const balanceWithoutRecord=records.filter(item=>item.id!==record.id).reduce((sum,item)=>sum+(item.type==="in"?item.amount:-item.amount),0);
       if(typeInput.value==="out"&&amount>balanceWithoutRecord){toast("のこっている金額より大きいよ。金額を確認してね");return;}
       const previousRecords=records;
@@ -270,7 +277,7 @@ function applyShortcutEntry(){
   if(params.get("quick")!=="1")return;
   const type=params.get("type"),amount=Number(params.get("amount"));
   const date=params.get("date")||today(),category=(params.get("category")||"").trim().slice(0,20),memo=(params.get("memo")||"").trim().slice(0,80);
-  const validDate=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)&&!Number.isNaN(Date.parse(date+"T00:00:00"));
+  const validDate=isValidDate(date);
   // Remove the one-time command before saving, so refreshing cannot register it twice.
   history.replaceState(null,"",location.pathname+location.hash);
   const notice=$("#pocketShortcutNotice");
@@ -288,7 +295,7 @@ function applyShortcutEntry(){
   }
 }
 function add(type,amount,date,category,memo=""){
-  if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!date){toast("金額と日付を確認してね");return false;}
+  if(!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!isValidDate(date)||!String(category||"").trim()||String(category).length>20||String(memo).length>80){toast("種類・金額・日付・カテゴリを確認してね");return false;}
   if(type==="out"&&amount>balance()){toast("のこっている金額より大きいよ。金額を確認してね");return false;}
   records.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type,amount,date,category:String(category).slice(0,20),memo:String(memo).trim().slice(0,80),createdAt:Date.now()});
   save();render();return true;
