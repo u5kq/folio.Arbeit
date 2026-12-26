@@ -202,3 +202,24 @@ button,input,select{font:inherit}
 .pocket-shortcut-copy{margin:0 13px 14px;border:0;border-radius:99px;padding:10px 15px;background:#e8e3ff;color:#62558e;font-size:11px;font-weight:900}
 .pocket-shortcut-warning{margin:13px 0 0;padding:12px;border-radius:13px;background:#fff5df;color:#896c37;font-size:10px;line-height:1.8}
 .pocket-shortcut-note{font-size:10px;line-height:1.7;color:#a096aa;margin:10px 0 0}
+
+/* Wish list */
+.pocket-wishlist{margin:18px 0;border-color:#f6dce8;background:linear-gradient(145deg,#fff 0%,#fffafd 100%)}
+.pocket-wishlist-intro{font-size:11px;line-height:1.8;color:#93889d;margin:0 0 13px}
+.pocket-wish-form{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pocket-wish-form label{display:grid;gap:6px;font-size:10px;font-weight:900;color:#655a73}
+.pocket-wish-form input{width:100%;min-width:0;border:2px solid #eee8f1;border-radius:12px;padding:11px;background:#fffdfb;color:#453d53;font-size:16px}
+.pocket-wish-form button{grid-column:1/-1;border:0;border-radius:13px;padding:12px;background:#ffe0e9;color:#80556a;font-size:11px;font-weight:900}
+.pocket-wish-list{display:grid;gap:10px;margin-top:13px}
+.pocket-wish-item{padding:13px;border:1px solid #f1e5ef;border-radius:15px;background:#fff}
+.pocket-wish-item.is-done{background:#f3faf5;border-color:#d9eee0}
+.pocket-wish-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.pocket-wish-top strong{font-size:12px;overflow-wrap:anywhere}
+.pocket-wish-top b{font-size:12px;color:#7a6b9c;white-space:nowrap}
+.pocket-wish-track{height:9px;border-radius:99px;background:#f1edf4;overflow:hidden}
+.pocket-wish-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b9dfcf,#c9c6f2);transition:width .25s}
+.pocket-wish-item small{display:block;margin-top:7px;font-size:10px;color:#8d8298}
+.pocket-wish-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:9px}
+.pocket-wish-actions button{border:0;border-radius:9px;padding:8px 10px;background:#f2eff8;color:#76698f;font-size:10px;font-weight:900}
+.pocket-wish-actions button:first-child{background:#e6f4eb;color:#4e8067}
+@media(max-width:380px){.pocket-wish-form{grid-template-columns:1fr}}
