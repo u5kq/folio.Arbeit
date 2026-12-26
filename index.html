@@ -167,6 +167,18 @@
               <label class="onboarding-field">差引支給額（円）<input id="payrollNet" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
               <label class="onboarding-field">予定受取額（円・任意）<input id="payrollExpected" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="比較する場合のみ"></label>
             </div>
+            <section class="payroll-breakdown-fields" aria-labelledby="payrollBreakdownTitle">
+              <div class="panel-title"><h3 id="payrollBreakdownTitle">控除の内訳（すべて任意）</h3><span class="tag">明細どおりに入力</span></div>
+              <p class="form-hint">給与明細に記載された金額だけを入力してください。空欄は未入力として扱い、0円とは区別します。</p>
+              <div class="form-two-columns">
+                <label class="onboarding-field">所得税（円）<input id="payrollIncomeTax" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">住民税（円）<input id="payrollResidentTax" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">健康保険（円）<input id="payrollHealthInsurance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">厚生年金（円）<input id="payrollPension" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">雇用保険（円）<input id="payrollEmploymentInsurance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">その他（円）<input id="payrollOtherDeductions" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+              </div>
+            </section>
             <div class="payroll-preview">
               <div><span>総支給額 − 控除額</span><strong id="payrollCalculatedNet">¥0</strong></div>
               <div><span>予定額との差</span><strong id="payrollDifference">予定額を入力すると差額を表示</strong></div>
