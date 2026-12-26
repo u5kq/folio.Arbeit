@@ -918,6 +918,47 @@ importFile.addEventListener("change", async () => {
   finally { importFile.value = ""; }
 });
 
+const TAX_PROFILE_KEY = "tax-profile";
+const taxProfileFields = {
+  age: "#taxProfileAge",
+  student: "#taxProfileStudent",
+  incomeType: "#taxProfileIncome",
+  weeklyHours: "#taxProfileWeeklyHours",
+  employerSize: "#taxProfileEmployerSize"
+};
+async function initializeTaxProfile() {
+  const saved = await getValue(TAX_PROFILE_KEY).catch(() => null) || {};
+  Object.entries(taxProfileFields).forEach(([key, selector]) => {
+    const field = document.querySelector(selector);
+    if (field) field.value = saved[key] ?? "";
+  });
+  const status = document.querySelector("#taxProfileStatus");
+  if (status) status.textContent = saved.updatedAt ? "最終保存：" + new Date(saved.updatedAt).toLocaleString("ja-JP") : "まだ保存されていません。";
+}
+document.querySelector("#saveTaxProfile").addEventListener("click", async () => {
+  const rawHours = document.querySelector("#taxProfileWeeklyHours").value.trim();
+  const weeklyHours = rawHours === "" ? null : Number(rawHours);
+  if (weeklyHours !== null && (!Number.isFinite(weeklyHours) || weeklyHours < 0 || weeklyHours > 168)) {
+    showToast("週の所定労働時間は0〜168時間で入力してください。");
+    return;
+  }
+  const profile = {
+    age: document.querySelector("#taxProfileAge").value,
+    student: document.querySelector("#taxProfileStudent").value,
+    incomeType: document.querySelector("#taxProfileIncome").value,
+    weeklyHours,
+    employerSize: document.querySelector("#taxProfileEmployerSize").value,
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    await setValue(TAX_PROFILE_KEY, profile);
+    document.querySelector("#taxProfileStatus").textContent = "最終保存：" + new Date(profile.updatedAt).toLocaleString("ja-JP");
+    showToast("制度プロフィールを保存しました");
+  } catch (error) {
+    showToast("制度プロフィールを保存できませんでした");
+  }
+});
+
 async function initializeBasicSettings() {
   const settings = await getValue("onboarding-settings").catch(() => ({})) || {};
   document.querySelector("#settingDisplayName").value = settings.displayName || "";
@@ -1076,7 +1117,7 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeWork(), initializeMoney()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeTaxProfile(), initializeWork(), initializeMoney()]);
     updateMoneySummary();
     await initializeSimulation();
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
