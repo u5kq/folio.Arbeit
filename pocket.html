@@ -156,6 +156,28 @@
           <div class="pocket-calendar" id="pocketCalendar" aria-label="月ごとの記録カレンダー"></div>
         </article>
       </section>
+      <section class="pocket-card pocket-planner" aria-labelledby="pocketPlannerTitle">
+        <div class="pocket-history-heading"><div><span class="pocket-kicker">MY PLAN CALENDAR</span><h2 id="pocketPlannerTitle">📅 おかねの予定カレンダー</h2></div><span class="pocket-sparkle">🔔</span></div>
+        <p class="pocket-planner-intro">これからのおこづかいや、お買いものの予定を先に登録しておこう。予定は実際の残高には反映されないよ。</p>
+        <form id="pocketPlanForm" class="pocket-plan-form">
+          <label>予定の名前<input id="pocketPlanTitle" type="text" maxlength="40" placeholder="例：おこづかいをもらう" required></label>
+          <div class="pocket-plan-fields">
+            <label>予定の種類<select id="pocketPlanType"><option value="in">収入の予定</option><option value="out">支出の予定</option></select></label>
+            <label>金額（円）<input id="pocketPlanAmount" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="500" required></label>
+            <label>予定日<input id="pocketPlanDate" type="date" required></label>
+          </div>
+          <label>メモ（任意）<input id="pocketPlanMemo" type="text" maxlength="80" placeholder="例：月のおこづかい"></label>
+          <button type="submit">＋ 予定を登録</button>
+        </form>
+        <div class="pocket-plan-notification">
+          <div><strong>予定日のお知らせ</strong><small id="pocketPlanNotificationStatus">アプリを開いたときに、今日の予定をお知らせするよ。</small></div>
+          <button type="button" id="pocketPlanNotificationButton">通知を設定</button>
+        </div>
+        <div class="pocket-plan-today" id="pocketPlanToday" aria-live="polite"></div>
+        <div class="pocket-plan-list-heading"><strong>これからの予定</strong><small id="pocketPlanCount">0件</small></div>
+        <div id="pocketPlanList" class="pocket-plan-list"><p class="pocket-empty">予定はまだないよ。最初の予定を登録してみよう！</p></div>
+        <p class="pocket-plan-note">※通知は、このアプリを開いたときに予定日を確認してお知らせします。アプリを閉じている間の指定時刻通知・バックグラウンド通知には対応していません。</p>
+      </section>
       <section class="pocket-card pocket-wishlist" aria-labelledby="pocketWishlistTitle">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">MY WISH LIST</span><h2 id="pocketWishlistTitle">ほしいものリスト</h2></div><span class="pocket-sparkle">🎀</span></div>
         <p class="pocket-wishlist-intro">いつかほしいものを登録して、今の残高でどれくらい近づいたか見てみよう！</p>
