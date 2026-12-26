@@ -214,14 +214,17 @@ function renderMonth(){
   const first=new Date(year,month-1,1).getDay(),last=new Date(year,month,0).getDate();
   for(let i=0;i<first;i++){const blank=document.createElement("span");blank.className="pocket-calendar-blank";host.append(blank);}
   for(let day=1;day<=last;day++){
-    const date=selectedMonth+"-"+String(day).padStart(2,"0"),dayItems=items.filter(r=>r.date===date);
-    const cell=document.createElement("div");cell.className="pocket-calendar-day"+(date===today()?" is-today":"")+(dayItems.length?" has-record":"");
+    const date=selectedMonth+"-"+String(day).padStart(2,"0"),dayItems=items.filter(r=>r.date===date),dayPlans=plans.filter(p=>p.date===date);
+    const cell=document.createElement("div");cell.className="pocket-calendar-day"+(date===today()?" is-today":"")+(dayItems.length?" has-record":"")+(dayPlans.length?" has-plan":"");
     const number=document.createElement("span");number.textContent=String(day);cell.append(number);
-    if(dayItems.length){const dots=document.createElement("span");dots.className="pocket-calendar-dots";
+    if(dayItems.length||dayPlans.length){const dots=document.createElement("span");dots.className="pocket-calendar-dots";
       if(dayItems.some(r=>r.type==="in")){const dot=document.createElement("i");dot.className="in";dots.append(dot);}
       if(dayItems.some(r=>r.type==="out")){const dot=document.createElement("i");dot.className="out";dots.append(dot);}
+      if(dayPlans.length){const dot=document.createElement("i");dot.className="plan";dots.append(dot);}
       cell.append(dots);
-      const detail=dayItems.map(r=>(r.type==="in"?"もらった ":"つかった ")+"¥"+yen(r.amount)+"（"+r.category+"）").join(" / ");
+      const recordDetail=dayItems.map(r=>(r.type==="in"?"もらった ":"つかった ")+"¥"+yen(r.amount)+"（"+r.category+"）");
+      const planDetail=dayPlans.map(p=>(p.type==="in"?"収入予定 ":"支出予定 ")+p.title+" ¥"+yen(p.amount));
+      const detail=[...recordDetail,...planDetail].join(" / ");
       cell.title=date+"："+detail;cell.setAttribute("aria-label",date+" "+detail);
     }else{cell.setAttribute("aria-label",date);}
     host.append(cell);
@@ -245,7 +248,7 @@ function initializePocketDataTools(){
       const payload=JSON.parse(await file.text());
       const restored=validatePocketBackup(payload);
       if(!confirm("今の記録を先にバックアップしてから、このファイルの内容に置き換えるよ。いいかな？"))return;
-      downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes},"before-restore");
+      downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes,plans},"before-restore");
       records=restored.records;wishes=restored.wishes;plans=restored.plans;save();saveWishes();savePlans();render();renderPlans();toast("記録・ほしいもの・予定を復元したよ！");
     }catch(error){toast(error.message||"読み込めなかったよ");}
     finally{input.value="";}
