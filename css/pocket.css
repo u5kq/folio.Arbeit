@@ -138,3 +138,21 @@ button,input,select{font:inherit}
 .pocket-balance-track span.negative{background:linear-gradient(#f2b5c4,#e88da5)}
 @media(min-width:760px){.pocket-trends{padding:22px}.pocket-flow-chart{height:150px}.pocket-flow-bars{height:120px}.pocket-balance-chart{height:165px}.pocket-balance-track{height:112px}}
 @media(max-width:380px){.pocket-flow-chart,.pocket-balance-chart{gap:4px}.pocket-flow-bars{gap:2px}.pocket-balance-month>small:first-child{font-size:8px}}
+
+.pocket-category-summary{margin:13px 0 2px;padding:12px;border-radius:14px;background:#fff9ed}
+.pocket-category-summary>strong{display:block;font-size:11px;color:#71657e;margin-bottom:9px}
+.pocket-category-summary>p{font-size:10px;color:#a096a7;margin:0}
+.pocket-category-row{margin:8px 0}
+.pocket-category-top{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#786d83}
+.pocket-category-top strong{font-variant-numeric:tabular-nums;color:#5f566c}
+.pocket-category-track{height:7px;background:#f0e8f2;border-radius:99px;overflow:hidden;margin-top:5px}
+.pocket-category-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f4c77d,#ed9db6)}
+.pocket-record-tools{display:grid;gap:10px;padding:13px;margin:12px 0 14px;border-radius:16px;background:#fbf8ff;border:1px solid #eee7f7}
+.pocket-record-tools label{display:grid;gap:5px;min-width:0;font-size:10px;font-weight:800;color:#756a83}
+.pocket-record-tools input,.pocket-record-tools select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e8e0ed;border-radius:10px;background:#fff;padding:10px;font:inherit;font-size:13px;color:#625970}
+.pocket-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pocket-filter-footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pocket-filter-footer small,.pocket-filter-message{font-size:10px;color:#94899f;margin:0}
+.pocket-filter-footer button{border:0;border-radius:10px;padding:8px 11px;background:#eee8fb;color:#6c5c91;font-size:10px;font-weight:900}
+.pocket-filter-message{color:#c36d83}
+@media(max-width:380px){.pocket-record-tools{padding:10px}.pocket-filter-row{gap:6px}.pocket-record-tools input,.pocket-record-tools select{padding:9px 7px}}
