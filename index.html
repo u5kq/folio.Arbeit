@@ -163,6 +163,19 @@
               <label class="onboarding-field">総支給額（円）<input id="payrollGross" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
               <label class="onboarding-field">控除額合計（円）<input id="payrollDeductions" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="0" required></label>
             </div>
+            <section class="payroll-breakdown-fields" aria-labelledby="payrollEarningsTitle">
+              <div class="panel-title"><h3 id="payrollEarningsTitle">支給項目の内訳（すべて任意）</h3><span class="tag">明細どおりに入力</span></div>
+              <p class="form-hint">総支給額に含まれる項目を入力してください。基本給と手当の合計が総支給額と一致するか確認できます。空欄は未入力です。</p>
+              <div class="form-two-columns">
+                <label class="onboarding-field">基本給（円）<input id="payrollBasePay" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">交通費（円）<input id="payrollTransportAllowance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">残業手当（円）<input id="payrollOvertimeAllowance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">深夜手当（円）<input id="payrollNightAllowance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">休日手当（円）<input id="payrollHolidayAllowance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">賞与（円）<input id="payrollBonus" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+                <label class="onboarding-field">その他の手当（円）<input id="payrollOtherAllowance" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力"></label>
+              </div>
+            </section>
             <div class="form-two-columns">
               <label class="onboarding-field">差引支給額（円）<input id="payrollNet" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
               <label class="onboarding-field">予定受取額（円・任意）<input id="payrollExpected" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="比較する場合のみ"></label>
