@@ -215,8 +215,9 @@ function render(){
       if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!dateValue||!categoryValue||categoryValue.length>20||memoValue.length>80){toast("入力内容を確認してね");return;}
       const balanceWithoutRecord=records.filter(item=>item.id!==record.id).reduce((sum,item)=>sum+(item.type==="in"?item.amount:-item.amount),0);
       if(typeInput.value==="out"&&amount>balanceWithoutRecord){toast("のこっている金額より大きいよ。金額を確認してね");return;}
+      const previousRecords=records;
       records=records.map(item=>item.id===record.id?{...item,type:typeInput.value,amount,date:dateValue,category:categoryValue,memo:memoValue}:item);
-      try{save();render();toast("記録を更新したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}
+      try{save();render();toast("記録を更新したよ！");}catch{records=previousRecords;toast("保存できなかったよ。もう一度試してね");}
     });
     del.addEventListener("click",()=>{if(!confirm("この記録を削除する？"))return;records=records.filter(r=>r.id!==record.id);save();render();toast("この記録を削除したよ");});
     row.append(icon,info,amount,edit,del);wrap.append(row,editor);host.append(wrap);
