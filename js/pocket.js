@@ -19,7 +19,7 @@ function validatePocketBackup(payload){
   if(payload?.app!==POCKET_BACKUP_APP||payload?.schemaVersion!==POCKET_BACKUP_VERSION||!Array.isArray(payload.records)||payload.records.length>10000)throw new Error("おこづかいノートのバックアップファイルを選んでね。");
   const ids=new Set();
   for(const record of payload.records){
-    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20)throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
+    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20||(record.memo!==undefined&&(typeof record.memo!=="string"||record.memo.length>80)))throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
     ids.add(record.id);
   }
   return payload.records;
@@ -181,7 +181,7 @@ function render(){
     const icon=document.createElement("span");icon.className="pocket-history-icon";icon.textContent=record.type==="in"?"🎁":"🛍️";
     const info=document.createElement("div");info.className="pocket-history-info";
     const title=document.createElement("strong");title.textContent=record.category;
-    const date=document.createElement("small");date.textContent=record.date;
+    const date=document.createElement("small");date.textContent=record.date+(record.memo?" · "+record.memo:"");
     info.append(title,date);
     const amount=document.createElement("b");amount.textContent=(record.type==="in"?"+":"−")+"¥"+yen(record.amount);
     const del=document.createElement("button");del.type="button";del.className="pocket-delete";del.textContent="×";del.setAttribute("aria-label","この記録を削除");
@@ -193,15 +193,15 @@ function initializeRecordFilters(){
   ["#pocketSearch","#pocketTypeFilter","#pocketCategoryFilter","#pocketDateFrom","#pocketDateTo"].forEach(selector=>$(selector).addEventListener("input",render));
   $("#pocketFilterReset").addEventListener("click",()=>{$("#pocketSearch").value="";$("#pocketTypeFilter").value="all";$("#pocketCategoryFilter").value="all";$("#pocketDateFrom").value="";$("#pocketDateTo").value="";render();});
 }
-function add(type,amount,date,category){
+function add(type,amount,date,category,memo=""){
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!date){toast("金額と日付を確認してね");return false;}
   if(type==="out"&&amount>balance()){toast("のこっている金額より大きいよ。金額を確認してね");return false;}
-  records.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type,amount,date,category:String(category).slice(0,20),createdAt:Date.now()});
+  records.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type,amount,date,category:String(category).slice(0,20),memo:String(memo).trim().slice(0,80),createdAt:Date.now()});
   save();render();return true;
 }
 $("#pocketDate").value=today();$("#pocketSpendDate").value=today();
-$("#pocketForm").addEventListener("submit",event=>{event.preventDefault();const ok=add("in",Number($("#pocketAmount").value),$("#pocketDate").value,$("#pocketCategory").value);if(ok){event.target.reset();$("#pocketDate").value=today();toast("おこづかいを記録したよ！");}});
-$("#pocketSpendForm").addEventListener("submit",event=>{event.preventDefault();const ok=add("out",Number($("#pocketSpendAmount").value),$("#pocketSpendDate").value,$("#pocketSpendCategory").value);if(ok){event.target.reset();$("#pocketSpendDate").value=today();toast("お買いものを記録したよ！");}});
+$("#pocketForm").addEventListener("submit",event=>{event.preventDefault();const ok=add("in",Number($("#pocketAmount").value),$("#pocketDate").value,$("#pocketCategory").value,$("#pocketMemo").value);if(ok){event.target.reset();$("#pocketDate").value=today();$("#pocketMemo").value="";toast("おこづかいを記録したよ！");}});
+$("#pocketSpendForm").addEventListener("submit",event=>{event.preventDefault();const ok=add("out",Number($("#pocketSpendAmount").value),$("#pocketSpendDate").value,$("#pocketSpendCategory").value,$("#pocketSpendMemo").value);if(ok){event.target.reset();$("#pocketSpendDate").value=today();$("#pocketSpendMemo").value="";toast("お買いものを記録したよ！");}});
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
 $("#pocketInstall").addEventListener("click",async()=>{
   if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return;}
