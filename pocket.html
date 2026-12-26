@@ -26,6 +26,10 @@
           <div class="pocket-balance-deco" aria-hidden="true">♡　✦　♡</div>
         </div>
       </section>
+      <section class="pocket-guide" id="pocketGuide" aria-label="はじめてガイド">
+        <div><span>はじめてガイド 🌷</span><strong>① もらったお金を記録　② 使ったお金を記録　③ のこりをチェック！</strong><small>記録はこの端末の中に保存されるよ。別の端末に移すときは、下のバックアップを使ってね。</small></div>
+        <button type="button" id="pocketGuideDismiss" aria-label="ガイドを閉じる">×</button>
+      </section>
       <section class="pocket-actions" aria-label="お金を記録">
         <form id="pocketForm" class="pocket-card">
           <div class="pocket-card-title"><span class="pocket-icon">🎁</span><div><h2 id="pocketFormTitle">おこづかいをもらった！</h2><p>もらった金額を入力してね</p></div></div>
@@ -49,6 +53,12 @@
       <section class="pocket-card pocket-history">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">MY RECORD</span><h2>おかねのきろく</h2></div><span class="pocket-sparkle">✿</span></div>
         <div class="pocket-history-list" id="pocketHistory"><p class="pocket-empty">まだ記録がないよ。最初のおこづかいを登録してみよう！</p></div>
+      </section>
+      <section class="pocket-card pocket-data-tools" aria-label="データの引き継ぎ">
+        <div class="pocket-history-heading"><div><span class="pocket-kicker">SAVE & MOVE</span><h2>きろくをおひっこし</h2></div><span class="pocket-sparkle">📦</span></div>
+        <p>別のスマホやタブレットに移すときは、バックアップを保存して、新しい端末で読み込んでね。</p>
+        <div class="pocket-data-buttons"><button type="button" id="pocketExport">バックアップを保存</button><button type="button" id="pocketImport">バックアップを読み込む</button><input id="pocketImportFile" type="file" accept="application/json,.json" hidden></div>
+        <small>読み込み前に、今の記録も自動でバックアップするよ。おこづかいノート専用ファイルだけ読み込めます。</small>
       </section>
       <section class="pocket-footer-card">
         <strong>ちょっとずつ、ためていこう。</strong>
