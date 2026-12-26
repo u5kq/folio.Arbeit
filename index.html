@@ -143,10 +143,12 @@
         <div class="panel-card payroll-panel">
           <div class="panel-title"><h2>給与明細・受取額</h2><span class="tag">実際の支給額</span></div>
           <p class="form-hint">給与明細を見ながら、支給日・総支給額・控除額・差引支給額を記録できます。予定額を入力すると、実際の差引支給額との差を確認できます。</p>
+          <div class="panel-title payroll-year-heading"><h3>給与分析</h3><label class="month-picker-label" for="payrollAnalysisYear">対象年</label><select id="payrollAnalysisYear" class="month-picker" aria-label="給与分析の対象年"></select></div>
           <div class="money-summary-grid payroll-summary">
-            <article class="money-summary-card apricot"><span>今年の総支給額</span><strong id="payrollYearGross">¥0</strong></article>
-            <article class="money-summary-card mint"><span>今年の差引支給額</span><strong id="payrollYearNet">¥0</strong></article>
+            <article class="money-summary-card apricot"><span>対象年の総支給額</span><strong id="payrollYearGross">¥0</strong></article>
+            <article class="money-summary-card mint"><span>対象年の差引支給額</span><strong id="payrollYearNet">¥0</strong></article>
           </div>
+          <div id="payrollAnalysis" class="payroll-analysis" aria-live="polite"></div>
           <form id="payrollForm" class="work-form">
             <input id="payrollRecordId" type="hidden">
             <div class="form-two-columns">
