@@ -142,7 +142,7 @@
         </div>
         <div class="panel-card payroll-panel">
           <div class="panel-title"><h2>給与明細・受取額</h2><span class="tag">実際の支給額</span></div>
-          <p class="form-hint">給与明細を見ながら、支給日・総支給額・控除額・差引支給額を記録できます。予定額を入力すると、実際の差引支給額との差を確認できます。</p>
+          <p class="form-hint">給与明細の支給日・勤務先・金額を記録できます。対象勤務期間を入力すると、その期間のWORK勤務記録と照合します。</p>
           <div class="panel-title payroll-year-heading"><h3>給与分析</h3><label class="month-picker-label" for="payrollAnalysisYear">対象年</label><select id="payrollAnalysisYear" class="month-picker" aria-label="給与分析の対象年"></select></div>
           <div class="money-summary-grid payroll-summary">
             <article class="money-summary-card apricot"><span>対象年の総支給額</span><strong id="payrollYearGross">¥0</strong></article>
@@ -154,6 +154,10 @@
             <div class="form-two-columns">
               <label class="onboarding-field">支給日<input id="payrollPayday" type="date" required></label>
               <label class="onboarding-field">勤務先<input id="payrollWorkplace" type="text" maxlength="40" placeholder="勤務先名" required></label>
+            </div>
+            <div class="form-two-columns">
+              <label class="onboarding-field">対象勤務期間（開始・任意）<input id="payrollPeriodStart" type="date"></label>
+              <label class="onboarding-field">対象勤務期間（終了・任意）<input id="payrollPeriodEnd" type="date"></label>
             </div>
             <div class="form-two-columns">
               <label class="onboarding-field">総支給額（円）<input id="payrollGross" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
