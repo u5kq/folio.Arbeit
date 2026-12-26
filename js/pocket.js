@@ -24,6 +24,38 @@ function validatePocketBackup(payload){
   }
   return payload.records;
 }
+const WISH_KEY="folio-pocket-wishes-v1";
+let wishes=[];
+function loadWishes(){try{const value=JSON.parse(localStorage.getItem(WISH_KEY)||"[]");wishes=Array.isArray(value)?value.filter(w=>w&&typeof w.id==="string"&&typeof w.name==="string"&&w.name.length<=40&&Number.isSafeInteger(w.amount)&&w.amount>0&&w.amount<=1000000&&typeof w.done==="boolean").slice(0,50):[];}catch{wishes=[];}}
+function saveWishes(){localStorage.setItem(WISH_KEY,JSON.stringify(wishes));}
+function renderWishes(){
+  const host=$("#pocketWishList");if(!host)return;host.replaceChildren();
+  if(!wishes.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="ほしいものを登録してみよう！";host.append(empty);return;}
+  wishes.forEach(wish=>{
+    const card=document.createElement("article");card.className="pocket-wish-item"+(wish.done?" is-done":"");
+    const top=document.createElement("div");top.className="pocket-wish-top";
+    const name=document.createElement("strong");name.textContent=wish.name;
+    const price=document.createElement("b");price.textContent="¥"+yen(wish.amount);
+    top.append(name,price);
+    const progress=Math.min(100,Math.max(0,balance())/wish.amount*100);
+    const track=document.createElement("div");track.className="pocket-wish-track";track.setAttribute("role","progressbar");track.setAttribute("aria-label",wish.name+"の目標達成度");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(Math.round(progress)));
+    const bar=document.createElement("span");bar.style.width=progress+"%";track.append(bar);
+    const note=document.createElement("small");note.textContent=wish.done?"達成済み！":progress>=100?"目標金額に到達！": "あと ¥"+yen(Math.max(0,wish.amount-Math.max(0,balance())))+" で目標金額に到達";
+    const actions=document.createElement("div");actions.className="pocket-wish-actions";
+    const toggle=document.createElement("button");toggle.type="button";toggle.textContent=wish.done?"達成を取り消す":"達成した！";toggle.addEventListener("click",()=>{wishes=wishes.map(w=>w.id===wish.id?{...w,done:!w.done}:w);saveWishes();renderWishes();});
+    const remove=document.createElement("button");remove.type="button";remove.textContent="削除";remove.addEventListener("click",()=>{if(!confirm("このほしいものを削除する？"))return;wishes=wishes.filter(w=>w.id!==wish.id);saveWishes();renderWishes();});
+    actions.append(toggle,remove);card.append(top,track,note,actions);host.append(card);
+  });
+}
+function initializeWishList(){
+  $("#pocketWishForm").addEventListener("submit",event=>{
+    event.preventDefault();const name=$("#pocketWishName").value.trim(),amount=Number($("#pocketWishAmount").value);
+    if(!name||name.length>40||!Number.isSafeInteger(amount)||amount<1||amount>1000000){toast("名前と金額を確認してね");return;}
+    if(wishes.length>=50){toast("リストは50件まで登録できるよ");return;}
+    wishes.unshift({id:"w"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,amount,done:false});
+    try{saveWishes();event.target.reset();renderWishes();toast("ほしいものを追加したよ！");}catch{wishes.shift();toast("保存できなかったよ");}
+  });
+}
 const GOAL_KEY="folio-pocket-goal-v1";
 let selectedMonth=today().slice(0,7);
 let savingsGoal=0;
@@ -168,7 +200,7 @@ function renderCategorySummary(items){
 }
 function render(){
   $("#pocketBalance").textContent=yen(balance());
-  renderGoal();renderMonth();renderHistoryCharts();
+  renderGoal();renderWishes();renderMonth();renderHistoryCharts();
   renderRecordFilters();
   const host=$("#pocketHistory");host.replaceChildren();
   const {items,invalid}=getFilteredRecords();
@@ -270,4 +302,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();applyShortcutEntry();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();initializeWishList();load();loadWishes();render();applyShortcutEntry();
