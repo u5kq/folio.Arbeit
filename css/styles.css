@@ -454,3 +454,8 @@
 .shift-plan-info strong{font-size:10px;overflow-wrap:anywhere}
 .shift-plan-info span{font-size:9px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:370px){.schedule-week-grid{gap:3px}.schedule-day-card{padding:6px 2px}.schedule-day-card>strong,.schedule-day-plan b,.schedule-day-plan span{font-size:7px}.schedule-week-controls{gap:4px}.schedule-week-controls button{padding:7px 5px;font-size:9px}}
+
+/* STEP 44: shift templates and recurrence */
+.shift-repeat-box{display:grid;gap:8px;margin:4px 0;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-soft,var(--surface))}
+.shift-repeat-box .form-hint{margin:0;font-size:9px;line-height:1.6;color:var(--muted)}
+#shiftRepeatUntilWrap[hidden]{display:none}
