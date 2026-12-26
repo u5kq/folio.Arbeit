@@ -179,3 +179,7 @@ button,input,select{font:inherit}
 .pocket-shortcut-notice{margin:0 0 13px;padding:13px 15px;border:1px solid #c8e9d8;border-radius:14px;background:#effaf3;color:#47745d;font-size:12px;font-weight:800;line-height:1.7}
 .pocket-shortcut-notice[hidden]{display:none}
 .pocket-shortcut-prefilled{outline:2px solid #a8d9bd;outline-offset:3px}
+
+.pocket-shortcut-notice{margin:0 0 13px;padding:13px 15px;border:1px solid #c8e9d8;border-radius:14px;background:#effaf3;color:#47745d;font-size:12px;font-weight:800;line-height:1.7}
+.pocket-shortcut-notice[hidden]{display:none}
+.pocket-shortcut-prefilled{outline:2px solid #a8d9bd;outline-offset:3px}
