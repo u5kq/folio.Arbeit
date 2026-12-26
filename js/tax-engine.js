@@ -94,7 +94,7 @@ function evaluateWorkplace(profile) {
   };
 }
 
-export function evaluateTaxSystems(profile = {}) {
+export function evaluateTaxSystems(profile = {}, incomeSnapshot = null) {
   return RULES.map((rule) => {
     const extra = rule.id === "workplace-insurance" ? evaluateWorkplace(profile) : {
       status: "additional",
@@ -102,6 +102,9 @@ export function evaluateTaxSystems(profile = {}) {
       clues: [],
       missing: rule.required
     };
-    return { ...rule, ...extra };
+    const incomeNote = incomeSnapshot
+      ? `SIMULATIONの連続12か月総支給額見込み：${Math.round(incomeSnapshot.grossIncome || 0).toLocaleString("ja-JP")}円。暦年の税務上の収入・所得とは異なる場合があるため、判定値には使用しません。`
+      : "SIMULATIONの収入見込みは未取得です。";
+    return { ...rule, ...extra, incomeNote };
   });
 }
