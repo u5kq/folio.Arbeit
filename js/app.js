@@ -293,6 +293,7 @@ function addSimulationRow(data = {}) {
   const row = createSimulationRow(data);
   simulationRows.push(row);
   renderSimulationRows();
+  renderSimulationYearPlan();
   calculateSimulation();
 }
 function renderSimulationRows() {
@@ -322,7 +323,7 @@ function renderSimulationRows() {
     remove.setAttribute("aria-label", row.name + "を試算から削除");
     remove.addEventListener("click", () => {
       simulationRows = simulationRows.filter(item => item.id !== row.id);
-      renderSimulationRows(); calculateSimulation();
+      renderSimulationRows(); renderSimulationYearPlan(); calculateSimulation();
     });
     heading.append(name, remove);
     const wageLabel = document.createElement("label");
@@ -403,7 +404,7 @@ function renderSimulationYearPlan() {
       if(!row)return;
       const label=document.createElement("label");label.className="simulation-year-input-label";
       const name=document.createElement("span");name.textContent=item.name+" · 月間時間";
-      const input=document.createElement("input");input.type="number";input.min="0";input.max="744";input.step="0.5";input.inputMode="decimal";input.value=Number(item.hours.toFixed(1));input.setAttribute("aria-label",month.monthKey+" "+item.name+" 月間勤務時間");
+      const input=document.createElement("input");input.type="number";input.min="0";input.max="744";input.step="0.5";input.inputMode="decimal";input.value=Number(item.hours.toFixed(1));input.dataset.monthKey=month.monthKey;input.dataset.rowId=item.rowId;input.setAttribute("aria-label",month.monthKey+" "+item.name+" 月間勤務時間");
       input.addEventListener("input",()=>{
         if(input.value==="")return;
         const hours=Number(input.value);
@@ -424,6 +425,12 @@ function updateSimulationYearPlanValues() {
   forecast.forEach(month=>{
     const total=document.querySelector('[data-month-total="'+month.monthKey+'"]');
     if(total)total.textContent=yen(month.income);
+    month.plan.forEach(item=>{
+      const input=[...document.querySelectorAll(".simulation-year-input-label input")].find(field=>field.dataset.monthKey===month.monthKey&&field.dataset.rowId===item.rowId);
+      if(input&&document.activeElement!==input)input.value=Number(item.hours.toFixed(1));
+      const label=input?.parentElement?.querySelector("span");
+      if(label)label.textContent=item.name+" · 月間時間";
+    });
   });
   const sum=forecast.reduce((value,month)=>value+month.income,0);
   const target=document.querySelector("#simulationYearPlanTotal");
@@ -609,7 +616,7 @@ function renderSimulationScenarios() {
       document.querySelector("#simulationExpenses").value=scenario.expenses;
       document.querySelector("#simulationMonthlySaving").value=scenario.monthlySaving;
       document.querySelector("#simulationGoal").value=scenario.goal;
-      renderSimulationRows(); calculateSimulation(); showToast("シナリオを呼び出しました");
+      renderSimulationRows(); renderSimulationYearPlan(); calculateSimulation(); showToast("シナリオを呼び出しました");
     });
     const del=document.createElement("button"); del.type="button"; del.className="small-action danger-action"; del.textContent="削除";
     del.addEventListener("click",async()=>{
