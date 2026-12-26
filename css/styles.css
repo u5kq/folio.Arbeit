@@ -319,3 +319,9 @@
 .payroll-month-row span,.payroll-workplace-row span{font-size:9px;color:var(--muted);text-align:right;line-height:1.6;overflow-wrap:anywhere}
 .payroll-workplace-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
 @media(max-width:360px){.payroll-analysis-summary{gap:5px}.payroll-analysis-metric{padding:9px 6px}.payroll-month-row,.payroll-workplace-row{gap:6px}}
+
+/* STEP 21: payroll and work-log reconciliation */
+.payroll-reconciliation-list{display:grid;gap:8px}
+.payroll-reconciliation-row{display:grid;gap:5px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.payroll-reconciliation-row strong{font-size:11px}
+.payroll-reconciliation-row span{font-size:10px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
