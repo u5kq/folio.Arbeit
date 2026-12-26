@@ -325,3 +325,17 @@
 .payroll-reconciliation-row{display:grid;gap:5px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .payroll-reconciliation-row strong{font-size:11px}
 .payroll-reconciliation-row span{font-size:10px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+
+
+/* STEP 22: payroll deduction breakdown */
+.payroll-breakdown-fields{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--surface))}
+.payroll-breakdown-fields .panel-title{margin:0 0 7px}
+.payroll-breakdown-fields .panel-title h3{font-size:12px}
+.payroll-breakdown-fields .form-two-columns{margin-top:10px}
+.payroll-deduction-list{display:grid;gap:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.payroll-deduction-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.payroll-deduction-row strong{font-size:11px}
+.payroll-deduction-row span{font-size:10px;color:var(--muted);text-align:right;overflow-wrap:anywhere}
+.payroll-deduction-note{font-size:9px;line-height:1.7;color:var(--muted);margin:7px 0}
+.payroll-record-breakdown{display:block;margin-top:5px;color:var(--muted);font-size:9px;line-height:1.7;overflow-wrap:anywhere}
+:root[data-theme="dark"] .payroll-breakdown-fields{background:#293246}
