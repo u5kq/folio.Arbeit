@@ -1,9 +1,10 @@
-const CACHE_NAME = "folio-arbeit-shell-v15";
+const CACHE_NAME = "folio-arbeit-shell-v16";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./css/styles.css",
   "./js/app.js",
+  "./js/tax-engine.js",
   "./js/database.js",
   "./manifest.webmanifest",
   "./assets/icon.svg"
