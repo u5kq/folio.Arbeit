@@ -68,6 +68,7 @@
             <div><small>収支</small><strong id="pocketMonthNet">¥0</strong></div>
           </div>
           <p class="pocket-month-count" id="pocketMonthCount">記録 0件</p>
+          <div class="pocket-category-summary"><strong>つかったお金の内訳</strong><div id="pocketCategorySummary"><p>まだ支出の記録がないよ。</p></div></div>
           <div class="pocket-calendar-heading"><strong>カレンダー</strong><small>● もらった　● つかった</small></div>
           <div class="pocket-calendar" id="pocketCalendar" aria-label="月ごとの記録カレンダー"></div>
         </article>
@@ -84,6 +85,16 @@
       </section>
       <section class="pocket-card pocket-history">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">MY RECORD</span><h2>おかねのきろく</h2></div><span class="pocket-sparkle">✿</span></div>
+        <div class="pocket-record-tools" aria-label="記録を検索・絞り込み">
+          <label class="pocket-search-label">キーワード<input id="pocketSearch" type="search" placeholder="カテゴリ・メモを検索"></label>
+          <div class="pocket-filter-row">
+            <label>種類<select id="pocketTypeFilter"><option value="all">すべて</option><option value="in">もらった</option><option value="out">つかった</option></select></label>
+            <label>カテゴリ<select id="pocketCategoryFilter"><option value="all">すべて</option></select></label>
+          </div>
+          <div class="pocket-filter-row pocket-date-filters"><label>開始日<input id="pocketDateFrom" type="date"></label><label>終了日<input id="pocketDateTo" type="date"></label></div>
+          <div class="pocket-filter-footer"><small id="pocketFilterCount" aria-live="polite">全0件</small><button id="pocketFilterReset" type="button">条件をクリア</button></div>
+          <p id="pocketFilterMessage" class="pocket-filter-message" role="status"></p>
+        </div>
         <div class="pocket-history-list" id="pocketHistory"><p class="pocket-empty">まだ記録がないよ。最初のおこづかいを登録してみよう！</p></div>
       </section>
       <section class="pocket-card pocket-data-tools" aria-label="データの引き継ぎ">
