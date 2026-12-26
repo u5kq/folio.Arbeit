@@ -896,6 +896,7 @@ const PAYROLL_DEDUCTION_FIELDS = [
 ];
 let payrollRecordsCache = [];
 let editingPayrollId = null;
+let selectedPayrollCompareIds = new Set();
 const PAYROLL_ATTACHMENT_MAX_BYTES = 1572864;
 const PAYROLL_ATTACHMENT_TYPES = new Set(["application/pdf","image/jpeg","image/png","image/webp"]);
 function readPayrollAttachment(file) {
@@ -1206,6 +1207,34 @@ function downloadPayrollCsv() {
   document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   showToast(records.length+"件の給与明細をCSV出力しました");
 }
+
+function renderPayrollCompare() {
+  const host=document.querySelector("#payrollCompareResult");if(!host)return;
+  host.replaceChildren();
+  const selected=payrollRecordsCache.filter(record=>selectedPayrollCompareIds.has(record.id));
+  if(selected.length!==2){const hint=document.createElement("p");hint.className="form-hint";hint.textContent="履歴から比較したい明細を2件選んでください。選択中："+selected.length+" / 2件";host.append(hint);return;}
+  const [a,b]=[...selected].sort((x,y)=>String(x.payday).localeCompare(String(y.payday)));
+  const heading=document.createElement("strong");heading.textContent="比較："+a.payday+" → "+b.payday;host.append(heading);
+  const mismatch=[];
+  if(a.workplace!==b.workplace)mismatch.push("勤務先が異なります");
+  if((a.periodStart||"")!==(b.periodStart||"")||(a.periodEnd||"")!==(b.periodEnd||""))mismatch.push("対象勤務期間が異なります");
+  if(mismatch.length){const note=document.createElement("p");note.className="payroll-compare-warning";note.textContent="比較条件に違いがあります："+mismatch.join("・")+"。金額差は参考として確認してください。";host.append(note);}
+  const fields=[["総支給額","gross"],["控除額","deductions"],["手取り","net"]];
+  [...PAYROLL_EARNING_FIELDS,...PAYROLL_DEDUCTION_FIELDS].forEach(field=>fields.push([field.label,field.key]));
+  const table=document.createElement("div");table.className="payroll-compare-table";
+  fields.forEach(([label,key])=>{
+    const av=a[key],bv=b[key],known=av!==null&&av!==undefined&&av!==""&&bv!==null&&bv!==undefined&&bv!=="";
+    const row=document.createElement("div");row.className="payroll-compare-row";
+    const name=document.createElement("span");name.textContent=label;
+    const left=document.createElement("b");left.textContent=av===null||av===undefined||av===""?"未入力":yen(av);
+    const right=document.createElement("b");right.textContent=bv===null||bv===undefined||bv===""?"未入力":yen(bv);
+    const diff=document.createElement("small");diff.textContent=known?((Number(bv)-Number(av)>=0?"+":"−")+yen(Math.abs(Number(bv)-Number(av)))):"比較不可（未入力）";
+    row.append(name,left,right,diff);table.append(row);
+  });
+  host.append(table);
+  const note=document.createElement("p");note.className="payroll-compare-note";note.textContent="差額は登録された明細同士の比較です。勤務時間・締日・手当・控除条件の違いを確認し、差額だけで誤りと判断しないでください。";host.append(note);
+}
+
 function renderPayrollRecords() {
   const list=document.querySelector("#payrollRecordList");if(!list)return;list.replaceChildren();
   const sorted=[...payrollRecordsCache].sort((a,b)=>b.payday.localeCompare(a.payday)||b.createdAt.localeCompare(a.createdAt));
@@ -1213,12 +1242,17 @@ function renderPayrollRecords() {
   sorted.forEach(record=>{
     const row=document.createElement("article");row.className="money-record-item payroll-record-item";
     const main=document.createElement("div");main.className="money-record-main";
+    const compareLabel=document.createElement("label");compareLabel.className="payroll-compare-select";
+    const compareBox=document.createElement("input");compareBox.type="checkbox";compareBox.checked=selectedPayrollCompareIds.has(record.id);compareBox.setAttribute("aria-label",record.payday+"の明細を比較対象にする");
+    compareBox.addEventListener("change",()=>{if(compareBox.checked){if(selectedPayrollCompareIds.size>=2){compareBox.checked=false;showToast("比較できる明細は2件までです");return;}selectedPayrollCompareIds.add(record.id);}else selectedPayrollCompareIds.delete(record.id);renderPayrollCompare();});
+    const compareText=document.createElement("span");compareText.textContent="比較する";
+    compareLabel.append(compareBox,compareText);
     const title=document.createElement("strong");title.textContent=record.workplace||"勤務先未入力";
     const meta=document.createElement("span");meta.textContent=record.payday+" · 総支給 "+yen(record.gross)+" · 控除 "+yen(record.deductions);
     const detail=document.createElement("small");detail.textContent="差引支給 "+yen(record.net)+(record.expected>0?" · 予定との差 "+(record.net-record.expected>=0?"+":"−")+yen(Math.abs(record.net-record.expected)):"");
     const earning=document.createElement("small");earning.className="payroll-record-breakdown";earning.textContent=payrollEarningsSummary(record);
     const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);
-    main.append(title,meta,detail,earning,breakdown);
+    main.append(compareLabel,title,meta,detail,earning,breakdown);
     if(record.attachment&&isSafePayrollAttachment(record.attachment)){
       const attachmentRow=document.createElement("div");attachmentRow.className="payroll-attachment-actions";
       const open=document.createElement("a");open.className="small-action";open.textContent="明細を開く";open.href=record.attachment.dataUrl;open.target="_blank";open.rel="noopener noreferrer";open.setAttribute("aria-label",record.attachment.name+"を新しいタブで開く");
@@ -1236,6 +1270,7 @@ function renderPayrollRecords() {
   });
   renderPayrollAnalytics();
   renderPayrollArchive();
+  renderPayrollCompare();
 }
 
 function editPayrollRecord(id) {
@@ -1653,11 +1688,18 @@ window.addEventListener("beforeinstallprompt", (event) => {
   installButton.hidden = false;
 });
 installButton.addEventListener("click", async () => {
-  if (!installPrompt) return;
-  installPrompt.prompt();
-  await installPrompt.userChoice;
-  installPrompt = null;
-  installButton.hidden = true;
+  if (installPrompt) {
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = false;
+    return;
+  }
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const message=isIOS
+    ?"Safariでこの画面を開き、共有ボタン →「ホーム画面に追加」を選んでください。追加するとアプリのように起動できます。"
+    :"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでください。";
+  alert(message);
 });
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
