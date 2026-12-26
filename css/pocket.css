@@ -159,3 +159,19 @@ button,input,select{font:inherit}
 
 .pocket-memo-field{display:grid;gap:6px;margin:9px 0;font-size:10px;font-weight:800;color:#766b83}
 .pocket-memo-field input{width:100%;box-sizing:border-box;border:1px solid #e9e2ef;border-radius:11px;padding:10px 11px;background:#fff;font:inherit;font-size:13px;color:#625970}
+
+.pocket-record-wrap{margin:0 0 9px}
+.pocket-record-wrap .pocket-history-row{margin:0}
+.pocket-edit{flex:0 0 auto;border:0;border-radius:9px;padding:7px 9px;background:#eee9ff;color:#6e6095;font-size:10px;font-weight:900}
+.pocket-record-editor{display:grid;gap:11px;margin:0 4px;padding:13px;border:1px solid #e8def3;border-top:0;border-radius:0 0 14px 14px;background:#fcfaff}
+.pocket-record-editor[hidden]{display:none}
+.pocket-editor-title{font-size:12px;color:#655a75}
+.pocket-editor-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.pocket-editor-fields label{display:grid;gap:5px;min-width:0;font-size:10px;font-weight:800;color:#7c7189}
+.pocket-editor-fields input,.pocket-editor-fields select{width:100%;min-width:0;box-sizing:border-box;border:1px solid #e7dfed;border-radius:9px;padding:9px;background:#fff;color:#5f566c;font:inherit;font-size:13px}
+.pocket-editor-fields .pocket-editor-memo{grid-column:1/-1}
+.pocket-editor-actions{display:flex;justify-content:flex-end;gap:8px}
+.pocket-editor-actions button{border:0;border-radius:10px;padding:10px 13px;font-size:11px;font-weight:900}
+.pocket-editor-cancel{background:#f0edf3;color:#81778b}
+.pocket-editor-save{background:#dff3eb;color:#477965}
+@media(max-width:380px){.pocket-record-wrap .pocket-history-row{gap:6px;padding:10px}.pocket-edit{padding:7px}.pocket-editor-fields{gap:7px}}
