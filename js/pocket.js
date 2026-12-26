@@ -265,4 +265,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();applyShortcutEntry();applyShortcutEntry();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();applyShortcutEntry();
