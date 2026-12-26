@@ -1708,7 +1708,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 
 const onboardingSteps = [
-  { label: "WELCOME", title: "自分のペースで、<br>はじめよう。", description: "最初の設定をしておくと、folio.Arbeitを使いやすくできます。すべて任意で、あとから変更できます。", fields: [] },
+  { label: "WELCOME", title: "自分のペースで、<br>はじめよう。", description: "仕事・勤務時間・給与・お金をまとめて管理できます。データはこの端末内に保存されます。機種変更やブラウザ変更の前に、MY PAGEの「データ管理」からバックアップしてください。すべて任意で、あとから変更できます。", fields: [] },
   { label: "PROFILE", title: "表示名を決めよう。", description: "アプリ内で使うニックネームです。本名を入力する必要はありません。", fields: [{ key: "displayName", label: "ニックネーム（任意）", type: "text", placeholder: "例：Arbeitユーザー", max: 20 }] },
   { label: "WORK SETUP", title: "勤務先を登録する？", description: "今はスキップしても大丈夫。登録する場合も、勤務先の呼び名と時給だけで始められます。", fields: [{ key: "workplaceLabel", label: "勤務先の呼び名（任意）", type: "text", placeholder: "例：アルバイト先", max: 30 }, { key: "hourlyWage", label: "時給（円・任意）", type: "number", placeholder: "例：1200", min: 0, max: 100000 }] },
   { label: "GOAL SETUP", title: "貯金の目標を決めよう。", description: "目標がまだ決まっていなければ、空欄のままでOK。あとから設定できます。", fields: [{ key: "savingGoal", label: "貯金目標（円・任意）", type: "number", placeholder: "例：30000", min: 0, max: 100000000 }] },
