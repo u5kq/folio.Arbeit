@@ -19,7 +19,7 @@ function validatePocketBackup(payload){
   if(payload?.app!==POCKET_BACKUP_APP||payload?.schemaVersion!==POCKET_BACKUP_VERSION||!Array.isArray(payload.records)||payload.records.length>10000)throw new Error("おこづかいノートのバックアップファイルを選んでね。");
   const ids=new Set();
   for(const record of payload.records){
-    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20)throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
+    if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20)throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
     ids.add(record.id);
   }
   return payload.records;
