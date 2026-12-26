@@ -304,3 +304,18 @@
 .payroll-preview strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
 .payroll-record-item .money-record-main small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 @media(max-width:360px){.payroll-preview{grid-template-columns:1fr}}
+
+/* STEP 20: payroll month and workplace analytics */
+.payroll-year-heading{margin-top:14px}
+.payroll-analysis{display:grid;gap:12px;margin:12px 0 18px}
+.payroll-analysis-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.payroll-analysis-metric{min-width:0;padding:11px 8px;border-radius:12px;background:var(--surface-soft,var(--surface));border:1px solid var(--line)}
+.payroll-analysis-metric span{display:block;color:var(--muted);font-size:9px}
+.payroll-analysis-metric strong{display:block;margin-top:5px;font-size:clamp(12px,3.4vw,16px);overflow-wrap:anywhere}
+.payroll-analysis-heading{font-size:12px;margin:5px 0 0}
+.payroll-month-list,.payroll-workplace-list{display:grid;gap:0}
+.payroll-month-row,.payroll-workplace-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}
+.payroll-month-row strong,.payroll-workplace-row strong{font-size:10px}
+.payroll-month-row span,.payroll-workplace-row span{font-size:9px;color:var(--muted);text-align:right;line-height:1.6;overflow-wrap:anywhere}
+.payroll-workplace-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@media(max-width:360px){.payroll-analysis-summary{gap:5px}.payroll-analysis-metric{padding:9px 6px}.payroll-month-row,.payroll-workplace-row{gap:6px}}
