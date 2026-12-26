@@ -183,3 +183,22 @@ button,input,select{font:inherit}
 .pocket-shortcut-notice{margin:0 0 13px;padding:13px 15px;border:1px solid #c8e9d8;border-radius:14px;background:#effaf3;color:#47745d;font-size:12px;font-weight:800;line-height:1.7}
 .pocket-shortcut-notice[hidden]{display:none}
 .pocket-shortcut-prefilled{outline:2px solid #a8d9bd;outline-offset:3px}
+
+/* iPhone Shortcuts public setup guide */
+.pocket-shortcut-guide{margin:18px 0;border-color:#e4dcff;background:linear-gradient(145deg,#fff 0%,#fbf9ff 100%)}
+.pocket-shortcut-lead{font-size:12px;line-height:1.8;color:#7d718e;margin:0 0 13px}
+.pocket-shortcut-callout{display:grid;gap:5px;padding:13px 14px;border-radius:15px;background:#f0edff;color:#66578f;font-size:12px;line-height:1.7}
+.pocket-shortcut-callout strong{font-size:11px;color:#9275bb}
+.pocket-shortcut-details{margin-top:11px;border:1px solid #eee8f6;border-radius:14px;background:#fff;overflow:hidden}
+.pocket-shortcut-details summary{padding:14px 13px;cursor:pointer;list-style:none;font-size:12px;font-weight:900;color:#66578f}
+.pocket-shortcut-details summary::-webkit-details-marker{display:none}
+.pocket-shortcut-details summary:after{content:"＋";float:right;color:#a18cc7}
+.pocket-shortcut-details[open] summary:after{content:"−"}
+.pocket-shortcut-details ol{padding:0 18px 0 34px;margin:0 13px 14px;font-size:11px;line-height:1.85;color:#756b80}
+.pocket-shortcut-details li{padding:5px 0 5px 2px}
+.pocket-shortcut-details p{padding:0 14px;font-size:11px;line-height:1.8;color:#756b80}
+.pocket-shortcut-template-label{font-weight:900!important;color:#66578f!important}
+.pocket-shortcut-template{display:block;margin:0 13px 10px;padding:11px;border-radius:10px;background:#f7f4fb;color:#5e5470;font-size:10px;line-height:1.7;overflow-wrap:anywhere;white-space:normal}
+.pocket-shortcut-copy{margin:0 13px 14px;border:0;border-radius:99px;padding:10px 15px;background:#e8e3ff;color:#62558e;font-size:11px;font-weight:900}
+.pocket-shortcut-warning{margin:13px 0 0;padding:12px;border-radius:13px;background:#fff5df;color:#896c37;font-size:10px;line-height:1.8}
+.pocket-shortcut-note{font-size:10px;line-height:1.7;color:#a096aa;margin:10px 0 0}
