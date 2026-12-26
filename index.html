@@ -140,6 +140,39 @@
           </form>
           <p class="form-hint">貯金残高は、登録した入金の合計から引き出しの合計を差し引いて計算します。最初の残高がある場合は、入金として登録してください。</p>
         </div>
+        <div class="panel-card payroll-panel">
+          <div class="panel-title"><h2>給与明細・受取額</h2><span class="tag">実際の支給額</span></div>
+          <p class="form-hint">給与明細を見ながら、支給日・総支給額・控除額・差引支給額を記録できます。予定額を入力すると、実際の差引支給額との差を確認できます。</p>
+          <div class="money-summary-grid payroll-summary">
+            <article class="money-summary-card apricot"><span>今年の総支給額</span><strong id="payrollYearGross">¥0</strong></article>
+            <article class="money-summary-card mint"><span>今年の差引支給額</span><strong id="payrollYearNet">¥0</strong></article>
+          </div>
+          <form id="payrollForm" class="work-form">
+            <input id="payrollRecordId" type="hidden">
+            <div class="form-two-columns">
+              <label class="onboarding-field">支給日<input id="payrollPayday" type="date" required></label>
+              <label class="onboarding-field">勤務先<input id="payrollWorkplace" type="text" maxlength="40" placeholder="勤務先名" required></label>
+            </div>
+            <div class="form-two-columns">
+              <label class="onboarding-field">総支給額（円）<input id="payrollGross" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
+              <label class="onboarding-field">控除額合計（円）<input id="payrollDeductions" type="number" min="0" max="100000000" step="1" inputmode="numeric" value="0" required></label>
+            </div>
+            <div class="form-two-columns">
+              <label class="onboarding-field">差引支給額（円）<input id="payrollNet" type="number" min="1" max="100000000" step="1" inputmode="numeric" required></label>
+              <label class="onboarding-field">予定受取額（円・任意）<input id="payrollExpected" type="number" min="0" max="100000000" step="1" inputmode="numeric" placeholder="比較する場合のみ"></label>
+            </div>
+            <div class="payroll-preview">
+              <div><span>総支給額 − 控除額</span><strong id="payrollCalculatedNet">¥0</strong></div>
+              <div><span>予定額との差</span><strong id="payrollDifference">予定額を入力すると差額を表示</strong></div>
+            </div>
+            <p id="payrollValidation" class="form-hint" aria-live="polite">給与明細の金額を入力してください。</p>
+            <label class="onboarding-field">メモ（任意）<input id="payrollNote" type="text" maxlength="80" placeholder="例：○月分の給与"></label>
+            <div class="form-actions"><button class="secondary-button" id="cancelPayrollEdit" type="button" hidden>編集をやめる</button><button class="primary-button" id="savePayrollRecord" type="submit">給与明細を保存</button></div>
+          </form>
+          <p class="form-hint">給与明細はMONEYの収入記録とは別に保存します。二重計上を避けるため、MONEYへ自動登録はしません。年間合計は支給日ベースです。</p>
+          <div class="panel-title"><h3>給与明細の履歴</h3><span class="tag">新しい支給日順</span></div>
+          <div id="payrollRecordList" class="money-record-list"></div>
+        </div>
         <div class="panel-card"><div class="panel-title"><h2>収支の履歴</h2><span class="tag">新しい順</span></div><div id="moneyRecordList" class="money-record-list"><p class="muted">収入・支出の記録はまだありません。</p></div></div>
         <div class="panel-card"><div class="panel-title"><h2>貯金の履歴</h2><span class="tag">新しい順</span></div><div id="savingRecordList" class="money-record-list"><p class="muted">貯金の記録はまだありません。</p></div></div>
         <div class="panel-card money-note-card"><b>給与見込みと実際の収入は別々に管理</b><p class="muted">WORKに登録した勤務記録は給与の参考見込みです。MONEYには、給与などを実際に受け取ったタイミングで収入として登録してください。自動で二重計上されることはありません。</p><div class="work-estimate"><div><span>今月の給与見込み（WORK）</span><strong id="moneyWorkEstimate">¥0</strong></div><div><span>今月の勤務時間</span><strong id="moneyWorkHours">0時間</strong></div></div></div>
