@@ -38,6 +38,7 @@
             <label>いつ？<input id="pocketDate" type="date" required></label>
             <label>メモ<select id="pocketCategory"><option value="おこづかい">おこづかい</option><option value="お手伝い">お手伝い</option><option value="お祝い">お祝い</option><option value="そのほか">そのほか</option></select></label>
           </div>
+          <label class="pocket-memo-field">ひとことメモ（任意）<input id="pocketMemo" type="text" maxlength="80" placeholder="例：お手伝いをしたよ"></label>
           <button class="pocket-button pocket-yellow" type="submit">＋ お金をもらった</button>
         </form>
         <form id="pocketSpendForm" class="pocket-card pocket-spend-card">
@@ -47,6 +48,7 @@
             <label>いつ？<input id="pocketSpendDate" type="date" required></label>
             <label>なにに使った？<select id="pocketSpendCategory"><option value="おやつ">おやつ</option><option value="おもちゃ">おもちゃ</option><option value="本">本</option><option value="文房具">文房具</option><option value="そのほか">そのほか</option></select></label>
           </div>
+          <label class="pocket-memo-field">ひとことメモ（任意）<input id="pocketSpendMemo" type="text" maxlength="80" placeholder="例：ノートを買ったよ"></label>
           <button class="pocket-button pocket-pink" type="submit">− お金をつかった</button>
         </form>
       </section>
