@@ -327,6 +327,19 @@
 .payroll-reconciliation-row span{font-size:10px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
 
 
+/* STEP 24: payroll analytics charts */
+.payroll-trend-chart,.payroll-composition{display:grid;gap:12px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.payroll-trend-month{display:grid;gap:6px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.payroll-trend-month>strong{font-size:11px}
+.payroll-trend-line,.payroll-composition-row{display:grid;grid-template-columns:52px minmax(35px,1fr) minmax(72px,auto);align-items:center;gap:8px}
+.payroll-trend-line>span,.payroll-composition-row>span{font-size:9px;color:var(--muted)}
+.payroll-trend-line>b,.payroll-composition-row>b{font-size:9px;text-align:right;font-variant-numeric:tabular-nums}
+.payroll-trend-track{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.payroll-trend-bar{display:block;height:100%;min-width:0;border-radius:99px;background:var(--accent)}
+.payroll-trend-bar.deductions{background:var(--warning,#d9a34f)}
+.payroll-trend-bar.net{background:var(--success,#64a98a)}
+.payroll-trend-bar.composition{background:var(--accent)}
+.payroll-composition-row{grid-template-columns:78px minmax(35px,1fr) minmax(96px,auto)}
 /* STEP 22: payroll deduction breakdown */
 .payroll-breakdown-fields{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--surface))}
 .payroll-breakdown-fields .panel-title{margin:0 0 7px}
