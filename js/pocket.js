@@ -24,6 +24,61 @@ function validatePocketBackup(payload){
   }
   return payload.records;
 }
+const GOAL_KEY="folio-pocket-goal-v1";
+let selectedMonth=today().slice(0,7);
+let savingsGoal=0;
+function loadGoal(){const value=Number(localStorage.getItem(GOAL_KEY)||0);savingsGoal=Number.isSafeInteger(value)&&value>0&&value<=10000000?value:0;}
+function renderGoal(){
+  const host=$("#pocketGoalView"),input=$("#pocketGoalAmount");host.replaceChildren();
+  if(!savingsGoal){const p=document.createElement("p");p.textContent="目標を決めて、少しずつためてみよう！";host.append(p);input.value="";return;}
+  input.value=String(savingsGoal);
+  const current=Math.max(0,balance()),progress=Math.min(100,current/savingsGoal*100),remaining=Math.max(0,savingsGoal-current);
+  const top=document.createElement("div");top.className="pocket-goal-numbers";
+  const saved=document.createElement("strong");saved.textContent="¥"+yen(current);
+  const target=document.createElement("span");target.textContent="目標 ¥"+yen(savingsGoal);
+  top.append(saved,target);
+  const track=document.createElement("div");track.className="pocket-goal-track";track.setAttribute("role","progressbar");track.setAttribute("aria-label","貯金目標の進み具合");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax","100");track.setAttribute("aria-valuenow",String(Math.round(progress)));
+  const bar=document.createElement("span");bar.style.width=progress+"%";track.append(bar);
+  const note=document.createElement("p");note.textContent=remaining===0?"目標達成！おめでとう！ 🎉":"あと ¥"+yen(remaining)+" で目標達成！";
+  const clear=document.createElement("button");clear.type="button";clear.className="pocket-goal-clear";clear.textContent="目標をリセット";
+  clear.addEventListener("click",()=>{if(!confirm("貯金目標をリセットする？記録したお金はそのまま残るよ。"))return;savingsGoal=0;localStorage.removeItem(GOAL_KEY);renderGoal();toast("目標をリセットしたよ");});
+  host.append(top,track,note,clear);
+}
+function changeMonth(offset){const [year,month]=selectedMonth.split("-").map(Number);const date=new Date(year,month-1+offset,1);selectedMonth=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");renderMonth();}
+function renderMonth(){
+  const [year,month]=selectedMonth.split("-").map(Number);
+  $("#pocketMonthLabel").textContent=year+"年"+month+"月";
+  const items=records.filter(r=>r.date.slice(0,7)===selectedMonth);
+  const received=items.filter(r=>r.type==="in").reduce((s,r)=>s+r.amount,0);
+  const spent=items.filter(r=>r.type==="out").reduce((s,r)=>s+r.amount,0);
+  $("#pocketMonthIn").textContent="¥"+yen(received);$("#pocketMonthOut").textContent="¥"+yen(spent);
+  const net=$("#pocketMonthNet");net.textContent=(received-spent<0?"−":"+")+"¥"+yen(Math.abs(received-spent));net.className=received-spent<0?"is-negative":"is-positive";
+  $("#pocketMonthCount").textContent="記録 "+items.length+"件";
+  const host=$("#pocketCalendar");host.replaceChildren();
+  ["日","月","火","水","木","金","土"].forEach(day=>{const el=document.createElement("span");el.className="pocket-calendar-weekday";el.textContent=day;host.append(el);});
+  const first=new Date(year,month-1,1).getDay(),last=new Date(year,month,0).getDate();
+  for(let i=0;i<first;i++){const blank=document.createElement("span");blank.className="pocket-calendar-blank";host.append(blank);}
+  for(let day=1;day<=last;day++){
+    const date=selectedMonth+"-"+String(day).padStart(2,"0"),dayItems=items.filter(r=>r.date===date);
+    const cell=document.createElement("div");cell.className="pocket-calendar-day"+(date===today()?" is-today":"")+(dayItems.length?" has-record":"");
+    const number=document.createElement("span");number.textContent=String(day);cell.append(number);
+    if(dayItems.length){const dots=document.createElement("span");dots.className="pocket-calendar-dots";
+      if(dayItems.some(r=>r.type==="in")){const dot=document.createElement("i");dot.className="in";dots.append(dot);}
+      if(dayItems.some(r=>r.type==="out")){const dot=document.createElement("i");dot.className="out";dots.append(dot);}
+      cell.append(dots);
+      const detail=dayItems.map(r=>(r.type==="in"?"もらった ":"つかった ")+"¥"+yen(r.amount)+"（"+r.category+"）").join(" / ");
+      cell.title=date+"："+detail;cell.setAttribute("aria-label",date+" "+detail);
+    }else{cell.setAttribute("aria-label",date);}
+    host.append(cell);
+  }
+}
+function initializePocketInsights(){
+  loadGoal();
+  $("#pocketGoalForm").addEventListener("submit",event=>{event.preventDefault();const amount=Number($("#pocketGoalAmount").value);if(!Number.isSafeInteger(amount)||amount<1||amount>10000000){toast("1円〜1,000万円の範囲で入力してね");return;}savingsGoal=amount;localStorage.setItem(GOAL_KEY,String(amount));renderGoal();toast("貯金目標を設定したよ！");});
+  $("#pocketMonthPrev").addEventListener("click",()=>changeMonth(-1));
+  $("#pocketMonthNext").addEventListener("click",()=>changeMonth(1));
+  renderGoal();renderMonth();
+}
 function initializePocketDataTools(){
   $("#pocketExport").addEventListener("click",()=>{try{downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records});toast("バックアップを保存したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
   const input=$("#pocketImportFile");
@@ -49,6 +104,7 @@ function initializePocketGuide(){
 function toast(message){const node=$("#pocketToast");node.textContent=message;node.classList.add("show");setTimeout(()=>node.classList.remove("show"),2200);}
 function render(){
   $("#pocketBalance").textContent=yen(balance());
+  renderGoal();renderMonth();
   const host=$("#pocketHistory");host.replaceChildren();
   if(!records.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="まだ記録がないよ。最初のおこづかいを登録してみよう！";host.append(empty);return;}
   [...records].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).forEach(record=>{
@@ -80,4 +136,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();load();render();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();load();render();
