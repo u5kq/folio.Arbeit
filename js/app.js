@@ -477,6 +477,7 @@ function calculateSimulation() {
   document.querySelector("#simulationMonthHours").textContent=monthTotals.hours.toFixed(1)+"時間";
   document.querySelector("#simulationMonthIncome").textContent=yen(monthly);
   renderSimulationProjection(forecast);
+  renderTaxSystemChecks({ ...getSimulationIncomeSnapshot(), grossIncome: yearly });
   updateSimulationYearPlanValues();
   renderSimulationDayAnalysis();
   const advice = document.querySelector("#simulationAdvice");
@@ -936,16 +937,62 @@ async function initializeTaxProfile() {
   const status = document.querySelector("#taxProfileStatus");
   if (status) status.textContent = saved.updatedAt ? "最終保存：" + new Date(saved.updatedAt).toLocaleString("ja-JP") : "まだ保存されていません。";
 }
-function renderTaxSystemChecks() {
+function getSimulationIncomeSnapshot() {
+  const forecast = getSimulationYearForecast();
+  const first = forecast[0];
+  const last = forecast[forecast.length - 1];
+  const workplaces = new Map();
+  forecast.forEach((month) => month.plan.forEach((item) => {
+    const current = workplaces.get(item.rowId) || { name: item.name, income: 0, hours: 0 };
+    current.income += item.income;
+    current.hours += item.hours;
+    workplaces.set(item.rowId, current);
+  }));
+  return {
+    periodStart: first?.monthKey || "",
+    periodEnd: last?.monthKey || "",
+    grossIncome: forecast.reduce((sum, month) => sum + month.income, 0),
+    totalHours: forecast.reduce((sum, month) => sum + month.hours, 0),
+    workplaces: [...workplaces.values()]
+  };
+}
+
+function renderTaxSystemChecks(snapshot = getSimulationIncomeSnapshot()) {
   const host = document.querySelector("#taxSystemChecks");
   if (!host) return;
   getValue(TAX_PROFILE_KEY).then((profile) => {
-    const results = evaluateTaxSystems(profile || {});
+    const results = evaluateTaxSystems(profile || {}, snapshot);
     host.replaceChildren();
     const meta = document.createElement("p");
     meta.className = "tax-check-meta";
     meta.textContent = `ルールセット ${RULES_VERSION} · 2026年12月26日確認`;
     host.append(meta);
+    const incomeCard = document.createElement("section");
+    incomeCard.className = "tax-income-context";
+    const incomeLabel = document.createElement("span");
+    incomeLabel.className = "tax-income-label";
+    incomeLabel.textContent = "SIMULATIONの12か月収入見込み";
+    const incomeTotal = document.createElement("strong");
+    incomeTotal.textContent = yen(snapshot.grossIncome);
+    const incomePeriod = document.createElement("p");
+    incomePeriod.textContent = snapshot.periodStart && snapshot.periodEnd
+      ? `${snapshot.periodStart.replace("-", "年 ")}月 〜 ${snapshot.periodEnd.replace("-", "年 ")}月 · ${snapshot.totalHours.toFixed(1)}時間`
+      : "勤務先・勤務時間を入力すると表示されます。";
+    incomeCard.append(incomeLabel, incomeTotal, incomePeriod);
+    const periodNote = document.createElement("p");
+    periodNote.className = "tax-income-note";
+    periodNote.textContent = "これは選択月からの連続12か月の総支給額見込みです。暦年の税務上の収入・所得とは期間や計算方法が異なる場合があり、税額や扶養資格の判定にはそのまま使いません。";
+    incomeCard.append(periodNote);
+    if (snapshot.workplaces.length) {
+      const breakdown = document.createElement("ul");
+      snapshot.workplaces.forEach((workplace) => {
+        const item = document.createElement("li");
+        item.textContent = `${workplace.name}: ${yen(workplace.income)}（${workplace.hours.toFixed(1)}時間）`;
+        breakdown.append(item);
+      });
+      incomeCard.append(breakdown);
+    }
+    host.append(incomeCard);
     results.forEach((result) => {
       const card = document.createElement("article");
       card.className = "tax-check-item";
@@ -959,7 +1006,10 @@ function renderTaxSystemChecks() {
       head.append(title, status);
       const summary = document.createElement("p");
       summary.textContent = result.summary;
-      card.append(head, summary);
+      const incomeNote = document.createElement("p");
+      incomeNote.className = "tax-check-income-note";
+      incomeNote.textContent = result.incomeNote;
+      card.append(head, summary, incomeNote);
       if (result.clues.length) {
         const clues = document.createElement("ul");
         result.clues.forEach((clue) => { const li=document.createElement("li"); li.textContent=clue; clues.append(li); });
