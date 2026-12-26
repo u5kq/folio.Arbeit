@@ -62,3 +62,16 @@ button,input,select{font:inherit}
 .pocket-toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:650px){.pocket-actions{grid-template-columns:1fr 1fr;align-items:start}.pocket-card{padding:20px}.pocket-hero{padding-top:26px}}
 @media(max-width:380px){.pocket-shell{padding-left:12px;padding-right:12px}.pocket-card{padding:14px}.pocket-form-row{grid-template-columns:1fr}.pocket-switch{font-size:10px;padding:8px 9px}}
+
+.pocket-guide{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 15px;margin:2px 0 17px;border:2px dashed #d7c8f4;border-radius:18px;background:#f1edff;color:#5c5276}
+.pocket-guide>div{display:grid;gap:5px}
+.pocket-guide>div>span{font-size:10px;font-weight:900;color:#9275bb}
+.pocket-guide strong{font-size:12px;line-height:1.65}
+.pocket-guide small{font-size:10px;line-height:1.6;color:#887e9c}
+.pocket-guide>button{flex:0 0 28px;border:0;border-radius:50%;height:28px;background:#fff;color:#8875a8;font-size:20px}
+.pocket-data-tools{margin-top:17px}
+.pocket-data-tools>p,.pocket-data-tools>small{display:block;color:#93889d;font-size:10px;line-height:1.7}
+.pocket-data-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.pocket-data-buttons button{border:0;border-radius:13px;padding:12px 8px;background:#e8e3ff;color:#62558e;font-size:11px;font-weight:900}
+.pocket-data-buttons button:last-child{background:#dff3eb;color:#477965}
+@media(max-width:380px){.pocket-data-buttons{grid-template-columns:1fr}}
