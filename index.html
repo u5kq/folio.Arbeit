@@ -192,8 +192,14 @@
           </div>
         </div>
         <div class="panel-card">
-          <div class="panel-title"><h2>年間の収入イメージ</h2><span class="tag">今月から12か月</span></div>
-          <p class="form-hint">選択月のカレンダーから算出した月収を12か月続けた場合の参考イメージです。将来の月ごとのシフト変動は、対象月を切り替えて確認してください。</p>
+          <div class="panel-title"><h2>12か月の働き方プラン</h2><span class="tag">月ごとに調整</span></div>
+          <p class="form-hint">選択月から12か月分の勤務時間を、勤務先ごとに設定できます。初期値は曜日別の勤務パターンと日別カレンダーから計算されます。ここでの月別プランは年間予測用で、月間カレンダーの予定を変更しません。</p>
+          <div id="simulationYearPlan" class="simulation-year-plan"></div>
+          <div class="simulation-year-total"><span>12か月の収入合計（概算）</span><strong id="simulationYearPlanTotal">¥0</strong></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-title"><h2>年間の収入イメージ</h2><span class="tag">選択月から12か月</span></div>
+          <p class="form-hint">月ごとの勤務時間プランから算出した12か月分の参考イメージです。税金・社会保険料などを差し引く前の総支給額です。</p>
           <div id="simulationProjection" class="simulation-projection" role="img" aria-label="現在の月収見込みを12か月分表示したグラフ"></div>
         </div>
         <div class="panel-card">
