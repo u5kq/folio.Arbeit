@@ -876,6 +876,134 @@ async function initializeMoney() {
   document.querySelector("#cancelSavingEdit").addEventListener("click",resetSavingForm);
 }
 
+const PAYROLL_KEY = "payroll-records";
+let payrollRecordsCache = [];
+let editingPayrollId = null;
+
+function resetPayrollForm() {
+  editingPayrollId = null;
+  const form = document.querySelector("#payrollForm");
+  if (!form) return;
+  form.reset();
+  document.querySelector("#payrollRecordId").value = "";
+  document.querySelector("#payrollPayday").value = localDateString();
+  document.querySelector("#payrollFormTitle").textContent = "給与明細を登録";
+  document.querySelector("#savePayrollRecord").textContent = "給与明細を保存";
+  document.querySelector("#cancelPayrollEdit").hidden = true;
+  updatePayrollPreview();
+}
+
+function updatePayrollPreview() {
+  const gross = Number(document.querySelector("#payrollGross")?.value) || 0;
+  const deductions = Number(document.querySelector("#payrollDeductions")?.value) || 0;
+  const net = Number(document.querySelector("#payrollNet")?.value) || 0;
+  const expected = Number(document.querySelector("#payrollExpected")?.value) || 0;
+  const preview = document.querySelector("#payrollDifference");
+  if (preview) preview.textContent = expected > 0 ? (net - expected >= 0 ? "+" : "−") + yen(Math.abs(net - expected)) : "予定額を入力すると差額を表示";
+  const calculated = document.querySelector("#payrollCalculatedNet");
+  if (calculated) calculated.textContent = yen(Math.max(0, gross - deductions));
+  const hint = document.querySelector("#payrollValidation");
+  if (hint) hint.textContent = gross > 0 && deductions <= gross && net > 0 && net <= gross
+    ? "入力内容を確認できます。"
+    : "総支給額・控除額・差引支給額を確認してください。";
+}
+
+function renderPayrollRecords() {
+  const list = document.querySelector("#payrollRecordList");
+  if (!list) return;
+  list.replaceChildren();
+  const sorted = [...payrollRecordsCache].sort((a,b) => b.payday.localeCompare(a.payday) || b.createdAt.localeCompare(a.createdAt));
+  if (!sorted.length) {
+    const empty = document.createElement("p"); empty.className = "muted";
+    empty.textContent = "給与明細はまだ登録されていません。"; list.append(empty);
+  }
+  sorted.forEach(record => {
+    const row = document.createElement("article"); row.className = "money-record-item payroll-record-item";
+    const main = document.createElement("div"); main.className = "money-record-main";
+    const title = document.createElement("strong"); title.textContent = record.workplace || "勤務先未入力";
+    const meta = document.createElement("span");
+    meta.textContent = record.payday + " · 総支給 " + yen(record.gross) + " · 控除 " + yen(record.deductions);
+    const detail = document.createElement("small");
+    detail.textContent = "差引支給 " + yen(record.net) + (record.expected > 0 ? " · 予定との差 " + (record.net-record.expected >= 0 ? "+" : "−") + yen(Math.abs(record.net-record.expected)) : "");
+    main.append(title, meta, detail);
+    const actions = document.createElement("div"); actions.className = "money-record-actions";
+    const amount = document.createElement("b"); amount.className = "money-positive"; amount.textContent = yen(record.net);
+    const edit = document.createElement("button"); edit.type = "button"; edit.className = "small-action"; edit.textContent = "編集"; edit.addEventListener("click", () => editPayrollRecord(record.id));
+    const del = document.createElement("button"); del.type = "button"; del.className = "small-action danger-action"; del.textContent = "削除"; del.addEventListener("click", () => deletePayrollRecord(record.id));
+    actions.append(amount, edit, del); row.append(main, actions); list.append(row);
+  });
+  const year = String(new Date().getFullYear());
+  const annual = payrollRecordsCache.filter(record => String(record.payday).startsWith(year));
+  const gross = annual.reduce((sum, record) => sum + record.gross, 0);
+  const net = annual.reduce((sum, record) => sum + record.net, 0);
+  const grossTarget = document.querySelector("#payrollYearGross");
+  const netTarget = document.querySelector("#payrollYearNet");
+  if (grossTarget) grossTarget.textContent = yen(gross);
+  if (netTarget) netTarget.textContent = yen(net);
+}
+
+function editPayrollRecord(id) {
+  const record = payrollRecordsCache.find(item => item.id === id);
+  if (!record) return;
+  editingPayrollId = id;
+  document.querySelector("#payrollRecordId").value = id;
+  document.querySelector("#payrollPayday").value = record.payday;
+  document.querySelector("#payrollWorkplace").value = record.workplace || "";
+  document.querySelector("#payrollGross").value = record.gross;
+  document.querySelector("#payrollDeductions").value = record.deductions;
+  document.querySelector("#payrollNet").value = record.net;
+  document.querySelector("#payrollExpected").value = record.expected || "";
+  document.querySelector("#payrollNote").value = record.note || "";
+  document.querySelector("#payrollFormTitle").textContent = "給与明細を編集";
+  document.querySelector("#savePayrollRecord").textContent = "変更を保存";
+  document.querySelector("#cancelPayrollEdit").hidden = false;
+  updatePayrollPreview();
+  document.querySelector("#payrollForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function deletePayrollRecord(id) {
+  if (!confirm("この給与明細を削除しますか？")) return;
+  const next = payrollRecordsCache.filter(record => record.id !== id);
+  try {
+    await setValue(PAYROLL_KEY, next); payrollRecordsCache = next;
+    renderPayrollRecords(); showToast("給与明細を削除しました");
+  } catch (error) { showToast("削除できませんでした"); }
+}
+
+async function initializePayroll() {
+  payrollRecordsCache = await getValue(PAYROLL_KEY).catch(() => []) || [];
+  if (!Array.isArray(payrollRecordsCache)) payrollRecordsCache = [];
+  renderPayrollRecords(); resetPayrollForm();
+  ["#payrollGross","#payrollDeductions","#payrollNet","#payrollExpected"].forEach(selector =>
+    document.querySelector(selector).addEventListener("input", updatePayrollPreview));
+  document.querySelector("#cancelPayrollEdit").addEventListener("click", resetPayrollForm);
+  document.querySelector("#payrollForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const payday = document.querySelector("#payrollPayday").value;
+    const workplace = document.querySelector("#payrollWorkplace").value.trim().slice(0,40);
+    const gross = Number(document.querySelector("#payrollGross").value);
+    const deductions = Number(document.querySelector("#payrollDeductions").value);
+    const net = Number(document.querySelector("#payrollNet").value);
+    const expectedRaw = document.querySelector("#payrollExpected").value;
+    const expected = expectedRaw === "" ? 0 : Number(expectedRaw);
+    const note = document.querySelector("#payrollNote").value.trim().slice(0,80);
+    if (!payday || !workplace || !Number.isSafeInteger(gross) || gross < 1 || gross > 100000000 ||
+        !Number.isSafeInteger(deductions) || deductions < 0 || deductions > gross ||
+        !Number.isSafeInteger(net) || net < 1 || net > gross ||
+        !Number.isSafeInteger(expected) || expected < 0 || expected > 100000000) {
+      showToast("給与明細の金額・日付・勤務先を確認してください"); return;
+    }
+    const old = payrollRecordsCache.find(record => record.id === editingPayrollId);
+    const record = {id: editingPayrollId || makeId(), payday, workplace, gross, deductions, net, expected, note,
+      createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()};
+    const next = editingPayrollId ? payrollRecordsCache.map(item => item.id === editingPayrollId ? record : item) : [...payrollRecordsCache, record];
+    try {
+      await setValue(PAYROLL_KEY, next); payrollRecordsCache = next;
+      resetPayrollForm(); renderPayrollRecords(); showToast("給与明細を保存しました");
+    } catch (error) { showToast("給与明細を保存できませんでした"); }
+  });
+}
+
 function makeBackupPayload(records) {
   return { app: "folio.Arbeit", schemaVersion: 1, exportedAt: new Date().toISOString(), records };
 }
@@ -1292,7 +1420,7 @@ async function startApp() {
     const initialPage = location.hash.replace("#", "");
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
-    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeTaxProfile(), initializeWork(), initializeMoney()]);
+    await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeTaxProfile(), initializeWork(), initializeMoney(), initializePayroll()]);
     renderTaxSystemChecks();
     updateMoneySummary();
     await initializeSimulation();
