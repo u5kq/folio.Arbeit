@@ -230,50 +230,24 @@ function initializeRecordFilters(){
 function applyShortcutEntry(){
   const params=new URLSearchParams(location.search);
   if(params.get("quick")!=="1")return;
-  const type=params.get("type");
-  const amountText=params.get("amount")||"";
-  const amount=Number(amountText);
-  const date=params.get("date")||today();
-  const category=(params.get("category")||"").trim().slice(0,20);
-  const memo=(params.get("memo")||"").trim().slice(0,80);
-  const validDate=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)&&!Number.isNaN(Date.parse(date+"T00:00:00"));
-  history.replaceState(null,"",location.pathname+location.hash);
-  if(!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!validDate||!category){
-    const notice=$("#pocketShortcutNotice");notice.hidden=false;notice.textContent="ショートカットから受け取った内容を確認できなかったよ。アプリで入力し直してね。";return;
-  }
-  const isIncome=type==="in";
-  const form=$(isIncome?"#pocketForm":"#pocketSpendForm");
-  const categorySelect=$(isIncome?"#pocketCategory":"#pocketSpendCategory");
-  if(![...categorySelect.options].some(option=>option.value===category)){
-    const option=document.createElement("option");option.value=category;option.textContent=category;categorySelect.append(option);
-  }
-  $(isIncome?"#pocketAmount":"#pocketSpendAmount").value=String(amount);
-  $(isIncome?"#pocketDate":"#pocketSpendDate").value=date;
-  categorySelect.value=category;
-  $(isIncome?"#pocketMemo":"#pocketSpendMemo").value=memo;
-  const notice=$("#pocketShortcutNotice");notice.hidden=false;
-  notice.textContent=(isIncome?"受取":"支出")+"の内容をショートカットから受け取ったよ。金額・カテゴリ・日付を確認して、下のボタンで登録してね。";
-  form.classList.add("pocket-shortcut-prefilled");
-  form.scrollIntoView({behavior:"smooth",block:"center"});
-}
-function applyShortcutEntry(){
-  const params=new URLSearchParams(location.search);
-  if(params.get("quick")!=="1")return;
   const type=params.get("type"),amount=Number(params.get("amount"));
   const date=params.get("date")||today(),category=(params.get("category")||"").trim().slice(0,20),memo=(params.get("memo")||"").trim().slice(0,80);
   const validDate=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)&&!Number.isNaN(Date.parse(date+"T00:00:00"));
+  // Remove the one-time command before saving, so refreshing cannot register it twice.
   history.replaceState(null,"",location.pathname+location.hash);
+  const notice=$("#pocketShortcutNotice");
   if(!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!validDate||!category){
-    const notice=$("#pocketShortcutNotice");notice.hidden=false;notice.textContent="ショートカットから受け取った内容を確認できなかったよ。アプリで入力し直してね。";return;
+    notice.hidden=false;notice.textContent="ショートカットの内容を確認できなかったよ。記録は追加していません。";return;
   }
-  const income=type==="in",form=$(income?"#pocketForm":"#pocketSpendForm"),select=$(income?"#pocketCategory":"#pocketSpendCategory");
-  if(![...select.options].some(option=>option.value===category)){const option=document.createElement("option");option.value=category;option.textContent=category;select.append(option);}
-  $(income?"#pocketAmount":"#pocketSpendAmount").value=String(amount);
-  $(income?"#pocketDate":"#pocketSpendDate").value=date;select.value=category;
-  $(income?"#pocketMemo":"#pocketSpendMemo").value=memo;
-  const notice=$("#pocketShortcutNotice");notice.hidden=false;
-  notice.textContent=(income?"受取":"支出")+"の内容をショートカットから受け取ったよ。内容を確認して、下のボタンで登録してね。";
-  form.classList.add("pocket-shortcut-prefilled");form.scrollIntoView({behavior:"smooth",block:"center"});
+  try{
+    const saved=add(type,amount,date,category,memo);
+    notice.hidden=false;
+    if(!saved){notice.textContent="記録できなかったよ。残高や入力内容を確認してね。";return;}
+    notice.textContent=(type==="in"?"受取":"支出")+" ¥"+yen(amount)+" を自動で記録したよ！";
+    toast("ショートカットから自動登録したよ！");
+  }catch{
+    notice.hidden=false;notice.textContent="保存できなかったよ。アプリを開いて記録を確認してね。";
+  }
 }
 function add(type,amount,date,category,memo=""){
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!date){toast("金額と日付を確認してね");return false;}
