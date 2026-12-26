@@ -177,6 +177,17 @@
         <div class="pocket-plan-list-heading"><strong>これからの予定</strong><small id="pocketPlanCount">0件</small></div>
         <div id="pocketPlanList" class="pocket-plan-list"><p class="pocket-empty">予定はまだないよ。最初の予定を登録してみよう！</p></div>
         <p class="pocket-plan-note">※通知は、このアプリを開いたときに予定日を確認してお知らせします。アプリを閉じている間の指定時刻通知・バックグラウンド通知には対応していません。</p>
+        <section class="pocket-plan-analysis" aria-labelledby="pocketPlanAnalysisTitle">
+          <div class="pocket-plan-analysis-heading"><div><span class="pocket-kicker">PLAN VS ACTUAL</span><h3 id="pocketPlanAnalysisTitle">予定と実績のくらべっこ</h3></div><span>📊</span></div>
+          <p class="pocket-plan-analysis-intro">選択中の月の予定と、予定から登録した実際の記録を比べるよ。</p>
+          <div class="pocket-plan-analysis-stats">
+            <article><small>収入予定</small><strong id="pocketPlanIncomeSummary">¥0</strong><span id="pocketPlanIncomeVariance">実績 ¥0</span></article>
+            <article><small>支出予定</small><strong id="pocketPlanExpenseSummary">¥0</strong><span id="pocketPlanExpenseVariance">実績 ¥0</span></article>
+          </div>
+          <div id="pocketPlanAnalysisList" class="pocket-plan-analysis-list"><p class="pocket-empty">この月の予定はまだないよ。</p></div>
+          <small class="pocket-plan-analysis-footnote">差額は「実績 − 予定」。予定から「実績にする」で登録した記録を比較対象にするよ。手入力の記録は自動で結びつけないので、二重計上を防げるよ。</small>
+        </section>
+
       </section>
       <section class="pocket-card pocket-wishlist" aria-labelledby="pocketWishlistTitle">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">MY WISH LIST</span><h2 id="pocketWishlistTitle">ほしいものリスト</h2></div><span class="pocket-sparkle">🎀</span></div>
