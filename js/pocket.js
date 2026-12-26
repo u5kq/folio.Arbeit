@@ -177,6 +177,7 @@ function render(){
   if(!records.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="まだ記録がないよ。最初のおこづかいを登録してみよう！";host.append(empty);return;}
   if(!items.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent=invalid?"日付の範囲を確認してね。":"条件に合う記録がないよ。検索条件を変えてみてね。";host.append(empty);return;}
   items.forEach(record=>{
+    const wrap=document.createElement("div");wrap.className="pocket-record-wrap";
     const row=document.createElement("article");row.className="pocket-history-row "+(record.type==="in"?"is-in":"is-out");
     const icon=document.createElement("span");icon.className="pocket-history-icon";icon.textContent=record.type==="in"?"🎁":"🛍️";
     const info=document.createElement("div");info.className="pocket-history-info";
@@ -184,9 +185,41 @@ function render(){
     const date=document.createElement("small");date.textContent=record.date+(record.memo?" · "+record.memo:"");
     info.append(title,date);
     const amount=document.createElement("b");amount.textContent=(record.type==="in"?"+":"−")+"¥"+yen(record.amount);
+    const edit=document.createElement("button");edit.type="button";edit.className="pocket-edit";edit.textContent="編集";edit.setAttribute("aria-label",record.category+"の記録を編集");
     const del=document.createElement("button");del.type="button";del.className="pocket-delete";del.textContent="×";del.setAttribute("aria-label","この記録を削除");
+    const editor=document.createElement("form");editor.className="pocket-record-editor";editor.hidden=true;
+    const heading=document.createElement("strong");heading.className="pocket-editor-title";heading.textContent="記録を編集";
+    const fields=document.createElement("div");fields.className="pocket-editor-fields";
+    const typeLabel=document.createElement("label");typeLabel.textContent="種類";
+    const typeInput=document.createElement("select");typeInput.name="type";
+    [["in","もらった"],["out","つかった"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;typeInput.append(option);});
+    typeInput.value=record.type;typeLabel.append(typeInput);
+    const amountLabel=document.createElement("label");amountLabel.textContent="金額（円）";
+    const amountInput=document.createElement("input");amountInput.name="amount";amountInput.type="number";amountInput.min="1";amountInput.max="1000000";amountInput.step="1";amountInput.inputMode="numeric";amountInput.required=true;amountInput.value=String(record.amount);amountLabel.append(amountInput);
+    const dateLabel=document.createElement("label");dateLabel.textContent="日付";
+    const dateInput=document.createElement("input");dateInput.name="date";dateInput.type="date";dateInput.required=true;dateInput.value=record.date;dateLabel.append(dateInput);
+    const categoryLabel=document.createElement("label");categoryLabel.textContent="カテゴリ";
+    const categoryInput=document.createElement("input");categoryInput.name="category";categoryInput.type="text";categoryInput.maxLength=20;categoryInput.required=true;categoryInput.value=record.category;categoryLabel.append(categoryInput);
+    const memoLabel=document.createElement("label");memoLabel.className="pocket-editor-memo";memoLabel.textContent="ひとことメモ（任意）";
+    const memoInput=document.createElement("input");memoInput.name="memo";memoInput.type="text";memoInput.maxLength=80;memoInput.value=record.memo||"";memoLabel.append(memoInput);
+    fields.append(typeLabel,amountLabel,dateLabel,categoryLabel,memoLabel);
+    const actions=document.createElement("div");actions.className="pocket-editor-actions";
+    const cancel=document.createElement("button");cancel.type="button";cancel.className="pocket-editor-cancel";cancel.textContent="キャンセル";
+    const saveButton=document.createElement("button");saveButton.type="submit";saveButton.className="pocket-editor-save";saveButton.textContent="変更を保存";
+    actions.append(cancel,saveButton);editor.append(heading,fields,actions);
+    edit.addEventListener("click",()=>{editor.hidden=!editor.hidden;edit.textContent=editor.hidden?"編集":"閉じる";if(!editor.hidden)amountInput.focus();});
+    cancel.addEventListener("click",()=>{editor.hidden=true;edit.textContent="編集";});
+    editor.addEventListener("submit",event=>{
+      event.preventDefault();
+      const amount=Number(amountInput.value),dateValue=dateInput.value,categoryValue=categoryInput.value.trim(),memoValue=memoInput.value.trim();
+      if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!dateValue||!categoryValue||categoryValue.length>20||memoValue.length>80){toast("入力内容を確認してね");return;}
+      const balanceWithoutRecord=records.filter(item=>item.id!==record.id).reduce((sum,item)=>sum+(item.type==="in"?item.amount:-item.amount),0);
+      if(typeInput.value==="out"&&amount>balanceWithoutRecord){toast("のこっている金額より大きいよ。金額を確認してね");return;}
+      records=records.map(item=>item.id===record.id?{...item,type:typeInput.value,amount,date:dateValue,category:categoryValue,memo:memoValue}:item);
+      try{save();render();toast("記録を更新したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}
+    });
     del.addEventListener("click",()=>{if(!confirm("この記録を削除する？"))return;records=records.filter(r=>r.id!==record.id);save();render();toast("この記録を削除したよ");});
-    row.append(icon,info,amount,del);host.append(row);
+    row.append(icon,info,amount,edit,del);wrap.append(row,editor);host.append(wrap);
   });
 }
 function initializeRecordFilters(){
