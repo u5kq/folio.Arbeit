@@ -49,7 +49,7 @@ function savePlans(){localStorage.setItem(PLAN_KEY,JSON.stringify(plans));}
 function renderPlans(){
   const host=$("#pocketPlanList"),todayHost=$("#pocketPlanToday");
   if(!host||!todayHost)return;
-  host.replaceChildren();todayHost.replaceChildren();
+  host.replaceChildren();todayHost.replaceChildren();renderPlanComparison();
   const active=plans.filter(p=>!p.done).sort((a,b)=>a.date.localeCompare(b.date));
   const due=active.filter(p=>p.date===today());
   if(due.length){
