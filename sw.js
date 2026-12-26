@@ -1,4 +1,4 @@
-const CACHE_NAME = "folio-arbeit-shell-v28";
+const CACHE_NAME = "folio-arbeit-shell-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,10 @@ const APP_SHELL = [
   "./js/tax-engine.js",
   "./js/database.js",
   "./manifest.webmanifest",
+  "./pocket.html",
+  "./css/pocket.css",
+  "./js/pocket.js",
+  "./pocket.webmanifest",
   "./assets/icon.svg"
 ];
 
