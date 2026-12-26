@@ -975,6 +975,16 @@ function payrollBreakdownSummary(record) {
   return detail+" · 内訳合計 "+yen(sum)+" · 合計との差 "+(diff===0?"なし":(diff>0?"+":"−")+yen(Math.abs(diff)));
 }
 
+function payrollConsistencyWarnings(record) {
+  const warnings=[];
+  if(Number(record.net)!==Number(record.gross)-Number(record.deductions))warnings.push("手取り計算");
+  const earnings=getPayrollEarnings(record);
+  if(earnings.every(item=>item.value!==null)&&earnings.reduce((sum,item)=>sum+item.value,0)!==Number(record.gross))warnings.push("支給内訳");
+  const deductions=getPayrollBreakdown(record);
+  if(deductions.every(item=>item.value!==null)&&deductions.reduce((sum,item)=>sum+item.value,0)!==Number(record.deductions))warnings.push("控除内訳");
+  return warnings;
+}
+
 function resetPayrollForm() {
   editingPayrollId = null;
   const form = document.querySelector("#payrollForm");
@@ -1275,6 +1285,8 @@ function renderPayrollRecords() {
     const earning=document.createElement("small");earning.className="payroll-record-breakdown";earning.textContent=payrollEarningsSummary(record);
     const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);
     main.append(compareLabel,title,meta,detail,earning,breakdown);
+    const warnings=payrollConsistencyWarnings(record);
+    if(warnings.length){const warning=document.createElement("small");warning.className="payroll-record-breakdown";warning.textContent="要確認："+warnings.join("・")+"が一致していません";main.append(warning);}
     if(record.attachment&&isSafePayrollAttachment(record.attachment)){
       const attachmentRow=document.createElement("div");attachmentRow.className="payroll-attachment-actions";
       const open=document.createElement("a");open.className="small-action";open.textContent="明細を開く";open.href=record.attachment.dataUrl;open.target="_blank";open.rel="noopener noreferrer";open.setAttribute("aria-label",record.attachment.name+"を新しいタブで開く");
