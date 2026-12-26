@@ -1104,6 +1104,33 @@ function renderPayrollAnalytics() {
   if(!totals.size){const empty=document.createElement("p");empty.className="muted";empty.textContent="この年の給与明細はまだありません。";workplaceList.append(empty);}
   [...totals.entries()].sort((a,b)=>b[1].gross-a[1].gross).forEach(([name,v])=>{const row=document.createElement("div");row.className="payroll-workplace-row";const title=document.createElement("strong");title.textContent=name;const detail=document.createElement("span");detail.textContent=v.count+"件 · 総支給 "+yen(v.gross)+" · 手取り "+yen(v.net);row.append(title,detail);workplaceList.append(row);});
   host.append(workplaceList);
+  renderPayrollAnnualReport(year,annual);
+}
+function renderPayrollAnnualReport(year,records) {
+  const report=document.querySelector("#payrollAnnualReport");if(!report)return;
+  report.replaceChildren();
+  const heading=document.createElement("h2");heading.textContent="給与年間レポート · "+year+"年";report.append(heading);
+  const intro=document.createElement("p");intro.className="payroll-report-note";intro.textContent="支給日が対象暦年に該当する登録済み給与明細を集計しています。";report.append(intro);
+  const total=(key)=>records.reduce((sum,item)=>sum+(Number(item[key])||0),0);
+  const metrics=document.createElement("div");metrics.className="payroll-report-metrics";
+  [["明細件数",records.length+"件"],["総支給額",yen(total("gross"))],["控除額",yen(total("deductions"))],["手取り",yen(total("net"))]].forEach(([label,value])=>{const card=document.createElement("div");card.className="payroll-report-metric";const name=document.createElement("span");name.textContent=label;const amount=document.createElement("strong");amount.textContent=value;card.append(name,amount);metrics.append(card);});
+  report.append(metrics);
+  const addTable=(title,headers,rows)=>{
+    const section=document.createElement("section");section.className="payroll-report-section";
+    const h=document.createElement("h3");h.textContent=title;section.append(h);
+    const table=document.createElement("table");const thead=document.createElement("thead"),headRow=document.createElement("tr");
+    headers.forEach(value=>{const th=document.createElement("th");th.textContent=value;headRow.append(th);});thead.append(headRow);table.append(thead);
+    const tbody=document.createElement("tbody");
+    if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=headers.length;td.textContent="データなし";tr.append(td);tbody.append(tr);}
+    rows.forEach(values=>{const tr=document.createElement("tr");values.forEach(value=>{const td=document.createElement("td");td.textContent=String(value);tr.append(td);});tbody.append(tr);});
+    table.append(tbody);section.append(table);report.append(section);
+  };
+  const monthly=Array.from({length:12},(_,index)=>{const month=index+1,items=records.filter(r=>String(r.payday||"").startsWith(year+"-"+String(month).padStart(2,"0")));return [month+"月",items.length+"件",yen(items.reduce((s,r)=>s+(Number(r.gross)||0),0)),yen(items.reduce((s,r)=>s+(Number(r.deductions)||0),0)),yen(items.reduce((s,r)=>s+(Number(r.net)||0),0))];});
+  addTable("月別の給与",["月","明細","総支給","控除","手取り"],monthly);
+  const workplaceMap=new Map();records.forEach(r=>{const name=String(r.workplace||"勤務先未入力"),v=workplaceMap.get(name)||{gross:0,net:0,count:0};v.gross+=Number(r.gross)||0;v.net+=Number(r.net)||0;v.count++;workplaceMap.set(name,v);});
+  addTable("勤務先別の集計",["勤務先","明細","総支給","手取り"],[...workplaceMap].sort((a,b)=>b[1].gross-a[1].gross).map(([name,v])=>[name,v.count+"件",yen(v.gross),yen(v.net)]));
+  addTable("控除項目の年間内訳",["項目","合計","入力済み明細"],PAYROLL_DEDUCTION_FIELDS.map(field=>{const entries=records.filter(r=>r[field.key]!==null&&r[field.key]!==undefined&&r[field.key]!=="");return [field.label,entries.length?yen(entries.reduce((s,r)=>s+(Number(r[field.key])||0),0)):"未登録",entries.length+" / "+records.length+"件"]; }));
+  const note=document.createElement("p");note.className="payroll-report-note";note.textContent="このレポートは登録された給与明細の集計です。未入力の内訳は推測・補完していません。税額や扶養・社会保険資格を判定する公的書類ではありません。作成日："+new Date().toLocaleDateString("ja-JP");report.append(note);
 }
 function payrollFiscalYear(payday) {
   if(!/^\d{4}-\d{2}-\d{2}$/.test(payday||""))return null;
@@ -1250,6 +1277,7 @@ async function initializePayroll() {
   if (!Array.isArray(payrollRecordsCache)) payrollRecordsCache = [];
   renderPayrollRecords(); resetPayrollForm();
   document.querySelector("#payrollAnalysisYear")?.addEventListener("change", renderPayrollAnalytics);
+  document.querySelector("#printPayrollReport")?.addEventListener("click",()=>{renderPayrollAnalytics();window.print();});
   ["#payrollArchiveYear","#payrollArchiveMonth","#payrollArchiveAttachment"].forEach(selector=>document.querySelector(selector)?.addEventListener("change",renderPayrollArchive));
   document.querySelector("#exportPayrollArchive")?.addEventListener("click",exportPayrollFiscalArchive);
   document.querySelector("#exportPayrollCsv")?.addEventListener("click",downloadPayrollCsv);
