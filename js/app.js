@@ -896,7 +896,27 @@ const PAYROLL_DEDUCTION_FIELDS = [
 ];
 let payrollRecordsCache = [];
 let editingPayrollId = null;
-
+const PAYROLL_ATTACHMENT_MAX_BYTES = 1572864;
+const PAYROLL_ATTACHMENT_TYPES = new Set(["application/pdf","image/jpeg","image/png","image/webp"]);
+function readPayrollAttachment(file) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||""));
+    reader.onerror=()=>reject(new Error("ファイルを読み込めませんでした。"));
+    reader.readAsDataURL(file);
+  });
+}
+function payrollAttachmentLabel(attachment) {
+  if(!attachment)return "ファイルは添付されていません。";
+  return "添付済み："+attachment.name+" · "+(attachment.size/1024).toFixed(0)+"KB";
+}
+async function removePayrollAttachment(id) {
+  const record=payrollRecordsCache.find(item=>item.id===id);
+  if(!record?.attachment||!confirm("この給与明細ファイルを削除しますか？"))return;
+  const next=payrollRecordsCache.map(item=>item.id===id?{...item,attachment:null,updatedAt:new Date().toISOString()}:item);
+  try{await setValue(PAYROLL_KEY,next);payrollRecordsCache=next;renderPayrollRecords();showToast("添付ファイルを削除しました");}
+  catch(error){showToast("添付ファイルを削除できませんでした");}
+}
 function getPayrollEarnings(record) {
   return PAYROLL_EARNING_FIELDS.map(field => ({
     ...field,
@@ -939,6 +959,8 @@ function resetPayrollForm() {
   document.querySelector("#payrollPayday").value = localDateString();
   document.querySelector("#payrollPeriodStart").value = "";
   document.querySelector("#payrollPeriodEnd").value = "";
+  document.querySelector("#payrollAttachment").value = "";
+  document.querySelector("#payrollAttachmentStatus").textContent = "ファイルは添付されていません。";
   PAYROLL_EARNING_FIELDS.forEach(field=>{const input=document.querySelector("#payroll"+field.key[0].toUpperCase()+field.key.slice(1));if(input)input.value="";});
   PAYROLL_DEDUCTION_FIELDS.forEach(field=>{const input=document.querySelector("#payroll"+field.key[0].toUpperCase()+field.key.slice(1));if(input)input.value="";});
   document.querySelector("#payrollFormTitle").textContent = "給与明細を登録";
@@ -1079,7 +1101,28 @@ function renderPayrollRecords() {
   const list=document.querySelector("#payrollRecordList");if(!list)return;list.replaceChildren();
   const sorted=[...payrollRecordsCache].sort((a,b)=>b.payday.localeCompare(a.payday)||b.createdAt.localeCompare(a.createdAt));
   if(!sorted.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="給与明細はまだ登録されていません。";list.append(empty);}
-  sorted.forEach(record=>{const row=document.createElement("article");row.className="money-record-item payroll-record-item";const main=document.createElement("div");main.className="money-record-main";const title=document.createElement("strong");title.textContent=record.workplace||"勤務先未入力";const meta=document.createElement("span");meta.textContent=record.payday+" · 総支給 "+yen(record.gross)+" · 控除 "+yen(record.deductions);const detail=document.createElement("small");detail.textContent="差引支給 "+yen(record.net)+(record.expected>0?" · 予定との差 "+(record.net-record.expected>=0?"+":"−")+yen(Math.abs(record.net-record.expected)):"");const earning=document.createElement("small");earning.className="payroll-record-breakdown";earning.textContent=payrollEarningsSummary(record);const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);main.append(title,meta,detail,earning,breakdown);const actions=document.createElement("div");actions.className="money-record-actions";const amount=document.createElement("b");amount.className="money-positive";amount.textContent=yen(record.net);const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));const del=document.createElement("button");del.type="button";del.className="small-action danger-action";del.textContent="削除";del.addEventListener("click",()=>deletePayrollRecord(record.id));actions.append(amount,edit,del);row.append(main,actions);list.append(row);});
+  sorted.forEach(record=>{
+    const row=document.createElement("article");row.className="money-record-item payroll-record-item";
+    const main=document.createElement("div");main.className="money-record-main";
+    const title=document.createElement("strong");title.textContent=record.workplace||"勤務先未入力";
+    const meta=document.createElement("span");meta.textContent=record.payday+" · 総支給 "+yen(record.gross)+" · 控除 "+yen(record.deductions);
+    const detail=document.createElement("small");detail.textContent="差引支給 "+yen(record.net)+(record.expected>0?" · 予定との差 "+(record.net-record.expected>=0?"+":"−")+yen(Math.abs(record.net-record.expected)):"");
+    const earning=document.createElement("small");earning.className="payroll-record-breakdown";earning.textContent=payrollEarningsSummary(record);
+    const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);
+    main.append(title,meta,detail,earning,breakdown);
+    if(record.attachment){
+      const attachmentRow=document.createElement("div");attachmentRow.className="payroll-attachment-actions";
+      const open=document.createElement("a");open.className="small-action";open.textContent="明細を開く";open.href=record.attachment.dataUrl;open.target="_blank";open.rel="noopener noreferrer";open.setAttribute("aria-label",record.attachment.name+"を新しいタブで開く");
+      const filename=document.createElement("small");filename.textContent=record.attachment.name+" · "+(record.attachment.size/1024).toFixed(0)+"KB";
+      const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="ファイル削除";remove.addEventListener("click",()=>removePayrollAttachment(record.id));
+      attachmentRow.append(open,filename,remove);main.append(attachmentRow);
+    }else{const noFile=document.createElement("small");noFile.className="payroll-record-breakdown";noFile.textContent="添付ファイルなし";main.append(noFile);}
+    const actions=document.createElement("div");actions.className="money-record-actions";
+    const amount=document.createElement("b");amount.className="money-positive";amount.textContent=yen(record.net);
+    const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));
+    const del=document.createElement("button");del.type="button";del.className="small-action danger-action";del.textContent="削除";del.addEventListener("click",()=>deletePayrollRecord(record.id));
+    actions.append(amount,edit,del);row.append(main,actions);list.append(row);
+  });
   renderPayrollAnalytics();
 }
 
@@ -1099,6 +1142,8 @@ function editPayrollRecord(id) {
   document.querySelector("#payrollNet").value = record.net;
   document.querySelector("#payrollExpected").value = record.expected || "";
   document.querySelector("#payrollNote").value = record.note || "";
+  document.querySelector("#payrollAttachment").value = "";
+  document.querySelector("#payrollAttachmentStatus").textContent = payrollAttachmentLabel(record.attachment);
   document.querySelector("#payrollFormTitle").textContent = "給与明細を編集";
   document.querySelector("#savePayrollRecord").textContent = "変更を保存";
   document.querySelector("#cancelPayrollEdit").hidden = false;
@@ -1120,6 +1165,14 @@ async function initializePayroll() {
   if (!Array.isArray(payrollRecordsCache)) payrollRecordsCache = [];
   renderPayrollRecords(); resetPayrollForm();
   document.querySelector("#payrollAnalysisYear")?.addEventListener("change", renderPayrollAnalytics);
+  document.querySelector("#payrollAttachment").addEventListener("change",event=>{
+    const file=event.target.files?.[0],status=document.querySelector("#payrollAttachmentStatus");
+    if(!file){status.textContent=payrollAttachmentLabel(getPayrollAttachment(editingPayrollId));return;}
+    if(!PAYROLL_ATTACHMENT_TYPES.has(file.type)||file.size>PAYROLL_ATTACHMENT_MAX_BYTES){
+      event.target.value="";status.textContent="対応形式はPDF・JPEG・PNG・WebP、サイズは1.5MBまでです。";showToast("ファイル形式またはサイズを確認してください。");return;
+    }
+    status.textContent="選択中："+file.name+" · "+(file.size/1024).toFixed(0)+"KB（保存時に添付）";
+  });
   ["#payrollGross","#payrollDeductions","#payrollNet","#payrollExpected"].forEach(selector =>
     document.querySelector(selector).addEventListener("input", updatePayrollPreview));
   document.querySelector("#cancelPayrollEdit").addEventListener("click", resetPayrollForm);
@@ -1159,7 +1212,14 @@ async function initializePayroll() {
       showToast("給与明細の金額・日付・勤務先を確認してください"); return;
     }
     const old = payrollRecordsCache.find(record => record.id === editingPayrollId);
-    const record = {id: editingPayrollId || makeId(), payday, workplace, periodStart, periodEnd, gross, deductions, net, expected, note, ...earningValues, ...breakdownValues,
+    const attachmentFile=document.querySelector("#payrollAttachment").files?.[0];
+    if(attachmentFile&&(!PAYROLL_ATTACHMENT_TYPES.has(attachmentFile.type)||attachmentFile.size>PAYROLL_ATTACHMENT_MAX_BYTES)){
+      showToast("PDF・JPEG・PNG・WebPの1.5MB以下のファイルを選択してください");return;
+    }
+    let attachment=old?.attachment||null;
+    try{if(attachmentFile)attachment={name:attachmentFile.name.slice(0,120),type:attachmentFile.type,size:attachmentFile.size,dataUrl:await readPayrollAttachment(attachmentFile)};}
+    catch(error){showToast(error.message||"ファイルを読み込めませんでした");return;}
+    const record = {id: editingPayrollId || makeId(), payday, workplace, periodStart, periodEnd, gross, deductions, net, expected, note, attachment, ...earningValues, ...breakdownValues,
       createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()};
     const next = editingPayrollId ? payrollRecordsCache.map(item => item.id === editingPayrollId ? record : item) : [...payrollRecordsCache, record];
     try {
@@ -1198,7 +1258,7 @@ importFile.addEventListener("change", async () => {
   const file = importFile.files?.[0];
   if (!file) return;
   try {
-    if (file.size > 10 * 1024 * 1024) throw new Error("バックアップは10MB以下のファイルを選んでください。");
+    if (file.size > 50 * 1024 * 1024) throw new Error("バックアップは50MB以下のファイルを選んでください。");
     const payload = JSON.parse(await file.text());
     if (payload?.app !== "folio.Arbeit" || payload?.schemaVersion !== 1) {
       throw new Error("folio.Arbeitの対応バックアップではありません。");
