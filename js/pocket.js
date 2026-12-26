@@ -32,7 +32,7 @@ function validatePocketBackup(payload){
   if(payload.wishes!==undefined&&(!Array.isArray(payload.wishes)||payload.wishes.length>50||payload.wishes.some(w=>!w||typeof w.id!=="string"||typeof w.name!=="string"||!w.name.trim()||w.name.length>40||!Number.isSafeInteger(w.amount)||w.amount<1||w.amount>1000000||typeof w.done!=="boolean")))throw new Error("ほしいものリストの内容を確認できなかったよ。");
   if(payload.plans!==undefined&&(!Array.isArray(payload.plans)||payload.plans.length>200||payload.plans.some(p=>!p||typeof p.id!=="string"||typeof p.title!=="string"||!p.title.trim()||p.title.length>40||!["in","out"].includes(p.type)||!Number.isSafeInteger(p.amount)||p.amount<1||p.amount>1000000||!isValidDate(p.date)||(p.memo!==undefined&&(typeof p.memo!=="string"||p.memo.length>80))||(p.recordId!==undefined&&(typeof p.recordId!=="string"||p.recordId.length>80))||typeof p.done!=="boolean")))throw new Error("予定カレンダーの内容を確認できなかったよ。");
   const budgets=payload.budgets===undefined?{}:payload.budgets;
-  if(!budgets||typeof budgets!=="object"||Array.isArray(budgets)||Object.entries(budgets).length>240||Object.entries(budgets).some(([month,amount])=>!/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isSafeInteger(amount)||amount<1||amount>10000000))throw new Error("月ごとの予算データを確認できなかったよ。");
+  if(!budgets||typeof budgets!=="object"||Array.isArray(budgets)||Object.entries(budgets).length>240||Object.entries(budgets).some(([month,amount])=>!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isSafeInteger(amount)||amount<1||amount>10000000))throw new Error("月ごとの予算データを確認できなかったよ。");
   return {records:payload.records,wishes:payload.wishes||[],plans:payload.plans||[],budgets};
 }
 const WISH_KEY="folio-pocket-wishes-v1";
@@ -50,7 +50,7 @@ function loadPlans(){
   }catch{plans=[];}
 }
 function savePlans(){localStorage.setItem(PLAN_KEY,JSON.stringify(plans));}
-function loadBudgets(){try{const value=JSON.parse(localStorage.getItem(BUDGET_KEY)||"{}");monthlyBudgets=value&&typeof value==="object"&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter(([month,amount])=>/^\\d{4}-(0[1-9]|1[0-2])$/.test(month)&&Number.isSafeInteger(amount)&&amount>0&&amount<=10000000).slice(0,240)):{};}catch{monthlyBudgets={};}}
+function loadBudgets(){try{const value=JSON.parse(localStorage.getItem(BUDGET_KEY)||"{}");monthlyBudgets=value&&typeof value==="object"&&!Array.isArray(value)?Object.fromEntries(Object.entries(value).filter(([month,amount])=>/^\d{4}-(0[1-9]|1[0-2])$/.test(month)&&Number.isSafeInteger(amount)&&amount>0&&amount<=10000000).slice(0,240)):{};}catch{monthlyBudgets={};}}
 function saveBudgets(){localStorage.setItem(BUDGET_KEY,JSON.stringify(monthlyBudgets));}
 function renderMonthlyBudget(){
   const host=$("#pocketBudgetView"),input=$("#pocketBudgetAmount");if(!host||!input)return;
@@ -89,7 +89,7 @@ function renderPlans(){
   const sorted=[...plans].sort((a,b)=>(a.done?1:0)-(b.done?1:0)||a.date.localeCompare(b.date));
   sorted.forEach(plan=>{
     const card=document.createElement("article");card.className="pocket-plan-item"+(plan.done?" is-done":"");
-    const date=document.createElement("time");date.className="pocket-plan-date";date.dateTime=plan.date;date.textContent=plan.date.replace(/^(\\d{4})-(\\d{2})-(\\d{2})$/,"$2/$3");
+    const date=document.createElement("time");date.className="pocket-plan-date";date.dateTime=plan.date;date.textContent=plan.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,"$2/$3");
     const body=document.createElement("div");body.className="pocket-plan-body";
     const name=document.createElement("strong");name.textContent=plan.title;
     const meta=document.createElement("small");meta.textContent=(plan.type==="in"?"収入予定":"支出予定")+" · ¥"+yen(plan.amount)+(plan.memo?" · "+plan.memo:"");
@@ -297,7 +297,8 @@ function renderMonth(){
   }
 }
 function initializePocketInsights(){
-  loadGoal();
+  loadGoal();loadBudgets();
+  $("#pocketBudgetForm").addEventListener("submit",event=>{event.preventDefault();const amount=Number($("#pocketBudgetAmount").value);if(!Number.isSafeInteger(amount)||amount<1||amount>10000000){toast("1円〜1,000万円の範囲で入力してね");return;}monthlyBudgets[selectedMonth]=amount;try{saveBudgets();renderMonthlyBudget();toast("この月の予算を設定したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
   $("#pocketGoalForm").addEventListener("submit",event=>{event.preventDefault();const amount=Number($("#pocketGoalAmount").value);if(!Number.isSafeInteger(amount)||amount<1||amount>10000000){toast("1円〜1,000万円の範囲で入力してね");return;}savingsGoal=amount;localStorage.setItem(GOAL_KEY,String(amount));renderGoal();toast("貯金目標を設定したよ！");});
   $("#pocketMonthPrev").addEventListener("click",()=>changeMonth(-1));
   $("#pocketMonthNext").addEventListener("click",()=>changeMonth(1));
