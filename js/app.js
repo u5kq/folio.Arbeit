@@ -1105,6 +1105,50 @@ function renderPayrollAnalytics() {
   [...totals.entries()].sort((a,b)=>b[1].gross-a[1].gross).forEach(([name,v])=>{const row=document.createElement("div");row.className="payroll-workplace-row";const title=document.createElement("strong");title.textContent=name;const detail=document.createElement("span");detail.textContent=v.count+"件 · 総支給 "+yen(v.gross)+" · 手取り "+yen(v.net);row.append(title,detail);workplaceList.append(row);});
   host.append(workplaceList);
 }
+function payrollFiscalYear(payday) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(payday||""))return null;
+  const year=Number(payday.slice(0,4)),month=Number(payday.slice(5,7));
+  return month>=4?year:year-1;
+}
+function renderPayrollArchive() {
+  const yearSelect=document.querySelector("#payrollArchiveYear"),monthSelect=document.querySelector("#payrollArchiveMonth"),attachmentSelect=document.querySelector("#payrollArchiveAttachment"),list=document.querySelector("#payrollArchiveList"),summary=document.querySelector("#payrollArchiveSummary");
+  if(!yearSelect||!monthSelect||!attachmentSelect||!list||!summary)return;
+  const now=new Date(),currentFiscalYear=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
+  const years=new Set(Array.from({length:6},(_,i)=>currentFiscalYear-4+i));
+  payrollRecordsCache.forEach(record=>{const value=payrollFiscalYear(record.payday);if(value!==null)years.add(value);});
+  const selected=Number(yearSelect.value)||currentFiscalYear;yearSelect.replaceChildren();
+  [...years].sort((a,b)=>b-a).forEach(value=>{const option=document.createElement("option");option.value=String(value);option.textContent=value+"年度（"+value+"年4月〜"+(value+1)+"年3月）";yearSelect.append(option);});
+  yearSelect.value=years.has(selected)?String(selected):String(currentFiscalYear);
+  const year=Number(yearSelect.value),month=monthSelect.value||"all",attachment=attachmentSelect.value||"all";
+  const annual=payrollRecordsCache.filter(record=>payrollFiscalYear(record.payday)===year);
+  const filtered=annual.filter(record=>(month==="all"||record.payday.slice(5,7)===month)&&(attachment==="all"||(attachment==="attached"?isSafePayrollAttachment(record.attachment):!record.attachment)));
+  const gross=filtered.reduce((sum,record)=>sum+(Number(record.gross)||0),0),deductions=filtered.reduce((sum,record)=>sum+(Number(record.deductions)||0),0),net=filtered.reduce((sum,record)=>sum+(Number(record.net)||0),0);
+  summary.replaceChildren();
+  [["明細",filtered.length+"件"],["総支給",yen(gross)],["控除",yen(deductions)],["手取り",yen(net)]].forEach(([label,value])=>{const card=document.createElement("div");card.className="payroll-archive-metric";const caption=document.createElement("span");caption.textContent=label;const amount=document.createElement("strong");amount.textContent=value;card.append(caption,amount);summary.append(card);});
+  list.replaceChildren();
+  if(!filtered.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="条件に一致する給与明細はありません。";list.append(empty);}
+  [...filtered].sort((a,b)=>b.payday.localeCompare(a.payday)).forEach(record=>{
+    const row=document.createElement("article");row.className="payroll-archive-row";
+    const info=document.createElement("div");info.className="payroll-archive-info";
+    const title=document.createElement("strong");title.textContent=record.payday+" · "+(record.workplace||"勤務先未入力");
+    const detail=document.createElement("span");detail.textContent="総支給 "+yen(record.gross)+" · 手取り "+yen(record.net);
+    const file=document.createElement("small");file.textContent=isSafePayrollAttachment(record.attachment)?"添付あり："+record.attachment.name:"添付なし";
+    info.append(title,detail,file);
+    const actions=document.createElement("div");actions.className="payroll-archive-row-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));actions.append(edit);
+    if(isSafePayrollAttachment(record.attachment)){const open=document.createElement("a");open.className="small-action";open.textContent="明細を開く";open.href=record.attachment.dataUrl;open.target="_blank";open.rel="noopener noreferrer";actions.append(open);}
+    row.append(info,actions);list.append(row);
+  });
+}
+function exportPayrollFiscalArchive() {
+  const year=Number(document.querySelector("#payrollArchiveYear")?.value);
+  if(!Number.isInteger(year)||year<1900||year>9999){showToast("対象年度を確認してください");return;}
+  const records=payrollRecordsCache.filter(record=>payrollFiscalYear(record.payday)===year);
+  if(!records.length){showToast("この年度に保存された給与明細はありません");return;}
+  const payload={app:"folio.Arbeit",schemaVersion:1,archiveType:"payroll-fiscal-year",fiscalYearStart:year,exportedAt:new Date().toISOString(),records};
+  downloadBackup(payload,"payroll-fy"+year);
+  showToast(year+"年度の給与明細をバックアップしました");
+}
 function renderPayrollRecords() {
   const list=document.querySelector("#payrollRecordList");if(!list)return;list.replaceChildren();
   const sorted=[...payrollRecordsCache].sort((a,b)=>b.payday.localeCompare(a.payday)||b.createdAt.localeCompare(a.createdAt));
@@ -1134,6 +1178,7 @@ function renderPayrollRecords() {
     actions.append(amount,edit,del);row.append(main,actions);list.append(row);
   });
   renderPayrollAnalytics();
+  renderPayrollArchive();
 }
 
 function editPayrollRecord(id) {
@@ -1175,6 +1220,8 @@ async function initializePayroll() {
   if (!Array.isArray(payrollRecordsCache)) payrollRecordsCache = [];
   renderPayrollRecords(); resetPayrollForm();
   document.querySelector("#payrollAnalysisYear")?.addEventListener("change", renderPayrollAnalytics);
+  ["#payrollArchiveYear","#payrollArchiveMonth","#payrollArchiveAttachment"].forEach(selector=>document.querySelector(selector)?.addEventListener("change",renderPayrollArchive));
+  document.querySelector("#exportPayrollArchive")?.addEventListener("click",exportPayrollFiscalArchive);
   document.querySelector("#payrollAttachment").addEventListener("change",event=>{
     const file=event.target.files?.[0],status=document.querySelector("#payrollAttachmentStatus");
     if(!file){status.textContent=payrollAttachmentLabel(getPayrollAttachment(editingPayrollId));return;}
