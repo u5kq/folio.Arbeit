@@ -209,6 +209,18 @@
           <p class="form-hint">給与明細はMONEYの収入記録とは別に保存します。二重計上を避けるため、MONEYへ自動登録はしません。年間合計は支給日ベースです。</p>
           <div class="panel-title"><h3>給与明細の履歴</h3><span class="tag">新しい支給日順</span></div>
           <div id="payrollRecordList" class="money-record-list"></div>
+          <section class="payroll-archive" aria-labelledby="payrollArchiveTitle">
+            <div class="panel-title"><h3 id="payrollArchiveTitle">給与明細アーカイブ</h3><span class="tag">4月〜翌3月</span></div>
+            <p class="form-hint">支給日を基準に年度別で整理します。必要な明細だけに絞り込んで確認できます。</p>
+            <div class="form-two-columns payroll-archive-filters">
+              <label class="onboarding-field">対象年度<select id="payrollArchiveYear" aria-label="アーカイブの対象年度"></select></label>
+              <label class="onboarding-field">対象月<select id="payrollArchiveMonth" aria-label="アーカイブの対象月"><option value="all">すべての月</option><option value="04">4月</option><option value="05">5月</option><option value="06">6月</option><option value="07">7月</option><option value="08">8月</option><option value="09">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option><option value="01">1月</option><option value="02">2月</option><option value="03">3月</option></select></label>
+              <label class="onboarding-field">ファイル添付<select id="payrollArchiveAttachment" aria-label="添付ファイルの有無"><option value="all">すべて</option><option value="attached">添付あり</option><option value="none">添付なし</option></select></label>
+            </div>
+            <div id="payrollArchiveSummary" class="payroll-archive-summary" aria-live="polite"></div>
+            <div class="payroll-archive-actions"><button type="button" class="secondary-button" id="exportPayrollArchive">この年度をバックアップ</button></div>
+            <div id="payrollArchiveList" class="money-record-list" aria-live="polite"></div>
+          </section>
         </div>
         <div class="panel-card"><div class="panel-title"><h2>収支の履歴</h2><span class="tag">新しい順</span></div><div id="moneyRecordList" class="money-record-list"><p class="muted">収入・支出の記録はまだありません。</p></div></div>
         <div class="panel-card"><div class="panel-title"><h2>貯金の履歴</h2><span class="tag">新しい順</span></div><div id="savingRecordList" class="money-record-list"><p class="muted">貯金の記録はまだありません。</p></div></div>
