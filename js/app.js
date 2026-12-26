@@ -1,4 +1,5 @@
 import { getValue, setValue, exportAll, importAll, validateRecords, clearAll } from "./database.js";
+import { evaluateTaxSystems, RULES_VERSION } from "./tax-engine.js";
 
 const pages = ["home", "work", "money", "simulation", "mypage"];
 const THEME_KEY = "appearance-theme";
@@ -935,6 +936,59 @@ async function initializeTaxProfile() {
   const status = document.querySelector("#taxProfileStatus");
   if (status) status.textContent = saved.updatedAt ? "最終保存：" + new Date(saved.updatedAt).toLocaleString("ja-JP") : "まだ保存されていません。";
 }
+function renderTaxSystemChecks() {
+  const host = document.querySelector("#taxSystemChecks");
+  if (!host) return;
+  getValue(TAX_PROFILE_KEY).then((profile) => {
+    const results = evaluateTaxSystems(profile || {});
+    host.replaceChildren();
+    const meta = document.createElement("p");
+    meta.className = "tax-check-meta";
+    meta.textContent = `ルールセット ${RULES_VERSION} · 2026年12月26日確認`;
+    host.append(meta);
+    results.forEach((result) => {
+      const card = document.createElement("article");
+      card.className = "tax-check-item";
+      const head = document.createElement("div");
+      head.className = "tax-check-head";
+      const title = document.createElement("h3");
+      title.textContent = result.title;
+      const status = document.createElement("span");
+      status.className = "tax-check-status";
+      status.textContent = "追加確認が必要";
+      head.append(title, status);
+      const summary = document.createElement("p");
+      summary.textContent = result.summary;
+      card.append(head, summary);
+      if (result.clues.length) {
+        const clues = document.createElement("ul");
+        result.clues.forEach((clue) => { const li=document.createElement("li"); li.textContent=clue; clues.append(li); });
+        card.append(clues);
+      }
+      const missingTitle = document.createElement("strong");
+      missingTitle.className = "tax-check-subtitle";
+      missingTitle.textContent = "追加で確認すること";
+      const missing = document.createElement("ul");
+      result.missing.forEach((item) => { const li=document.createElement("li"); li.textContent=item; missing.append(li); });
+      card.append(missingTitle, missing);
+      const sourceRow = document.createElement("div");
+      sourceRow.className = "tax-check-sources";
+      result.sources.forEach((source) => {
+        const link = document.createElement("a");
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = source.label;
+        sourceRow.append(link);
+      });
+      card.append(sourceRow);
+      host.append(card);
+    });
+  }).catch(() => {
+    host.textContent = "制度情報を読み込めませんでした。再読み込みしてください。";
+  });
+}
+
 document.querySelector("#saveTaxProfile").addEventListener("click", async () => {
   const rawHours = document.querySelector("#taxProfileWeeklyHours").value.trim();
   const weeklyHours = rawHours === "" ? null : Number(rawHours);
@@ -953,6 +1007,7 @@ document.querySelector("#saveTaxProfile").addEventListener("click", async () => 
   try {
     await setValue(TAX_PROFILE_KEY, profile);
     document.querySelector("#taxProfileStatus").textContent = "最終保存：" + new Date(profile.updatedAt).toLocaleString("ja-JP");
+    renderTaxSystemChecks();
     showToast("制度プロフィールを保存しました");
   } catch (error) {
     showToast("制度プロフィールを保存できませんでした");
@@ -1118,6 +1173,7 @@ async function startApp() {
     navigate(pages.includes(initialPage) ? initialPage : "home", { push: false, smooth: false });
     setupDashboardMonth();
     await Promise.all([refreshDashboard(), initializeTheme(), initializeOnboarding(), initializeBasicSettings(), initializeTaxProfile(), initializeWork(), initializeMoney()]);
+    renderTaxSystemChecks();
     updateMoneySummary();
     await initializeSimulation();
     await setValue("app-meta", { initializedAt: new Date().toISOString(), version: "0.1.0" });
