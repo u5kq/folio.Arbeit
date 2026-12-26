@@ -887,6 +887,8 @@ function resetPayrollForm() {
   form.reset();
   document.querySelector("#payrollRecordId").value = "";
   document.querySelector("#payrollPayday").value = localDateString();
+  document.querySelector("#payrollPeriodStart").value = "";
+  document.querySelector("#payrollPeriodEnd").value = "";
   document.querySelector("#payrollFormTitle").textContent = "給与明細を登録";
   document.querySelector("#savePayrollRecord").textContent = "給与明細を保存";
   document.querySelector("#cancelPayrollEdit").hidden = true;
@@ -927,6 +929,23 @@ function renderPayrollAnalytics() {
   const monthList=document.createElement("div");monthList.className="payroll-month-list";
   for(let month=1;month<=12;month++){const key=year+"-"+String(month).padStart(2,"0"),records=annual.filter(r=>String(r.payday||"").startsWith(key));const g=records.reduce((s,r)=>s+(Number(r.gross)||0),0),d=records.reduce((s,r)=>s+(Number(r.deductions)||0),0),n=records.reduce((s,r)=>s+(Number(r.net)||0),0);const row=document.createElement("article");row.className="payroll-month-row";const label=document.createElement("strong");label.textContent=month+"月";const detail=document.createElement("span");detail.textContent=records.length?"総支給 "+yen(g)+" · 控除 "+yen(d)+" · 手取り "+yen(n):"明細なし";row.append(label,detail);monthList.append(row);}
   host.append(monthList);
+  const reconcileTitle=document.createElement("h3");reconcileTitle.className="payroll-analysis-heading";reconcileTitle.textContent="勤務記録との照合";host.append(reconcileTitle);
+  const reconciliation=document.createElement("div");reconciliation.className="payroll-reconciliation-list";
+  annual.forEach(record=>{
+    const row=document.createElement("article");row.className="payroll-reconciliation-row";
+    const periodValid=record.periodStart&&record.periodEnd&&record.periodStart<=record.periodEnd;
+    const matched=periodValid?workRecordsCache.filter(work=>work.date>=record.periodStart&&work.date<=record.periodEnd&&
+      (workplacesCache.find(place=>place.id===work.workplaceId)?.name||"")===record.workplace):[];
+    const minutes=matched.reduce((sum,work)=>sum+(Number(work.actualMinutes)||0),0);
+    const estimate=matched.reduce((sum,work)=>sum+(Number(work.estimatedPay)||0),0);
+    const title=document.createElement("strong");title.textContent=record.workplace+" · "+record.payday;
+    const detail=document.createElement("span");
+    if(!periodValid){detail.textContent="対象勤務期間が未登録です。明細を編集して期間を設定してください。";}
+    else {const diff=Number(record.gross)-estimate;const rate=estimate>0?(diff/estimate*100):null;detail.textContent="勤務 "+(minutes/60).toFixed(1)+"時間 · 勤務記録の給与見込み "+yen(estimate)+" · 明細との差 "+(diff>=0?"+":"−")+yen(Math.abs(diff))+(rate===null?"":" ("+(rate>=0?"+":"")+rate.toFixed(1)+"%)");}
+    row.append(title,detail);reconciliation.append(row);
+  });
+  if(!annual.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="対象年の給与明細がありません。";reconciliation.append(empty);}
+  host.append(reconciliation);
   const workplaceTitle=document.createElement("h3");workplaceTitle.className="payroll-analysis-heading";workplaceTitle.textContent="勤務先別の年間集計";host.append(workplaceTitle);
   const workplaceList=document.createElement("div");workplaceList.className="payroll-workplace-list";const totals=new Map();
   annual.forEach(r=>{const name=String(r.workplace||"勤務先未入力"),v=totals.get(name)||{gross:0,net:0,count:0};v.gross+=Number(r.gross)||0;v.net+=Number(r.net)||0;v.count++;totals.set(name,v);});
@@ -948,6 +967,8 @@ function editPayrollRecord(id) {
   editingPayrollId = id;
   document.querySelector("#payrollRecordId").value = id;
   document.querySelector("#payrollPayday").value = record.payday;
+  document.querySelector("#payrollPeriodStart").value = record.periodStart || "";
+  document.querySelector("#payrollPeriodEnd").value = record.periodEnd || "";
   document.querySelector("#payrollWorkplace").value = record.workplace || "";
   document.querySelector("#payrollGross").value = record.gross;
   document.querySelector("#payrollDeductions").value = record.deductions;
@@ -981,6 +1002,8 @@ async function initializePayroll() {
   document.querySelector("#payrollForm").addEventListener("submit", async event => {
     event.preventDefault();
     const payday = document.querySelector("#payrollPayday").value;
+    const periodStart = document.querySelector("#payrollPeriodStart").value;
+    const periodEnd = document.querySelector("#payrollPeriodEnd").value;
     const workplace = document.querySelector("#payrollWorkplace").value.trim().slice(0,40);
     const gross = Number(document.querySelector("#payrollGross").value);
     const deductions = Number(document.querySelector("#payrollDeductions").value);
@@ -988,14 +1011,14 @@ async function initializePayroll() {
     const expectedRaw = document.querySelector("#payrollExpected").value;
     const expected = expectedRaw === "" ? 0 : Number(expectedRaw);
     const note = document.querySelector("#payrollNote").value.trim().slice(0,80);
-    if (!payday || !workplace || !Number.isSafeInteger(gross) || gross < 1 || gross > 100000000 ||
+    if (!payday || !workplace || ((periodStart || periodEnd) && (!periodStart || !periodEnd || periodStart > periodEnd)) || !Number.isSafeInteger(gross) || gross < 1 || gross > 100000000 ||
         !Number.isSafeInteger(deductions) || deductions < 0 || deductions > gross ||
         !Number.isSafeInteger(net) || net < 1 || net > gross ||
         !Number.isSafeInteger(expected) || expected < 0 || expected > 100000000) {
       showToast("給与明細の金額・日付・勤務先を確認してください"); return;
     }
     const old = payrollRecordsCache.find(record => record.id === editingPayrollId);
-    const record = {id: editingPayrollId || makeId(), payday, workplace, gross, deductions, net, expected, note,
+    const record = {id: editingPayrollId || makeId(), payday, workplace, periodStart, periodEnd, gross, deductions, net, expected, note,
       createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()};
     const next = editingPayrollId ? payrollRecordsCache.map(item => item.id === editingPayrollId ? record : item) : [...payrollRecordsCache, record];
     try {
