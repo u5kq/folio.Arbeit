@@ -877,8 +877,33 @@ async function initializeMoney() {
 }
 
 const PAYROLL_KEY = "payroll-records";
+const PAYROLL_DEDUCTION_FIELDS = [
+  {key:"incomeTax",label:"所得税"},
+  {key:"residentTax",label:"住民税"},
+  {key:"healthInsurance",label:"健康保険"},
+  {key:"pension",label:"厚生年金"},
+  {key:"employmentInsurance",label:"雇用保険"},
+  {key:"otherDeductions",label:"その他"}
+];
 let payrollRecordsCache = [];
 let editingPayrollId = null;
+
+function getPayrollBreakdown(record) {
+  return PAYROLL_DEDUCTION_FIELDS.map(field => ({
+    ...field,
+    value: record[field.key] === null || record[field.key] === undefined || record[field.key] === ""
+      ? null : Number(record[field.key])
+  }));
+}
+function payrollBreakdownSummary(record) {
+  const items=getPayrollBreakdown(record),entered=items.filter(item=>item.value!==null);
+  if(!entered.length)return "控除内訳未登録";
+  const sum=entered.reduce((total,item)=>total+item.value,0);
+  const detail=entered.map(item=>item.label+" "+yen(item.value)).join(" · ");
+  if(entered.length!==items.length)return detail+" · 一部入力（"+entered.length+"/6項目）";
+  const diff=Number(record.deductions||0)-sum;
+  return detail+" · 内訳合計 "+yen(sum)+" · 合計との差 "+(diff===0?"なし":(diff>0?"+":"−")+yen(Math.abs(diff)));
+}
 
 function resetPayrollForm() {
   editingPayrollId = null;
@@ -889,6 +914,7 @@ function resetPayrollForm() {
   document.querySelector("#payrollPayday").value = localDateString();
   document.querySelector("#payrollPeriodStart").value = "";
   document.querySelector("#payrollPeriodEnd").value = "";
+  PAYROLL_DEDUCTION_FIELDS.forEach(field=>{const input=document.querySelector("#payroll"+field.key[0].toUpperCase()+field.key.slice(1));if(input)input.value="";});
   document.querySelector("#payrollFormTitle").textContent = "給与明細を登録";
   document.querySelector("#savePayrollRecord").textContent = "給与明細を保存";
   document.querySelector("#cancelPayrollEdit").hidden = true;
@@ -946,6 +972,22 @@ function renderPayrollAnalytics() {
   });
   if(!annual.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="対象年の給与明細がありません。";reconciliation.append(empty);}
   host.append(reconciliation);
+  const deductionTitle=document.createElement("h3");deductionTitle.className="payroll-analysis-heading";deductionTitle.textContent="控除項目別の年間集計";host.append(deductionTitle);
+  const deductionList=document.createElement("div");deductionList.className="payroll-deduction-list";
+  const completeCount=annual.filter(record=>getPayrollBreakdown(record).every(item=>item.value!==null)).length;
+  const completeNote=document.createElement("p");completeNote.className="payroll-deduction-note";
+  completeNote.textContent="内訳を6項目すべて登録済み："+completeCount+" / "+annual.length+"件。未入力の項目は集計に含めません。";deductionList.append(completeNote);
+  PAYROLL_DEDUCTION_FIELDS.forEach(field=>{
+    const entries=annual.filter(record=>record[field.key]!==null&&record[field.key]!==undefined&&record[field.key]!=="");
+    const total=entries.reduce((sum,record)=>sum+(Number(record[field.key])||0),0);
+    const row=document.createElement("div");row.className="payroll-deduction-row";
+    const label=document.createElement("strong");label.textContent=field.label;
+    const amount=document.createElement("span");amount.textContent=entries.length?yen(total)+" · "+entries.length+"件入力":"内訳未登録";
+    row.append(label,amount);deductionList.append(row);
+  });
+  const reconciliationNote=document.createElement("p");reconciliationNote.className="payroll-deduction-note";
+  reconciliationNote.textContent="内訳合計と控除額合計が一致しない場合は、入力漏れや明細上の別項目がないか確認してください。アプリ側で金額を補正することはありません。";
+  deductionList.append(reconciliationNote);host.append(deductionList);
   const workplaceTitle=document.createElement("h3");workplaceTitle.className="payroll-analysis-heading";workplaceTitle.textContent="勤務先別の年間集計";host.append(workplaceTitle);
   const workplaceList=document.createElement("div");workplaceList.className="payroll-workplace-list";const totals=new Map();
   annual.forEach(r=>{const name=String(r.workplace||"勤務先未入力"),v=totals.get(name)||{gross:0,net:0,count:0};v.gross+=Number(r.gross)||0;v.net+=Number(r.net)||0;v.count++;totals.set(name,v);});
@@ -957,7 +999,7 @@ function renderPayrollRecords() {
   const list=document.querySelector("#payrollRecordList");if(!list)return;list.replaceChildren();
   const sorted=[...payrollRecordsCache].sort((a,b)=>b.payday.localeCompare(a.payday)||b.createdAt.localeCompare(a.createdAt));
   if(!sorted.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="給与明細はまだ登録されていません。";list.append(empty);}
-  sorted.forEach(record=>{const row=document.createElement("article");row.className="money-record-item payroll-record-item";const main=document.createElement("div");main.className="money-record-main";const title=document.createElement("strong");title.textContent=record.workplace||"勤務先未入力";const meta=document.createElement("span");meta.textContent=record.payday+" · 総支給 "+yen(record.gross)+" · 控除 "+yen(record.deductions);const detail=document.createElement("small");detail.textContent="差引支給 "+yen(record.net)+(record.expected>0?" · 予定との差 "+(record.net-record.expected>=0?"+":"−")+yen(Math.abs(record.net-record.expected)):"");main.append(title,meta,detail);const actions=document.createElement("div");actions.className="money-record-actions";const amount=document.createElement("b");amount.className="money-positive";amount.textContent=yen(record.net);const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));const del=document.createElement("button");del.type="button";del.className="small-action danger-action";del.textContent="削除";del.addEventListener("click",()=>deletePayrollRecord(record.id));actions.append(amount,edit,del);row.append(main,actions);list.append(row);});
+  sorted.forEach(record=>{const row=document.createElement("article");row.className="money-record-item payroll-record-item";const main=document.createElement("div");main.className="money-record-main";const title=document.createElement("strong");title.textContent=record.workplace||"勤務先未入力";const meta=document.createElement("span");meta.textContent=record.payday+" · 総支給 "+yen(record.gross)+" · 控除 "+yen(record.deductions);const detail=document.createElement("small");detail.textContent="差引支給 "+yen(record.net)+(record.expected>0?" · 予定との差 "+(record.net-record.expected>=0?"+":"−")+yen(Math.abs(record.net-record.expected)):"");const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);main.append(title,meta,detail,breakdown);const actions=document.createElement("div");actions.className="money-record-actions";const amount=document.createElement("b");amount.className="money-positive";amount.textContent=yen(record.net);const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));const del=document.createElement("button");del.type="button";del.className="small-action danger-action";del.textContent="削除";del.addEventListener("click",()=>deletePayrollRecord(record.id));actions.append(amount,edit,del);row.append(main,actions);list.append(row);});
   renderPayrollAnalytics();
 }
 
@@ -972,6 +1014,7 @@ function editPayrollRecord(id) {
   document.querySelector("#payrollWorkplace").value = record.workplace || "";
   document.querySelector("#payrollGross").value = record.gross;
   document.querySelector("#payrollDeductions").value = record.deductions;
+  PAYROLL_DEDUCTION_FIELDS.forEach(field=>{const input=document.querySelector("#payroll"+field.key[0].toUpperCase()+field.key.slice(1));if(input)input.value=record[field.key]??"";});
   document.querySelector("#payrollNet").value = record.net;
   document.querySelector("#payrollExpected").value = record.expected || "";
   document.querySelector("#payrollNote").value = record.note || "";
@@ -1011,14 +1054,23 @@ async function initializePayroll() {
     const expectedRaw = document.querySelector("#payrollExpected").value;
     const expected = expectedRaw === "" ? 0 : Number(expectedRaw);
     const note = document.querySelector("#payrollNote").value.trim().slice(0,80);
+    const breakdownValues={};
+    let breakdownValid=true;
+    PAYROLL_DEDUCTION_FIELDS.forEach(field=>{
+      const input=document.querySelector("#payroll"+field.key[0].toUpperCase()+field.key.slice(1));
+      const raw=input?.value??"";
+      const value=raw===""?null:Number(raw);
+      if(value!==null&&(!Number.isSafeInteger(value)||value<0||value>100000000))breakdownValid=false;
+      breakdownValues[field.key]=value;
+    });
     if (!payday || !workplace || ((periodStart || periodEnd) && (!periodStart || !periodEnd || periodStart > periodEnd)) || !Number.isSafeInteger(gross) || gross < 1 || gross > 100000000 ||
         !Number.isSafeInteger(deductions) || deductions < 0 || deductions > gross ||
         !Number.isSafeInteger(net) || net < 1 || net > gross ||
-        !Number.isSafeInteger(expected) || expected < 0 || expected > 100000000) {
+        !Number.isSafeInteger(expected) || expected < 0 || expected > 100000000 || !breakdownValid) {
       showToast("給与明細の金額・日付・勤務先を確認してください"); return;
     }
     const old = payrollRecordsCache.find(record => record.id === editingPayrollId);
-    const record = {id: editingPayrollId || makeId(), payday, workplace, periodStart, periodEnd, gross, deductions, net, expected, note,
+    const record = {id: editingPayrollId || makeId(), payday, workplace, periodStart, periodEnd, gross, deductions, net, expected, note, ...breakdownValues,
       createdAt: old?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()};
     const next = editingPayrollId ? payrollRecordsCache.map(item => item.id === editingPayrollId ? record : item) : [...payrollRecordsCache, record];
     try {
