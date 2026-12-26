@@ -101,6 +101,11 @@
             <label class="onboarding-field">勤務日<input id="shiftPlanDate" type="date" required></label>
             <div class="form-two-columns"><label class="onboarding-field">開始時刻<input id="shiftPlanStart" type="time" required></label><label class="onboarding-field">終了時刻<input id="shiftPlanEnd" type="time" required></label></div>
             <label class="onboarding-field">休憩時間（分）<input id="shiftPlanBreak" type="number" min="0" max="1440" step="1" value="0" required></label>
+            <div class="shift-repeat-box">
+              <label class="onboarding-field">繰り返し<select id="shiftPlanRepeat"><option value="none">繰り返さない（1回のみ）</option><option value="weekly">毎週同じ曜日</option><option value="biweekly">2週間ごと</option></select></label>
+              <label class="onboarding-field" id="shiftRepeatUntilWrap" hidden>繰り返し終了日<input id="shiftRepeatUntil" type="date"></label>
+              <p class="form-hint" id="shiftRepeatHelp">通常の1回登録です。繰り返しを選ぶと、終了日までの予定をまとめて作成できます（最大52件）。</p>
+            </div>
             <div class="work-estimate"><div><span>予定実働</span><strong id="shiftPlanHours">—</strong></div><div><span>給与見込み</span><strong id="shiftPlanPay">—</strong></div></div>
             <div class="form-actions"><button type="submit" class="primary-button">予定を登録</button></div>
           </form>
