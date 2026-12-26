@@ -981,6 +981,44 @@ function renderPayrollAnalytics() {
   const monthList=document.createElement("div");monthList.className="payroll-month-list";
   for(let month=1;month<=12;month++){const key=year+"-"+String(month).padStart(2,"0"),records=annual.filter(r=>String(r.payday||"").startsWith(key));const g=records.reduce((s,r)=>s+(Number(r.gross)||0),0),d=records.reduce((s,r)=>s+(Number(r.deductions)||0),0),n=records.reduce((s,r)=>s+(Number(r.net)||0),0);const row=document.createElement("article");row.className="payroll-month-row";const label=document.createElement("strong");label.textContent=month+"月";const detail=document.createElement("span");detail.textContent=records.length?"総支給 "+yen(g)+" · 控除 "+yen(d)+" · 手取り "+yen(n):"明細なし";row.append(label,detail);monthList.append(row);}
   host.append(monthList);
+  const trendTitle=document.createElement("h3");trendTitle.className="payroll-analysis-heading";trendTitle.textContent="月別推移グラフ";host.append(trendTitle);
+  const trend=document.createElement("div");trend.className="payroll-trend-chart";
+  const monthly=Array.from({length:12},(_,index)=>{
+    const key=year+"-"+String(index+1).padStart(2,"0"),records=annual.filter(r=>String(r.payday||"").startsWith(key));
+    return {month:index+1,gross:records.reduce((s,r)=>s+(Number(r.gross)||0),0),deductions:records.reduce((s,r)=>s+(Number(r.deductions)||0),0),net:records.reduce((s,r)=>s+(Number(r.net)||0),0)};
+  });
+  const maxGross=Math.max(1,...monthly.map(item=>item.gross));
+  monthly.forEach(item=>{
+    const group=document.createElement("div");group.className="payroll-trend-month";
+    const label=document.createElement("strong");label.textContent=item.month+"月";group.append(label);
+    [["総支給",item.gross,"gross"],["控除",item.deductions,"deductions"],["手取り",item.net,"net"]].forEach(([name,value,type])=>{
+      const line=document.createElement("div");line.className="payroll-trend-line";
+      const caption=document.createElement("span");caption.textContent=name;
+      const track=document.createElement("div");track.className="payroll-trend-track";
+      const bar=document.createElement("i");bar.className="payroll-trend-bar "+type;bar.style.width=(value/maxGross*100)+"%";track.append(bar);
+      const amount=document.createElement("b");amount.textContent=yen(value);line.append(caption,track,amount);group.append(line);
+    });
+    trend.append(group);
+  });
+  host.append(trend);
+  const compositionTitle=document.createElement("h3");compositionTitle.className="payroll-analysis-heading";compositionTitle.textContent="支給項目の構成比";host.append(compositionTitle);
+  const composition=document.createElement("div");composition.className="payroll-composition";
+  const earningTotals=PAYROLL_EARNING_FIELDS.map(field=>{
+    const entries=annual.filter(record=>record[field.key]!==null&&record[field.key]!==undefined&&record[field.key]!=="");
+    return {...field,total:entries.reduce((sum,record)=>sum+(Number(record[field.key])||0),0),count:entries.length};
+  });
+  const compositionTotal=earningTotals.reduce((sum,item)=>sum+item.total,0);
+  const compositionCoverage=annual.filter(record=>getPayrollEarnings(record).some(item=>item.value!==null)).length;
+  const coverage=document.createElement("p");coverage.className="payroll-deduction-note";coverage.textContent="内訳が1項目以上入力された明細："+compositionCoverage+" / "+annual.length+"件。入力済み項目の合計を母数にした参考比率です。";composition.append(coverage);
+  earningTotals.forEach(item=>{
+    const row=document.createElement("div");row.className="payroll-composition-row";
+    const label=document.createElement("span");label.textContent=item.label;
+    const track=document.createElement("div");track.className="payroll-trend-track";
+    const bar=document.createElement("i");bar.className="payroll-trend-bar composition";bar.style.width=(compositionTotal?item.total/compositionTotal*100:0)+"%";track.append(bar);
+    const value=document.createElement("b");value.textContent=compositionTotal?yen(item.total)+" · "+(item.total/compositionTotal*100).toFixed(1)+"%":"未登録";
+    row.append(label,track,value);composition.append(row);
+  });
+  host.append(composition);
   const reconcileTitle=document.createElement("h3");reconcileTitle.className="payroll-analysis-heading";reconcileTitle.textContent="勤務記録との照合";host.append(reconcileTitle);
   const reconciliation=document.createElement("div");reconciliation.className="payroll-reconciliation-list";
   annual.forEach(record=>{
