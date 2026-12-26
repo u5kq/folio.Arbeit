@@ -1317,8 +1317,8 @@ importFile.addEventListener("change", async () => {
   try {
     if (file.size > 50 * 1024 * 1024) throw new Error("バックアップは50MB以下のファイルを選んでください。");
     const payload = JSON.parse(await file.text());
-    if (payload?.app !== "folio.Arbeit" || payload?.schemaVersion !== 1) {
-      throw new Error("folio.Arbeitの対応バックアップではありません。");
+    if (payload?.app !== "folio.Arbeit" || payload?.schemaVersion !== 1 || payload?.archiveType) {
+      throw new Error("全データのバックアップファイルを選んでください。年度別アーカイブは全体復元には使用できません。");
     }
     validateRecords(payload.records);
     if (!confirm("復元を始めます。現在のデータを自動でバックアップしてから置き換えます。続けますか？")) return;
