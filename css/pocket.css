@@ -283,3 +283,28 @@ button,input,select{font:inherit}
 
 .pocket-calendar-dots i.plan{background:#8f9ce0}
 .pocket-calendar-day.has-plan{background:#f2f4ff}
+
+/* Plan vs actual report */
+.pocket-plan-analysis{margin-top:15px;padding:14px;border:1px solid #e8e5f4;border-radius:16px;background:#fbfaff}
+.pocket-plan-analysis-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pocket-plan-analysis-heading h3{margin:3px 0 0;font-size:14px;color:#625875}
+.pocket-plan-analysis-heading>span{font-size:22px}
+.pocket-plan-analysis-intro{font-size:10px;line-height:1.7;color:#948a9f;margin:7px 0 11px}
+.pocket-plan-analysis-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pocket-plan-analysis-stats article{display:grid;gap:4px;padding:11px;border-radius:12px;background:#fff;border:1px solid #eeeaf5}
+.pocket-plan-analysis-stats small{font-size:9px;color:#9c91a6}
+.pocket-plan-analysis-stats strong{font-size:14px;color:#625875}
+.pocket-plan-analysis-stats span{font-size:9px;color:#8f8798;line-height:1.5}
+.pocket-plan-analysis-list{display:grid;gap:7px;margin-top:10px}
+.pocket-plan-analysis-item{padding:10px 11px;border:1px solid #eeeaf5;border-radius:12px;background:#fff}
+.pocket-plan-analysis-top{display:flex;align-items:center;gap:7px}
+.pocket-plan-analysis-top strong{font-size:11px;color:#625875;overflow-wrap:anywhere}
+.pocket-plan-analysis-top small{padding:3px 7px;border-radius:7px;background:#f0edff;color:#7b7098;font-size:9px}
+.pocket-plan-analysis-values{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px}
+.pocket-plan-analysis-values span,.pocket-plan-analysis-values b{font-size:9px;color:#92899c}
+.pocket-plan-analysis-values b.is-even{color:#4f9473}
+.pocket-plan-analysis-values b.is-over{color:#c47d61}
+.pocket-plan-analysis-values b.is-under{color:#6e8fc1}
+.pocket-plan-analysis-values b.is-pending{color:#a59baa}
+.pocket-plan-analysis-footnote{display:block;margin-top:10px;font-size:9px;line-height:1.7;color:#a096a7}
+@media(max-width:380px){.pocket-plan-analysis{padding:11px}.pocket-plan-analysis-stats strong{font-size:12px}}
