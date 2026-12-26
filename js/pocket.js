@@ -45,6 +45,32 @@ function renderGoal(){
   host.append(top,track,note,clear);
 }
 function changeMonth(offset){const [year,month]=selectedMonth.split("-").map(Number);const date=new Date(year,month-1+offset,1);selectedMonth=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0");renderMonth();}
+function renderHistoryCharts(){
+  const [year,month]=selectedMonth.split("-").map(Number);
+  const months=[];
+  for(let offset=5;offset>=0;offset--){const d=new Date(year,month-1-offset,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:(d.getMonth()+1)+"月"});}
+  const flow=months.map(m=>{const items=records.filter(r=>r.date.slice(0,7)===m.key);return {...m,received:items.filter(r=>r.type==="in").reduce((sum,r)=>sum+r.amount,0),spent:items.filter(r=>r.type==="out").reduce((sum,r)=>sum+r.amount,0)};});
+  const maxFlow=Math.max(1,...flow.flatMap(m=>[m.received,m.spent]));
+  const flowHost=$("#pocketFlowChart");flowHost.replaceChildren();
+  flow.forEach(m=>{
+    const group=document.createElement("div");group.className="pocket-flow-month";
+    const bars=document.createElement("div");bars.className="pocket-flow-bars";
+    for(const [kind,value] of [["received",m.received],["spent",m.spent]]){
+      const bar=document.createElement("div");bar.className="pocket-flow-bar "+kind;bar.style.height=Math.max(value?4:0,value/maxFlow*100)+"%";bar.title=m.label+" "+(kind==="received"?"もらった":"つかった")+" ¥"+yen(value);bar.setAttribute("aria-label",bar.title);bars.append(bar);
+    }
+    const label=document.createElement("small");label.textContent=m.label;group.append(bars,label);flowHost.append(group);
+  });
+  const balanceValues=months.map(m=>{const end=m.key+"-31";return {...m,value:records.filter(r=>r.date<=end).reduce((sum,r)=>sum+(r.type==="in"?r.amount:-r.amount),0)};});
+  const maxBalance=Math.max(1,...balanceValues.map(m=>Math.abs(m.value)));
+  const balanceHost=$("#pocketBalanceChart");balanceHost.replaceChildren();
+  balanceValues.forEach(m=>{
+    const group=document.createElement("div");group.className="pocket-balance-month";
+    const amount=document.createElement("small");amount.textContent=(m.value<0?"−":"")+"¥"+yen(Math.abs(m.value));amount.title=m.label+"月末残高";
+    const track=document.createElement("div");track.className="pocket-balance-track";
+    const bar=document.createElement("span");bar.className=m.value<0?"negative":"positive";bar.style.height=(m.value===0?2:Math.max(4,Math.abs(m.value)/maxBalance*100))+"%";bar.setAttribute("aria-hidden","true");track.append(bar);
+    const label=document.createElement("small");label.textContent=m.label;group.append(amount,track,label);balanceHost.append(group);
+  });
+}
 function renderMonth(){
   const [year,month]=selectedMonth.split("-").map(Number);
   $("#pocketMonthLabel").textContent=year+"年"+month+"月";
@@ -104,7 +130,7 @@ function initializePocketGuide(){
 function toast(message){const node=$("#pocketToast");node.textContent=message;node.classList.add("show");setTimeout(()=>node.classList.remove("show"),2200);}
 function render(){
   $("#pocketBalance").textContent=yen(balance());
-  renderGoal();renderMonth();
+  renderGoal();renderMonth();renderHistoryCharts();
   const host=$("#pocketHistory");host.replaceChildren();
   if(!records.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="まだ記録がないよ。最初のおこづかいを登録してみよう！";host.append(empty);return;}
   [...records].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt).forEach(record=>{
