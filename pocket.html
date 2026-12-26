@@ -50,6 +50,28 @@
           <button class="pocket-button pocket-pink" type="submit">− お金をつかった</button>
         </form>
       </section>
+      <section class="pocket-insights" aria-label="貯金と月ごとの記録">
+        <article class="pocket-card pocket-goal-card">
+          <div class="pocket-history-heading"><div><span class="pocket-kicker">MY SAVING GOAL</span><h2>貯金のもくひょう</h2></div><span class="pocket-sparkle">⭐</span></div>
+          <form id="pocketGoalForm" class="pocket-goal-form">
+            <label for="pocketGoalAmount">目標金額（円）</label>
+            <div class="pocket-goal-input-row"><input id="pocketGoalAmount" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="例：5000"><button type="submit">目標を設定</button></div>
+          </form>
+          <div id="pocketGoalView" class="pocket-goal-view" aria-live="polite"><p>目標を決めて、少しずつためてみよう！</p></div>
+        </article>
+        <article class="pocket-card pocket-month-card">
+          <div class="pocket-history-heading"><div><span class="pocket-kicker">MONTHLY REPORT</span><h2>今月のおかね</h2></div><span class="pocket-sparkle">🧾</span></div>
+          <div class="pocket-month-switch"><button type="button" id="pocketMonthPrev" aria-label="前の月">‹</button><strong id="pocketMonthLabel"></strong><button type="button" id="pocketMonthNext" aria-label="次の月">›</button></div>
+          <div class="pocket-month-stats">
+            <div><small>もらった</small><strong id="pocketMonthIn">¥0</strong></div>
+            <div><small>つかった</small><strong id="pocketMonthOut">¥0</strong></div>
+            <div><small>収支</small><strong id="pocketMonthNet">¥0</strong></div>
+          </div>
+          <p class="pocket-month-count" id="pocketMonthCount">記録 0件</p>
+          <div class="pocket-calendar-heading"><strong>カレンダー</strong><small>● もらった　● つかった</small></div>
+          <div class="pocket-calendar" id="pocketCalendar" aria-label="月ごとの記録カレンダー"></div>
+        </article>
+      </section>
       <section class="pocket-card pocket-history">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">MY RECORD</span><h2>おかねのきろく</h2></div><span class="pocket-sparkle">✿</span></div>
         <div class="pocket-history-list" id="pocketHistory"><p class="pocket-empty">まだ記録がないよ。最初のおこづかいを登録してみよう！</p></div>
