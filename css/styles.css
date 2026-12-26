@@ -340,6 +340,15 @@
 .payroll-trend-bar.net{background:var(--success,#64a98a)}
 .payroll-trend-bar.composition{background:var(--accent)}
 .payroll-composition-row{grid-template-columns:78px minmax(35px,1fr) minmax(96px,auto)}
+/* STEP 25: payroll attachment management */
+.payroll-attachment-box{margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.payroll-attachment-box .panel-title{margin:0 0 6px}
+.payroll-attachment-box .panel-title h3{font-size:12px}
+.payroll-attachment-box input[type="file"]{width:100%;font-size:11px}
+.payroll-attachment-status{margin:7px 0 0;font-size:10px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.payroll-attachment-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}
+.payroll-attachment-actions small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.payroll-attachment-actions a{text-decoration:none}
 /* STEP 22: payroll deduction breakdown */
 .payroll-breakdown-fields{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--surface))}
 .payroll-breakdown-fields .panel-title{margin:0 0 7px}
