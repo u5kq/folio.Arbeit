@@ -80,6 +80,7 @@ function renderMonth(){
   $("#pocketMonthIn").textContent="¥"+yen(received);$("#pocketMonthOut").textContent="¥"+yen(spent);
   const net=$("#pocketMonthNet");net.textContent=(received-spent<0?"−":"+")+"¥"+yen(Math.abs(received-spent));net.className=received-spent<0?"is-negative":"is-positive";
   $("#pocketMonthCount").textContent="記録 "+items.length+"件";
+  renderCategorySummary(items);
   const host=$("#pocketCalendar");host.replaceChildren();
   ["日","月","火","水","木","金","土"].forEach(day=>{const el=document.createElement("span");el.className="pocket-calendar-weekday";el.textContent=day;host.append(el);});
   const first=new Date(year,month-1,1).getDay(),last=new Date(year,month,0).getDate();
