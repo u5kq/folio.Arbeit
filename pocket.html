@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff3cf">
+  <meta name="description" content="おこづかいをもらったら、使ったら。たのしく記録する、かんたん家計簿。">
+  <title>おこづかいノート｜folio.</title>
+  <link rel="manifest" href="./pocket.webmanifest">
+  <link rel="stylesheet" href="./css/pocket.css">
+</head>
+<body>
+  <div class="pocket-shell">
+    <header class="pocket-header">
+      <a class="pocket-brand" href="./pocket.html">おこづかい<span>ノート</span></a>
+      <a class="pocket-switch" href="./index.html#home">Arbeitモードへ ↗</a>
+    </header>
+    <main>
+      <section class="pocket-hero">
+        <span class="pocket-sticker">★ MY LITTLE WALLET ★</span>
+        <h1>おかねのこと、<br><em>たのしく</em> のこそう！</h1>
+        <p>もらったお金と、つかったお金をかんたん記録。</p>
+        <div class="pocket-balance-card">
+          <span>いま のこっているお金</span>
+          <strong><small>¥</small><b id="pocketBalance">0</b></strong>
+          <div class="pocket-balance-deco" aria-hidden="true">♡　✦　♡</div>
+        </div>
+      </section>
+      <section class="pocket-actions" aria-label="お金を記録">
+        <form id="pocketForm" class="pocket-card">
+          <div class="pocket-card-title"><span class="pocket-icon">🎁</span><div><h2 id="pocketFormTitle">おこづかいをもらった！</h2><p>もらった金額を入力してね</p></div></div>
+          <label>金額（円）<input id="pocketAmount" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="500" required></label>
+          <div class="pocket-form-row">
+            <label>いつ？<input id="pocketDate" type="date" required></label>
+            <label>メモ<select id="pocketCategory"><option value="おこづかい">おこづかい</option><option value="お手伝い">お手伝い</option><option value="お祝い">お祝い</option><option value="そのほか">そのほか</option></select></label>
+          </div>
+          <button class="pocket-button pocket-yellow" type="submit">＋ お金をもらった</button>
+        </form>
+        <form id="pocketSpendForm" class="pocket-card pocket-spend-card">
+          <div class="pocket-card-title"><span class="pocket-icon">🛍️</span><div><h2>お買いものした！</h2><p>つかった金額を入力してね</p></div></div>
+          <label>金額（円）<input id="pocketSpendAmount" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="200" required></label>
+          <div class="pocket-form-row">
+            <label>いつ？<input id="pocketSpendDate" type="date" required></label>
+            <label>なにに使った？<select id="pocketSpendCategory"><option value="おやつ">おやつ</option><option value="おもちゃ">おもちゃ</option><option value="本">本</option><option value="文房具">文房具</option><option value="そのほか">そのほか</option></select></label>
+          </div>
+          <button class="pocket-button pocket-pink" type="submit">− お金をつかった</button>
+        </form>
+      </section>
+      <section class="pocket-card pocket-history">
+        <div class="pocket-history-heading"><div><span class="pocket-kicker">MY RECORD</span><h2>おかねのきろく</h2></div><span class="pocket-sparkle">✿</span></div>
+        <div class="pocket-history-list" id="pocketHistory"><p class="pocket-empty">まだ記録がないよ。最初のおこづかいを登録してみよう！</p></div>
+      </section>
+      <section class="pocket-footer-card">
+        <strong>ちょっとずつ、ためていこう。</strong>
+        <p>このアプリの記録は、いま使っている端末の中に保存されるよ。</p>
+      </section>
+    </main>
+    <footer class="pocket-footer">
+      <button id="pocketInstall" class="pocket-install" type="button">📲 この端末に追加</button>
+      <a href="./index.html#home">お仕事・収入管理のArbeitモードはこちら</a>
+      <small>folio. · おこづかいノート</small>
+    </footer>
+  </div>
+  <div id="pocketToast" class="pocket-toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./js/pocket.js"></script>
+</body>
+</html>
