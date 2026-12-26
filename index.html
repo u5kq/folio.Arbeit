@@ -89,6 +89,24 @@
           <article class="work-summary-card apricot"><span>今月の実働時間</span><strong id="workMonthHours">0<small>時間</small></strong></article>
           <article class="work-summary-card mint"><span>今月の給与見込み</span><strong id="workMonthPay">¥0</strong></article>
         </div>
+        <section class="panel-card work-schedule-panel" aria-labelledby="workScheduleHeading">
+          <div class="panel-title"><h2 id="workScheduleHeading">シフト予定カレンダー</h2><span class="tag">予定管理</span></div>
+          <p class="form-hint">これからの勤務予定を登録して、週ごとに確認できます。予定と実際の勤務記録は別々に管理されます。</p>
+          <div class="schedule-week-controls"><button type="button" class="secondary-button" id="schedulePrevWeek">← 前の週</button><strong id="scheduleWeekLabel">今週</strong><button type="button" class="secondary-button" id="scheduleNextWeek">次の週 →</button></div>
+          <div id="scheduleWeekGrid" class="schedule-week-grid" aria-live="polite"></div>
+          <div class="schedule-summary" id="scheduleWeekSummary"></div>
+          <form id="shiftPlanForm" class="work-form compact-form">
+            <h3>シフト予定を追加</h3>
+            <label class="onboarding-field">勤務先<select id="shiftPlanPlace" required><option value="">勤務先を選択</option></select></label>
+            <label class="onboarding-field">勤務日<input id="shiftPlanDate" type="date" required></label>
+            <div class="form-two-columns"><label class="onboarding-field">開始時刻<input id="shiftPlanStart" type="time" required></label><label class="onboarding-field">終了時刻<input id="shiftPlanEnd" type="time" required></label></div>
+            <label class="onboarding-field">休憩時間（分）<input id="shiftPlanBreak" type="number" min="0" max="1440" step="1" value="0" required></label>
+            <div class="work-estimate"><div><span>予定実働</span><strong id="shiftPlanHours">—</strong></div><div><span>給与見込み</span><strong id="shiftPlanPay">—</strong></div></div>
+            <div class="form-actions"><button type="submit" class="primary-button">予定を登録</button></div>
+          </form>
+          <h3 class="schedule-upcoming-heading">これからのシフト</h3>
+          <div id="shiftPlanList" class="shift-plan-list"></div>
+        </section>
         <div class="panel-card">
           <div class="panel-title"><h2>勤務先</h2><span class="tag" id="workplaceCount">0件</span></div>
           <div id="workplaceList" class="workplace-list"><p class="muted">勤務先はまだ登録されていません。</p></div>
