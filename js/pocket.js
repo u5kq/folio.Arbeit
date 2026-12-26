@@ -30,7 +30,7 @@ function validatePocketBackup(payload){
     ids.add(record.id);
   }
   if(payload.wishes!==undefined&&(!Array.isArray(payload.wishes)||payload.wishes.length>50||payload.wishes.some(w=>!w||typeof w.id!=="string"||typeof w.name!=="string"||!w.name.trim()||w.name.length>40||!Number.isSafeInteger(w.amount)||w.amount<1||w.amount>1000000||typeof w.done!=="boolean")))throw new Error("ほしいものリストの内容を確認できなかったよ。");
-  if(payload.plans!==undefined&&(!Array.isArray(payload.plans)||payload.plans.length>200||payload.plans.some(p=>!p||typeof p.id!=="string"||typeof p.title!=="string"||!p.title.trim()||p.title.length>40||!["in","out"].includes(p.type)||!Number.isSafeInteger(p.amount)||p.amount<1||p.amount>1000000||!isValidDate(p.date)||(p.memo!==undefined&&(typeof p.memo!=="string"||p.memo.length>80))||typeof p.done!=="boolean")))throw new Error("予定カレンダーの内容を確認できなかったよ。");
+  if(payload.plans!==undefined&&(!Array.isArray(payload.plans)||payload.plans.length>200||payload.plans.some(p=>!p||typeof p.id!=="string"||typeof p.title!=="string"||!p.title.trim()||p.title.length>40||!["in","out"].includes(p.type)||!Number.isSafeInteger(p.amount)||p.amount<1||p.amount>1000000||!isValidDate(p.date)||(p.memo!==undefined&&(typeof p.memo!=="string"||p.memo.length>80))||(p.recordId!==undefined&&(typeof p.recordId!=="string"||p.recordId.length>80))||typeof p.done!=="boolean")))throw new Error("予定カレンダーの内容を確認できなかったよ。");
   return {records:payload.records,wishes:payload.wishes||[],plans:payload.plans||[]};
 }
 const WISH_KEY="folio-pocket-wishes-v1";
@@ -42,7 +42,7 @@ function saveWishes(){localStorage.setItem(WISH_KEY,JSON.stringify(wishes));}
 function loadPlans(){
   try{
     const value=JSON.parse(localStorage.getItem(PLAN_KEY)||"[]");
-    plans=Array.isArray(value)?value.filter(p=>p&&typeof p.id==="string"&&typeof p.title==="string"&&p.title.trim()&&p.title.length<=40&&["in","out"].includes(p.type)&&Number.isSafeInteger(p.amount)&&p.amount>0&&p.amount<=1000000&&isValidDate(p.date)&&(p.memo===undefined||typeof p.memo==="string"&&p.memo.length<=80)&&typeof p.done==="boolean").slice(0,200):[];
+    plans=Array.isArray(value)?value.filter(p=>p&&typeof p.id==="string"&&typeof p.title==="string"&&p.title.trim()&&p.title.length<=40&&["in","out"].includes(p.type)&&Number.isSafeInteger(p.amount)&&p.amount>0&&p.amount<=1000000&&isValidDate(p.date)&&(p.memo===undefined||typeof p.memo==="string"&&p.memo.length<=80)&&(p.recordId===undefined||typeof p.recordId==="string"&&p.recordId.length<=80)&&typeof p.done==="boolean").slice(0,200):[];
   }catch{plans=[];}
 }
 function savePlans(){localStorage.setItem(PLAN_KEY,JSON.stringify(plans));}
@@ -74,14 +74,55 @@ function renderPlans(){
       const done=document.createElement("button");done.type="button";done.textContent="実績にする";
       done.addEventListener("click",()=>{
         if(!confirm("この予定を実際の記録に追加する？予定日ではなく、今日の日付で記録するよ。"))return;
-        if(!add(plan.type,plan.amount,today(),plan.title,plan.memo||""))return;
-        plans=plans.map(p=>p.id===plan.id?{...p,done:true}:p);savePlans();renderPlans();toast("予定を実績にしたよ！");
+        const recordId=add(plan.type,plan.amount,today(),plan.title,plan.memo||"");
+        if(!recordId)return;
+        plans=plans.map(p=>p.id===plan.id?{...p,done:true,recordId}:p);savePlans();renderPlans();toast("予定を実績にしたよ！");
       });
       actions.append(done);
     }else{const label=document.createElement("span");label.textContent="記録済み";actions.append(label);}
     const remove=document.createElement("button");remove.type="button";remove.textContent="削除";
     remove.addEventListener("click",()=>{if(!confirm("この予定を削除する？"))return;plans=plans.filter(p=>p.id!==plan.id);savePlans();renderPlans();toast("予定を削除したよ");});
     actions.append(remove);card.append(date,body,actions);host.append(card);
+  });
+}
+function renderPlanComparison(){
+  const host=$("#pocketPlanAnalysisList");if(!host)return;
+  const monthPlans=plans.filter(p=>p.date.slice(0,7)===selectedMonth);
+  const summarize=type=>{
+    const group=monthPlans.filter(p=>p.type===type);
+    const planned=group.reduce((sum,p)=>sum+p.amount,0);
+    const actual=group.reduce((sum,p)=>{
+      const linked=records.find(r=>r.id===p.recordId);
+      return sum+(p.done&&linked&&linked.type===type?linked.amount:0);
+    },0);
+    return {planned,actual};
+  };
+  const income=summarize("in"),expense=summarize("out");
+  $("#pocketPlanIncomeSummary").textContent="予定 ¥"+yen(income.planned);
+  $("#pocketPlanIncomeVariance").textContent="実績 ¥"+yen(income.actual)+"（差 "+(income.actual-income.planned>=0?"+":"−")+"¥"+yen(Math.abs(income.actual-income.planned))+"）";
+  $("#pocketPlanExpenseSummary").textContent="予定 ¥"+yen(expense.planned);
+  $("#pocketPlanExpenseVariance").textContent="実績 ¥"+yen(expense.actual)+"（差 "+(expense.actual-expense.planned>=0?"+":"−")+"¥"+yen(Math.abs(expense.actual-expense.planned))+"）";
+  host.replaceChildren();
+  if(!monthPlans.length){const empty=document.createElement("p");empty.className="pocket-empty";empty.textContent="この月の予定はまだないよ。";host.append(empty);return;}
+  [...monthPlans].sort((a,b)=>a.date.localeCompare(b.date)).forEach(plan=>{
+    const linked=plan.recordId?records.find(r=>r.id===plan.recordId):null;
+    const card=document.createElement("article");card.className="pocket-plan-analysis-item";
+    const title=document.createElement("strong");title.textContent=plan.title;
+    const kind=document.createElement("small");kind.textContent=plan.type==="in"?"収入":"支出";
+    const planned=document.createElement("span");planned.textContent="予定 ¥"+yen(plan.amount);
+    const actual=document.createElement("span");actual.textContent=linked?"実績 ¥"+yen(linked.amount):"実績 未登録";
+    const variance=document.createElement("b");
+    if(linked){
+      const diff=linked.amount-plan.amount;
+      variance.textContent="差額 "+(diff>0?"+":"") +"¥"+yen(diff);
+      variance.className=diff===0?"is-even":(diff>0?"is-over":"is-under");
+    }else{
+      variance.textContent=plan.done?"記録が見つかりません":"未実施";
+      variance.className="is-pending";
+    }
+    const top=document.createElement("div");top.className="pocket-plan-analysis-top";top.append(title,kind);
+    const values=document.createElement("div");values.className="pocket-plan-analysis-values";values.append(planned,actual,variance);
+    card.append(top,values);host.append(card);
   });
 }
 function notifyDuePlans(){
@@ -208,7 +249,7 @@ function renderMonth(){
   $("#pocketMonthIn").textContent="¥"+yen(received);$("#pocketMonthOut").textContent="¥"+yen(spent);
   const net=$("#pocketMonthNet");net.textContent=(received-spent<0?"−":"+")+"¥"+yen(Math.abs(received-spent));net.className=received-spent<0?"is-negative":"is-positive";
   $("#pocketMonthCount").textContent="記録 "+items.length+"件";
-  renderCategorySummary(items);
+  renderCategorySummary(items);renderPlanComparison();
   const host=$("#pocketCalendar");host.replaceChildren();
   ["日","月","火","水","木","金","土"].forEach(day=>{const el=document.createElement("span");el.className="pocket-calendar-weekday";el.textContent=day;host.append(el);});
   const first=new Date(year,month-1,1).getDay(),last=new Date(year,month,0).getDate();
@@ -299,7 +340,7 @@ function renderCategorySummary(items){
 }
 function render(){
   $("#pocketBalance").textContent=yen(balance());
-  renderGoal();renderWishes();renderMonth();renderHistoryCharts();
+  renderGoal();renderWishes();renderMonth();renderHistoryCharts();renderPlans();
   renderRecordFilters();
   const host=$("#pocketHistory");host.replaceChildren();
   const {items,invalid}=getFilteredRecords();
@@ -389,8 +430,9 @@ function applyShortcutEntry(){
 function add(type,amount,date,category,memo=""){
   if(!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!isValidDate(date)||!String(category||"").trim()||String(category).length>20||String(memo).length>80){toast("種類・金額・日付・カテゴリを確認してね");return false;}
   if(type==="out"&&amount>balance()){toast("のこっている金額より大きいよ。金額を確認してね");return false;}
-  records.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type,amount,date,category:String(category).slice(0,20),memo:String(memo).trim().slice(0,80),createdAt:Date.now()});
-  save();render();return true;
+  const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  records.push({id,type,amount,date,category:String(category).slice(0,20),memo:String(memo).trim().slice(0,80),createdAt:Date.now()});
+  save();render();return id;
 }
 $("#pocketDate").value=today();$("#pocketSpendDate").value=today();
 $("#pocketForm").addEventListener("submit",event=>{event.preventDefault();const ok=add("in",Number($("#pocketAmount").value),$("#pocketDate").value,$("#pocketCategory").value,$("#pocketMemo").value);if(ok){event.target.reset();$("#pocketDate").value=today();$("#pocketMemo").value="";toast("おこづかいを記録したよ！");}});
