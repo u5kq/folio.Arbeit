@@ -432,3 +432,25 @@
 .month-review-note{margin:10px 1px 0;font-size:9px;line-height:1.7;color:var(--muted)}
 .month-review-section .tag{font-size:9px;max-width:48%;overflow-wrap:anywhere;text-align:right}
 @media(min-width:620px){.month-review-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* STEP 43: WORK shift planner */
+.schedule-week-controls{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:12px 0}
+.schedule-week-controls strong{text-align:center;font-size:11px}
+.schedule-week-controls button{padding:8px 10px;font-size:10px}
+.schedule-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.schedule-day-card{display:grid;align-content:start;gap:6px;min-width:0;min-height:92px;padding:7px 5px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.schedule-day-card>strong{font-size:9px;text-align:center}
+.schedule-day-card.is-today{border-color:var(--accent);background:var(--surface-soft,var(--surface))}
+.schedule-day-empty{font-size:8px;text-align:center;color:var(--muted);margin-top:10px}
+.schedule-day-plan{display:grid;gap:3px;padding:5px 3px;border-radius:7px;background:var(--surface-soft,var(--surface))}
+.schedule-day-plan b{font-size:8px;overflow-wrap:anywhere}
+.schedule-day-plan span{font-size:8px;color:var(--muted);text-align:center}
+.schedule-summary{margin:10px 0 17px;padding:11px;border-radius:11px;background:var(--surface-soft,var(--surface));font-size:10px;font-weight:750;line-height:1.6}
+.schedule-upcoming-heading{margin:18px 0 8px;font-size:13px}
+.shift-plan-list{display:grid;gap:8px}
+.shift-plan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.shift-plan-info{display:grid;gap:5px;min-width:0}
+.shift-plan-info strong{font-size:10px;overflow-wrap:anywhere}
+.shift-plan-info span{font-size:9px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:370px){.schedule-week-grid{gap:3px}.schedule-day-card{padding:6px 2px}.schedule-day-card>strong,.schedule-day-plan b,.schedule-day-plan span{font-size:7px}.schedule-week-controls{gap:4px}.schedule-week-controls button{padding:7px 5px;font-size:9px}}
