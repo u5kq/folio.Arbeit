@@ -198,6 +198,12 @@
             </div>
             <p id="payrollValidation" class="form-hint" aria-live="polite">給与明細の金額を入力してください。</p>
             <label class="onboarding-field">メモ（任意）<input id="payrollNote" type="text" maxlength="80" placeholder="例：○月分の給与"></label>
+            <section class="payroll-attachment-box" aria-labelledby="payrollAttachmentTitle">
+              <div class="panel-title"><h3 id="payrollAttachmentTitle">給与明細ファイル（任意）</h3><span class="tag">端末内保存</span></div>
+              <p class="form-hint">PDF・JPEG・PNG・WebPに対応。1ファイル1.5MBまで。ファイルはこの端末内に保存されます。</p>
+              <label class="onboarding-field">ファイルを選択<input id="payrollAttachment" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label>
+              <p id="payrollAttachmentStatus" class="payroll-attachment-status" aria-live="polite">ファイルは添付されていません。</p>
+            </section>
             <div class="form-actions"><button class="secondary-button" id="cancelPayrollEdit" type="button" hidden>編集をやめる</button><button class="primary-button" id="savePayrollRecord" type="submit">給与明細を保存</button></div>
           </form>
           <p class="form-hint">給与明細はMONEYの収入記録とは別に保存します。二重計上を避けるため、MONEYへ自動登録はしません。年間合計は支給日ベースです。</p>
