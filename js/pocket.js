@@ -22,7 +22,8 @@ function validatePocketBackup(payload){
     if(!record||typeof record.id!=="string"||!record.id||ids.has(record.id)||!["in","out"].includes(record.type)||!Number.isSafeInteger(record.amount)||record.amount<1||record.amount>1000000||typeof record.date!=="string"||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(record.date)||typeof record.category!=="string"||record.category.length>20||(record.memo!==undefined&&(typeof record.memo!=="string"||record.memo.length>80)))throw new Error("バックアップの内容を確認できなかったよ。元のファイルを確認してね。");
     ids.add(record.id);
   }
-  return payload.records;
+  if(payload.wishes!==undefined&&(!Array.isArray(payload.wishes)||payload.wishes.length>50||payload.wishes.some(w=>!w||typeof w.id!=="string"||typeof w.name!=="string"||!w.name.trim()||w.name.length>40||!Number.isSafeInteger(w.amount)||w.amount<1||w.amount>1000000||typeof w.done!=="boolean")))throw new Error("ほしいものリストの内容を確認できなかったよ。");
+  return {records:payload.records,wishes:payload.wishes||[]};
 }
 const WISH_KEY="folio-pocket-wishes-v1";
 let wishes=[];
@@ -139,7 +140,7 @@ function initializePocketInsights(){
   renderGoal();renderMonth();
 }
 function initializePocketDataTools(){
-  $("#pocketExport").addEventListener("click",()=>{try{downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records});toast("バックアップを保存したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
+  $("#pocketExport").addEventListener("click",()=>{try{downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes});toast("バックアップを保存したよ！");}catch{toast("保存できなかったよ。もう一度試してね");}});
   const input=$("#pocketImportFile");
   $("#pocketImport").addEventListener("click",()=>input.click());
   input.addEventListener("change",async()=>{
@@ -149,8 +150,8 @@ function initializePocketDataTools(){
       const payload=JSON.parse(await file.text());
       const restored=validatePocketBackup(payload);
       if(!confirm("今の記録を先にバックアップしてから、このファイルの内容に置き換えるよ。いいかな？"))return;
-      downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records},"before-restore");
-      records=restored;save();render();toast("記録を復元したよ！");
+      downloadPocketBackup({app:POCKET_BACKUP_APP,schemaVersion:POCKET_BACKUP_VERSION,exportedAt:new Date().toISOString(),records,wishes},"before-restore");
+      records=restored.records;wishes=restored.wishes;save();saveWishes();render();toast("記録とほしいものリストを復元したよ！");
     }catch(error){toast(error.message||"読み込めなかったよ");}
     finally{input.value="";}
   });
