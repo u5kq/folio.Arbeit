@@ -1149,6 +1149,36 @@ function exportPayrollFiscalArchive() {
   downloadBackup(payload,"payroll-fy"+year);
   showToast(year+"年度の給与明細をバックアップしました");
 }
+function csvCell(value) {
+  let text=String(value??"");
+  if(/^[\s]*[=+@]/.test(text)||/^[\s]*-/.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+function downloadPayrollCsv() {
+  const year=Number(document.querySelector("#payrollArchiveYear")?.value);
+  const month=document.querySelector("#payrollArchiveMonth")?.value||"all";
+  const attachment=document.querySelector("#payrollArchiveAttachment")?.value||"all";
+  if(!Number.isInteger(year)||year<1900||year>9999){showToast("対象年度を確認してください");return;}
+  const records=payrollRecordsCache.filter(record=>payrollFiscalYear(record.payday)===year&&
+    (month==="all"||record.payday.slice(5,7)===month)&&
+    (attachment==="all"||(attachment==="attached"?isSafePayrollAttachment(record.attachment):!record.attachment)))
+    .sort((a,b)=>a.payday.localeCompare(b.payday));
+  if(!records.length){showToast("出力する給与明細がありません");return;}
+  const headers=["支給日","対象勤務期間開始","対象勤務期間終了","勤務先","総支給額","控除額合計","差引支給額","予定受取額","予定との差額",...PAYROLL_EARNING_FIELDS.map(field=>field.label),...PAYROLL_DEDUCTION_FIELDS.map(field=>field.label),"添付ファイル名","メモ"];
+  const rows=records.map(record=>[
+    record.payday,record.periodStart||"",record.periodEnd||"",record.workplace||"",record.gross??"",record.deductions??"",record.net??"",record.expected??"",
+    Number(record.net||0)-Number(record.expected||0),
+    ...PAYROLL_EARNING_FIELDS.map(field=>record[field.key]??""),
+    ...PAYROLL_DEDUCTION_FIELDS.map(field=>record[field.key]??""),
+    isSafePayrollAttachment(record.attachment)?record.attachment.name:"",record.note||""
+  ]);
+  const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="folio-arbeit-payroll-"+year+"-"+(month==="all"?"all":month)+".csv";
+  document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(records.length+"件の給与明細をCSV出力しました");
+}
 function renderPayrollRecords() {
   const list=document.querySelector("#payrollRecordList");if(!list)return;list.replaceChildren();
   const sorted=[...payrollRecordsCache].sort((a,b)=>b.payday.localeCompare(a.payday)||b.createdAt.localeCompare(a.createdAt));
@@ -1222,6 +1252,7 @@ async function initializePayroll() {
   document.querySelector("#payrollAnalysisYear")?.addEventListener("change", renderPayrollAnalytics);
   ["#payrollArchiveYear","#payrollArchiveMonth","#payrollArchiveAttachment"].forEach(selector=>document.querySelector(selector)?.addEventListener("change",renderPayrollArchive));
   document.querySelector("#exportPayrollArchive")?.addEventListener("click",exportPayrollFiscalArchive);
+  document.querySelector("#exportPayrollCsv")?.addEventListener("click",downloadPayrollCsv);
   document.querySelector("#payrollAttachment").addEventListener("change",event=>{
     const file=event.target.files?.[0],status=document.querySelector("#payrollAttachmentStatus");
     if(!file){status.textContent=payrollAttachmentLabel(getPayrollAttachment(editingPayrollId));return;}
