@@ -151,6 +151,15 @@
             <div><small>収支</small><strong id="pocketMonthNet">¥0</strong></div>
           </div>
           <p class="pocket-month-count" id="pocketMonthCount">記録 0件</p>
+          <section class="pocket-budget" aria-labelledby="pocketBudgetTitle">
+            <div class="pocket-budget-heading"><div><span class="pocket-kicker">MONTHLY SPENDING BUDGET</span><h3 id="pocketBudgetTitle">🎯 今月のつかう予算</h3></div><span>💡</span></div>
+            <form id="pocketBudgetForm" class="pocket-budget-form">
+              <label for="pocketBudgetAmount">この月に使ってよい金額（円）</label>
+              <div><input id="pocketBudgetAmount" type="number" min="1" max="10000000" step="1" inputmode="numeric" placeholder="例：3000"><button type="submit">予算を設定</button></div>
+            </form>
+            <div id="pocketBudgetView" class="pocket-budget-view" aria-live="polite"><p>予算を決めると、残り金額がここに表示されるよ。</p></div>
+            <p class="pocket-budget-note">選択中の月の支出記録を集計するよ。予算を超えても記録は消えず、使いすぎの目安として表示するよ。</p>
+          </section>
           <div class="pocket-category-summary"><strong>つかったお金の内訳</strong><div id="pocketCategorySummary"><p>まだ支出の記録がないよ。</p></div></div>
           <div class="pocket-calendar-heading"><strong>カレンダー</strong><small>● もらった　● つかった　● 予定</small></div>
           <div class="pocket-calendar" id="pocketCalendar" aria-label="月ごとの記録カレンダー"></div>
