@@ -350,17 +350,46 @@ async function initializeWork(){
   document.querySelector("#schedulePrevWeek").addEventListener("click",()=>{scheduleWeekStart.setDate(scheduleWeekStart.getDate()-7);renderShiftPlans();});
   document.querySelector("#scheduleNextWeek").addEventListener("click",()=>{scheduleWeekStart.setDate(scheduleWeekStart.getDate()+7);renderShiftPlans();});
   ["#shiftPlanPlace","#shiftPlanStart","#shiftPlanEnd","#shiftPlanBreak"].forEach(selector=>document.querySelector(selector).addEventListener("input",updateShiftPlanEstimate));
+  document.querySelector("#shiftPlanRepeat").addEventListener("change",()=>{
+    const repeating=document.querySelector("#shiftPlanRepeat").value!=="none";
+    document.querySelector("#shiftRepeatUntilWrap").hidden=!repeating;
+    document.querySelector("#shiftRepeatUntil").required=repeating;
+    document.querySelector("#shiftRepeatHelp").textContent=repeating?"開始日から終了日まで、同じ曜日・時刻で予定を作成します。既存の同じ予定は重複登録しません。":"通常の1回登録です。繰り返しを選ぶと、終了日までの予定をまとめて作成できます（最大52件）。";
+  });
   document.querySelector("#shiftPlanForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const workplaceId=document.querySelector("#shiftPlanPlace").value,date=document.querySelector("#shiftPlanDate").value,start=document.querySelector("#shiftPlanStart").value,end=document.querySelector("#shiftPlanEnd").value,breakMinutes=Number(document.querySelector("#shiftPlanBreak").value);
     const place=workplacesCache.find(p=>p.id===workplaceId),calc=place&&calculateWork(start,end,breakMinutes,place.hourlyWage);
     const parsedDate=date?new Date(`${date}T12:00:00`):null;
     const validDate=!!parsedDate&&!Number.isNaN(parsedDate.getTime())&&localDateString(parsedDate)===date;
-    if(!place||!validDate||!start||!end||!Number.isInteger(breakMinutes)||breakMinutes<0||!calc){showToast("勤務先・日付・時刻・休憩時間を確認してください");return;}
-    if(shiftPlansCache.length>=500){showToast("シフト予定は500件まで保存できます");return;}
-    const plan={id:makeId(),workplaceId,date,start,end,breakMinutes,hourlyWage:place.hourlyWage,createdAt:new Date().toISOString()};
-    try{shiftPlansCache=[...shiftPlansCache,plan];await setValue(SHIFT_PLANS_KEY,shiftPlansCache);renderShiftPlans();document.querySelector("#shiftPlanForm").reset();document.querySelector("#shiftPlanDate").value=date;document.querySelector("#shiftPlanBreak").value="0";updateShiftPlanEstimate();showToast("シフト予定を登録しました");}
-    catch(error){shiftPlansCache=shiftPlansCache.filter(p=>p.id!==plan.id);showToast("シフト予定を保存できませんでした");}
+    const repeat=document.querySelector("#shiftPlanRepeat").value;
+    const until=document.querySelector("#shiftRepeatUntil").value;
+    const untilDate=until?new Date(`${until}T12:00:00`):null;
+    const validUntil=repeat==="none"||!!untilDate&&!Number.isNaN(untilDate.getTime())&&localDateString(untilDate)===until&&until>=date;
+    if(!place||!validDate||!start||!end||!Number.isInteger(breakMinutes)||breakMinutes<0||!calc||!["none","weekly","biweekly"].includes(repeat)||!validUntil){showToast("勤務先・日付・時刻・休憩時間・終了日を確認してください");return;}
+    const dates=[date];
+    if(repeat!=="none"){
+      const cursor=new Date(parsedDate);
+      const step=repeat==="weekly"?7:14;
+      while(true){cursor.setDate(cursor.getDate()+step);const next=localDateString(cursor);if(next>until)break;dates.push(next);if(dates.length>52){showToast("一度に作成できる予定は最大52件です。終了日を短くしてください");return;}}
+    }
+    const newPlans=dates.map(day=>({id:makeId(),workplaceId,date:day,start,end,breakMinutes,hourlyWage:place.hourlyWage,createdAt:new Date().toISOString()}))
+      .filter(plan=>!shiftPlansCache.some(old=>old.workplaceId===plan.workplaceId&&old.date===plan.date&&old.start===plan.start&&old.end===plan.end));
+    if(!newPlans.length){showToast("同じ予定がすでに登録されています");return;}
+    if(shiftPlansCache.length+newPlans.length>500){showToast("シフト予定は合計500件まで保存できます");return;}
+    const previousPlans=shiftPlansCache;
+    try{
+      shiftPlansCache=[...shiftPlansCache,...newPlans];
+      await setValue(SHIFT_PLANS_KEY,shiftPlansCache);
+      renderShiftPlans();
+      document.querySelector("#shiftPlanForm").reset();
+      document.querySelector("#shiftPlanDate").value=date;
+      document.querySelector("#shiftPlanBreak").value="0";
+      document.querySelector("#shiftRepeatUntilWrap").hidden=true;
+      document.querySelector("#shiftRepeatUntil").required=false;
+      updateShiftPlanEstimate();
+      showToast(`${newPlans.length}件のシフト予定を登録しました`);
+    }catch(error){shiftPlansCache=previousPlans;showToast("シフト予定を保存できませんでした");}
   });
   document.querySelector("#workplaceForm").addEventListener("submit",async event=>{
     event.preventDefault();const name=document.querySelector("#workplaceName").value.trim(),wage=Number(document.querySelector("#workplaceWage").value);
