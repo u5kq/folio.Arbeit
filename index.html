@@ -16,7 +16,8 @@
       <a class="wordmark" href="#home" aria-label="folio.Arbeit ホーム">folio<span>.</span><b>Arbeit</b></a>
       <div class="topbar-actions">
         <span class="status-pill"><i></i> ローカル保存</span>
-        <button class="icon-button" id="installButton" type="button" hidden aria-label="アプリをインストール">＋</button>
+        <a class="mode-switch-link" href="./pocket.html">おこづかいモードへ</a>
+        <button class="install-button" id="installButton" type="button" aria-label="タブレット・スマホに追加">アプリを追加</button>
       </div>
     </header>
 
@@ -210,6 +211,11 @@
           </form>
           <p class="form-hint">給与明細はMONEYの収入記録とは別に保存します。二重計上を避けるため、MONEYへ自動登録はしません。年間合計は支給日ベースです。</p>
           <div class="panel-title"><h3>給与明細の履歴</h3><span class="tag">新しい支給日順</span></div>
+          <section class="payroll-compare-panel" aria-labelledby="payrollCompareTitle">
+            <div class="panel-title"><h3 id="payrollCompareTitle">給与明細の比較・差異分析</h3><span class="tag">2件を選択</span></div>
+            <p class="form-hint">履歴から比較する明細を2件選ぶと、総支給・控除・手取りと入力済み内訳の差を確認できます。</p>
+            <div id="payrollCompareResult" class="payroll-compare-result" aria-live="polite"><p class="form-hint">比較する明細を2件選んでください。</p></div>
+          </section>
           <div id="payrollRecordList" class="money-record-list"></div>
           <section class="payroll-archive" aria-labelledby="payrollArchiveTitle">
             <div class="panel-title"><h3 id="payrollArchiveTitle">給与明細アーカイブ</h3><span class="tag">4月〜翌3月</span></div>
