@@ -478,6 +478,7 @@ function calculateSimulation() {
   document.querySelector("#simulationMonthIncome").textContent=yen(monthly);
   renderSimulationProjection(forecast);
   renderTaxSystemChecks({ ...getSimulationIncomeSnapshot(), grossIncome: yearly });
+  renderCalendarYearIncome();
   updateSimulationYearPlanValues();
   renderSimulationDayAnalysis();
   const advice = document.querySelector("#simulationAdvice");
@@ -854,7 +855,7 @@ async function initializeMoney() {
     const old=moneyRecordsCache.find(r=>r.id===editingMoneyId);
     const record={id:editingMoneyId||makeId(),type,amount,date,category,note,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     const next=editingMoneyId?moneyRecordsCache.map(r=>r.id===editingMoneyId?record:r):[...moneyRecordsCache,record];
-    try { await setValue(MONEY_KEY,next); moneyRecordsCache=next; resetMoneyForm(); renderMoneyRecords(); updateMoneySummary(); await refreshDashboard(); showToast("収支を保存しました"); }
+    try { await setValue(MONEY_KEY,next); moneyRecordsCache=next; resetMoneyForm(); renderMoneyRecords(); updateMoneySummary(); renderCalendarYearIncome(); await refreshDashboard(); showToast("収支を保存しました"); }
     catch(error) { showToast("収支を保存できませんでした"); }
   });
   document.querySelector("#cancelMoneyEdit").addEventListener("click",resetMoneyForm);
@@ -955,6 +956,75 @@ function getSimulationIncomeSnapshot() {
     totalHours: forecast.reduce((sum, month) => sum + month.hours, 0),
     workplaces: [...workplaces.values()]
   };
+}
+
+function getCalendarYearIncome(year) {
+  const prefix = String(year) + "-";
+  const records = moneyRecordsCache.filter(record => String(record.date || "").startsWith(prefix));
+  const salary = records.filter(record => record.type === "income" && record.category === "給与")
+    .reduce((sum, record) => sum + Math.max(0, Number(record.amount) || 0), 0);
+  const otherIncome = records.filter(record => record.type === "income" && record.category !== "給与")
+    .reduce((sum, record) => sum + Math.max(0, Number(record.amount) || 0), 0);
+  const workLogEstimate = workRecordsCache.filter(record => String(record.date || "").startsWith(prefix))
+    .reduce((sum, record) => sum + Math.max(0, Number(record.estimatedPay) || 0), 0);
+  const forecastMonths = getSimulationYearForecast().filter(month => month.monthKey.startsWith(prefix));
+  return {
+    year, salary, otherIncome, recordedIncome: salary + otherIncome, workLogEstimate,
+    plannedIncome: forecastMonths.reduce((sum, month) => sum + month.income, 0),
+    plannedHours: forecastMonths.reduce((sum, month) => sum + month.hours, 0),
+    coveredMonths: forecastMonths.length,
+    months: forecastMonths.map(month => month.monthKey)
+  };
+}
+
+function renderCalendarYearIncome() {
+  const select = document.querySelector("#calendarIncomeYear");
+  const host = document.querySelector("#calendarIncomeSummary");
+  if (!select || !host) return;
+  const currentYear = new Date().getFullYear();
+  if (!select.options.length) {
+    for (let year = currentYear - 4; year <= currentYear + 1; year++) {
+      const option = document.createElement("option");
+      option.value = String(year);
+      option.textContent = year + "年";
+      select.append(option);
+    }
+    select.value = String(currentYear);
+    select.addEventListener("change", renderCalendarYearIncome);
+  }
+  const year = Number(select.value) || currentYear;
+  const current = getCalendarYearIncome(year);
+  const previous = getCalendarYearIncome(year - 1);
+  host.replaceChildren();
+  const metrics = [
+    ["給与として記録した収入", current.salary],
+    ["その他の収入記録", current.otherIncome],
+    ["収入記録の合計", current.recordedIncome],
+    ["勤務記録からの給与見込み", current.workLogEstimate],
+    ["シミュレーション予定収入", current.plannedIncome]
+  ];
+  metrics.forEach(([label, amount], index) => {
+    const card = document.createElement("article");
+    card.className = "calendar-income-metric" + (index === 2 ? " is-total" : "");
+    const name = document.createElement("span"); name.textContent = label;
+    const value = document.createElement("strong"); value.textContent = yen(amount);
+    card.append(name, value); host.append(card);
+  });
+  const coverage = document.createElement("p");
+  coverage.className = "calendar-income-note";
+  coverage.textContent = current.coveredMonths
+    ? `予定収入はシミュレーションの12か月プランのうち、${current.coveredMonths}か月分（${current.months[0]} 〜 ${current.months[current.months.length - 1]}）を集計。`
+    : "選択した年に該当するシミュレーション月がありません。SIMULATIONの対象月を調整してください。";
+  host.append(coverage);
+  const note = document.createElement("p");
+  note.className = "calendar-income-note";
+  note.textContent = "収入記録はMONEYで「収入・給与」として登録した金額です。勤務記録の給与見込みとシミュレーション予定収入は別枠で表示し、二重計上しません。税務上の給与収入・所得と一致するとは限らないため、源泉徴収票などで確認してください。";
+  host.append(note);
+  const comparison = document.createElement("div");
+  comparison.className = "calendar-income-previous";
+  const label = document.createElement("span"); label.textContent = (year - 1) + "年の収入記録合計";
+  const amount = document.createElement("strong"); amount.textContent = yen(previous.recordedIncome);
+  comparison.append(label, amount); host.append(comparison);
 }
 
 function renderTaxSystemChecks(snapshot = getSimulationIncomeSnapshot()) {
