@@ -340,6 +340,34 @@
 .payroll-trend-bar.net{background:var(--success,#64a98a)}
 .payroll-trend-bar.composition{background:var(--accent)}
 .payroll-composition-row{grid-template-columns:78px minmax(35px,1fr) minmax(96px,auto)}
+/* STEP 28: printable payroll annual report */
+.payroll-report-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0}
+.payroll-report-controls .form-hint{flex:1 1 220px;margin:0}
+.payroll-annual-report{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:12px 0 20px}
+.payroll-annual-report h2{font-size:18px;margin:0 0 6px}
+.payroll-annual-report h3{font-size:13px;margin:16px 0 8px}
+.payroll-report-note{font-size:10px;color:var(--muted);line-height:1.7}
+.payroll-report-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.payroll-report-metric{display:grid;gap:5px;padding:10px;border-radius:10px;background:var(--surface-soft,var(--surface));border:1px solid var(--line)}
+.payroll-report-metric span{font-size:10px;color:var(--muted)}
+.payroll-report-metric strong{font-size:14px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.payroll-report-section{break-inside:avoid}
+.payroll-report-section table{width:100%;border-collapse:collapse;font-size:10px}
+.payroll-report-section th,.payroll-report-section td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+.payroll-report-section th{background:var(--surface-soft,var(--surface));font-weight:700}
+@media print{
+  @page{size:A4;margin:14mm}
+  body *{visibility:hidden!important}
+  #payrollAnnualReport,#payrollAnnualReport *{visibility:visible!important}
+  #payrollAnnualReport{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;padding:0;border:0;border-radius:0;background:#fff;color:#172033;font-size:10pt}
+  #payrollAnnualReport h2{font-size:18pt}
+  #payrollAnnualReport h3{font-size:12pt}
+  #payrollAnnualReport .payroll-report-note{color:#485264}
+  #payrollAnnualReport .payroll-report-metric{background:#fff;border:1px solid #ccd2dc}
+  #payrollAnnualReport .payroll-report-metric span{color:#485264}
+  #payrollAnnualReport .payroll-report-section th{background:#f1f3f6}
+  #payrollAnnualReport .payroll-report-section th,#payrollAnnualReport .payroll-report-section td{border-color:#ccd2dc}
+}
 /* STEP 26: payroll fiscal-year archive */
 .payroll-archive{margin-top:20px;padding-top:17px;border-top:1px solid var(--line)}
 .payroll-archive-filters{margin:12px 0}
