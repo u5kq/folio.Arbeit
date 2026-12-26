@@ -209,6 +209,40 @@
           <div id="simulationScenarioList" class="simulation-scenario-list"></div>
           <div id="simulationScenarioChart" class="simulation-scenario-chart" role="img" aria-label="保存したシナリオの月収比較グラフ"></div><div id="simulationCompare" class="simulation-compare"></div>
         </div>
+        <section class="panel-card tax-guide" aria-labelledby="taxGuideTitle">
+          <div class="panel-title"><h2 id="taxGuideTitle">税金・扶養・社会保険ガイド</h2><span class="tag">制度を分けて確認</span></div>
+          <div class="tax-guide-meta"><strong>対象：2026年分・2026年度の制度情報</strong><span>確認日：2026年12月26日</span></div>
+          <p class="form-hint">「税金がかかるか」「家族の税法上の扶養に入るか」「健康保険の扶養に入るか」「勤務先の社会保険に加入するか」は、それぞれ別の制度です。ひとつの年収額だけでは判定できません。</p>
+          <div class="tax-guide-list">
+            <article class="tax-guide-item">
+              <div><span class="tax-guide-kicker">01 · INCOME TAX</span><h3>自分にかかる所得税</h3></div>
+              <p>その年の給与収入や給与所得控除・基礎控除などをもとに計算します。2026年分は12月施行の税制改正が反映されるため、前年の基準をそのまま使わないでください。</p>
+              <a href="https://www.nta.go.jp/users/gensen/2026kiso/index.htm" target="_blank" rel="noopener noreferrer">国税庁：2026年度税制改正</a>
+            </article>
+            <article class="tax-guide-item">
+              <div><span class="tax-guide-kicker">02 · RESIDENT TAX</span><h3>住民税</h3></div>
+              <p>原則として前年の所得などをもとに、住んでいる自治体が課税します。非課税となる条件や計算は自治体・扶養状況などで異なるため、自治体の最新案内を確認します。</p>
+              <a href="https://www.city.kawasaki.jp/230/cmsfiles/contents/0000106/106908/tokuthotebiki.pdf" target="_blank" rel="noopener noreferrer">川崎市：市民税・県民税の手引き</a>
+            </article>
+            <article class="tax-guide-item">
+              <div><span class="tax-guide-kicker">03 · TAX DEPENDENT</span><h3>家族の税法上の扶養</h3></div>
+              <p>扶養する家族側の所得控除に関する制度です。本人にかかる所得税とは別の判定で、年齢・続柄・生計・所得要件などを確認します。19歳以上23歳未満には特定親族特別控除もあります。</p>
+              <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1180.htm" target="_blank" rel="noopener noreferrer">国税庁：扶養控除</a>
+              <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1177.htm" target="_blank" rel="noopener noreferrer">国税庁：特定親族特別控除</a>
+            </article>
+            <article class="tax-guide-item">
+              <div><span class="tax-guide-kicker">04 · HEALTH INSURANCE DEPENDENT</span><h3>健康保険の被扶養者</h3></div>
+              <p>税法上の扶養とは別制度です。今後の収入見込み・家族との生計関係・年齢などで判断し、2026年4月からは労働契約内容を使った年間収入の取り扱いも始まっています。最終判断は加入先の健康保険者が行います。</p>
+              <a href="https://www.nenkin.go.jp/oshirase/taisetu/jigyosho/2026/202605/0501.html" target="_blank" rel="noopener noreferrer">日本年金機構：被扶養者認定の取り扱い（2026年）</a>
+            </article>
+            <article class="tax-guide-item">
+              <div><span class="tax-guide-kicker">05 · WORKPLACE INSURANCE</span><h3>勤務先での社会保険加入</h3></div>
+              <p>勤務時間・雇用見込み・勤務先の規模・学生かどうかなど複数条件で確認します。短時間労働者の賃金要件は2026年10月に撤廃されましたが、学生の扱いなど例外もあるため、単純な年収だけで判断しません。</p>
+              <a href="https://www.mhlw.go.jp/tekiyoukakudai/jugyouin/taisho/" target="_blank" rel="noopener noreferrer">厚生労働省：社会保険加入の要件</a>
+            </article>
+          </div>
+          <div class="tax-guide-warning"><strong>この段階では自動判定しません。</strong><p>制度ごとの条件・対象年・公的情報への導線を整えた基盤です。個別の税額や扶養資格を確定するものではありません。制度改正時は公式情報を再確認してから計算機能に反映します。</p></div>
+        </section>
         <div class="panel-card">
           <div class="panel-title"><h2>試算の前提</h2><span class="tag">必ず確認</span></div>
           <ul class="simulation-caveats"><li>曜日別の月間勤務時間の目安は、1か月を平均4.33週間として計算します。</li><li>年間収入は、選択月から12か月分の月別勤務時間プランを合計した概算です。</li><li>収入は「時給 × 週の勤務時間」の単純な総支給額の目安です。</li><li>税金・社会保険料・交通費・割増賃金・勤務先ごとの控除などは含みません。</li><li>税金や扶養の判定を行う機能ではありません。実際の条件は勤務先や公的窓口で確認してください。</li></ul>
