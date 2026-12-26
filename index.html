@@ -218,7 +218,11 @@
               <label class="onboarding-field">ファイル添付<select id="payrollArchiveAttachment" aria-label="添付ファイルの有無"><option value="all">すべて</option><option value="attached">添付あり</option><option value="none">添付なし</option></select></label>
             </div>
             <div id="payrollArchiveSummary" class="payroll-archive-summary" aria-live="polite"></div>
-            <div class="payroll-archive-actions"><button type="button" class="secondary-button" id="exportPayrollArchive">この年度をバックアップ</button></div>
+            <div class="payroll-archive-actions">
+              <button type="button" class="secondary-button" id="exportPayrollArchive">この年度をバックアップ</button>
+              <button type="button" class="primary-button" id="exportPayrollCsv">表示中の条件をCSV出力</button>
+            </div>
+            <p class="form-hint">CSVには表示中の年度・月・添付条件に一致する明細と、入力済みの支給・控除内訳を出力します。添付ファイル本体は含まれません。</p>
             <div id="payrollArchiveList" class="money-record-list" aria-live="polite"></div>
           </section>
         </div>
