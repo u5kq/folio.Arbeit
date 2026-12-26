@@ -280,3 +280,6 @@ button,input,select{font:inherit}
 .pocket-plan-actions span{font-size:9px;color:#599275;padding:7px 9px}
 .pocket-plan-note{margin:10px 0 0;font-size:9px;line-height:1.7;color:#a096a7}
 @media(max-width:380px){.pocket-plan-fields{grid-template-columns:1fr}.pocket-plan-fields label:last-child{grid-column:auto}.pocket-plan-notification{align-items:flex-start}.pocket-plan-notification button{padding:8px}.pocket-plan-item{grid-template-columns:49px minmax(0,1fr)}}
+
+.pocket-calendar-dots i.plan{background:#8f9ce0}
+.pocket-calendar-day.has-plan{background:#f2f4ff}
