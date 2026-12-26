@@ -241,7 +241,7 @@
               <a href="https://www.mhlw.go.jp/tekiyoukakudai/jugyouin/taisho/" target="_blank" rel="noopener noreferrer">厚生労働省：社会保険加入の要件</a>
             </article>
           </div>
-          <div class="tax-guide-warning"><strong>この段階では自動判定しません。</strong><p>制度ごとの条件・対象年・公的情報への導線を整えた基盤です。個別の税額や扶養資格を確定するものではありません。制度改正時は公式情報を再確認してから計算機能に反映します。</p></div>
+          <div class="tax-guide-warning"><strong>この段階では資格・税額を確定しません。</strong><p>制度別ルールエンジンは、確認できる条件と不足情報を整理する段階です。個別の税額や扶養資格を確定するものではありません。制度改正時は公式情報を再確認してから計算機能に反映します。</p></div>
         </section>
         <section class="panel-card tax-check-panel" aria-labelledby="taxCheckTitle">
           <div class="panel-title"><h2 id="taxCheckTitle">制度チェック（初期版）</h2><span class="tag">参考・未確定</span></div>
@@ -295,7 +295,7 @@
           </div>
           <div class="form-actions"><button class="primary-button" id="saveTaxProfile" type="button">制度プロフィールを保存</button></div>
           <p class="tax-profile-status" id="taxProfileStatus" aria-live="polite">まだ保存されていません。</p>
-          <p class="form-hint">この情報だけで税額・扶養資格・社会保険加入を確定することはできません。次の段階で、制度ごとに必要な条件と確認先を追加します。</p>
+          <p class="form-hint">この情報だけで税額・扶養資格・社会保険加入を確定することはできません。SIMULATIONの「制度チェック」で、制度ごとの不足条件と公的な確認先を確認できます。</p>
         </section>
         <div class="panel-card"><h2>基本設定</h2><p class="muted">初回設定した内容は、ここからいつでも変更できます。</p><div class="settings-fields"><label class="onboarding-field">ニックネーム（任意）<input id="settingDisplayName" type="text" maxlength="20" placeholder="アプリ内の表示名"></label><label class="onboarding-field">勤務先の呼び名（任意）<input id="settingWorkplace" type="text" maxlength="30" placeholder="例：アルバイト先"></label><label class="onboarding-field">時給（円・任意）<input id="settingHourlyWage" type="number" min="0" max="100000" inputmode="numeric" placeholder="未設定"></label><label class="onboarding-field">貯金目標（円・任意）<input id="settingSavingGoal" type="number" min="0" max="100000000" inputmode="numeric" placeholder="未設定"></label></div><div class="button-row"><button class="secondary-button" id="saveBasicSettings" type="button">基本設定を保存</button></div></div><div class="panel-card"><h2>データ管理</h2><p class="muted">端末内のデータをJSON形式で保存・復元できます。復元・初期化の前には、現在のデータを自動でバックアップします。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">バックアップを復元</button><button class="secondary-button" id="resetDataButton" type="button">データを初期化</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
         <p class="privacy-note">データはこの端末のブラウザ内に保存されます。現時点ではアカウント登録やクラウド同期はありません。</p>
