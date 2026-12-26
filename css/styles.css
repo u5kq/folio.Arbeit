@@ -285,3 +285,14 @@
 .tax-income-context ul{display:grid;gap:4px;margin:10px 0 0;padding:10px 0 0 17px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
 .tax-income-note,.tax-check-income-note{font-size:10px!important;line-height:1.7!important;color:var(--muted)!important}
 .tax-check-income-note{padding:8px 10px;background:var(--surface-2,var(--paper));border-radius:10px;margin-top:6px!important}
+
+/* STEP 18: calendar-year income records and forecasts */
+.calendar-income-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.calendar-income-metric{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:12px;min-width:0}
+.calendar-income-metric span{display:block;font-size:10px;line-height:1.5;color:var(--muted)}
+.calendar-income-metric strong{display:block;font-size:17px;line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
+.calendar-income-metric.is-total{border-color:var(--accent);background:var(--surface-2,var(--paper))}
+.calendar-income-note{grid-column:1/-1;font-size:10px;line-height:1.75;color:var(--muted);margin:0}
+.calendar-income-previous{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:11px;font-size:11px}
+.calendar-income-previous strong{font-size:15px}
+@media(max-width:360px){.calendar-income-summary{grid-template-columns:1fr}}
