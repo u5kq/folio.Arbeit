@@ -119,6 +119,42 @@ async function refreshDashboard() {
   const todayKey = localDateString();
   const balance = savingRecords.filter(r => String(r.date || "") <= todayKey)
     .reduce((sum,r) => sum + (r.type === "deposit" ? 1 : -1) * Number(r.amount || 0),0);
+
+  // HOME monthly review: compare actual records only, keeping estimates separate.
+  const [yearPart, monthPart] = month.split("-").map(Number);
+  const previousMonth = monthKey(new Date(yearPart, monthPart - 2, 1));
+  const previousWork = records.filter(r => String(r.date || "").startsWith(previousMonth));
+  const previousMoney = moneyRecords.filter(r => String(r.date || "").startsWith(previousMonth));
+  const sumMoney = (items, type) => items.filter(r => r.type === type)
+    .reduce((sum, r) => sum + Math.max(0, Number(r.amount) || 0), 0);
+  const sumHours = items => items.reduce((sum, r) => sum + Math.max(0, Number(r.actualMinutes) || 0), 0) / 60;
+  const currentSavingsChange = savingRecords.filter(r => String(r.date || "").startsWith(month))
+    .reduce((sum, r) => sum + (r.type === "deposit" ? 1 : r.type === "withdrawal" ? -1 : 0) * Math.max(0, Number(r.amount) || 0), 0);
+  const previousSavingsChange = savingRecords.filter(r => String(r.date || "").startsWith(previousMonth))
+    .reduce((sum, r) => sum + (r.type === "deposit" ? 1 : r.type === "withdrawal" ? -1 : 0) * Math.max(0, Number(r.amount) || 0), 0);
+  const currentActualIncome = sumMoney(monthMoney, "income");
+  const previousActualIncome = sumMoney(previousMoney, "income");
+  const currentActualExpense = sumMoney(monthMoney, "expense");
+  const previousActualExpense = sumMoney(previousMoney, "expense");
+  const currentHours = sumHours(monthRecords);
+  const previousHours = sumHours(previousWork);
+  const deltaText = (current, previous, unit = "") => {
+    if (!previous && !current) return "前月の比較データなし";
+    if (!previous) return "前月の記録なし";
+    const difference = current - previous;
+    const sign = difference > 0 ? "+" : difference < 0 ? "−" : "±";
+    return `前月比 ${sign}${unit === "時間" ? Math.abs(difference).toFixed(1) : formatYen(Math.abs(difference))}${unit}`;
+  };
+  document.querySelector("#monthReviewPeriod").textContent = `${month} ／ 前月 ${previousMonth}`;
+  document.querySelector("#reviewIncome").textContent = "¥" + formatYen(currentActualIncome);
+  document.querySelector("#reviewExpense").textContent = "¥" + formatYen(currentActualExpense);
+  document.querySelector("#reviewHours").textContent = currentHours.toFixed(1) + "時間";
+  document.querySelector("#reviewSavings").textContent = (currentSavingsChange > 0 ? "+" : currentSavingsChange < 0 ? "−" : "") + "¥" + formatYen(Math.abs(currentSavingsChange));
+  document.querySelector("#reviewIncomeDelta").textContent = deltaText(currentActualIncome, previousActualIncome);
+  document.querySelector("#reviewExpenseDelta").textContent = deltaText(currentActualExpense, previousActualExpense);
+  document.querySelector("#reviewHoursDelta").textContent = deltaText(currentHours, previousHours, "時間");
+  document.querySelector("#reviewSavingsDelta").textContent = `前月：${previousSavingsChange < 0 ? "−" : previousSavingsChange > 0 ? "+" : ""}¥${formatYen(Math.abs(previousSavingsChange))}`;
+
   document.querySelector("#incomeTotal").textContent = formatYen(income);
   document.querySelector("#hoursTotal").textContent = Number(hours.toFixed(1)).toLocaleString("ja-JP");
   document.querySelector("#expenseTotal").textContent = formatYen(moneyRecords.length ? actualExpense : (Number(values.expenses) || 0));
