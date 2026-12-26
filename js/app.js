@@ -113,13 +113,15 @@ async function refreshDashboard() {
   const monthMoney = moneyRecords.filter(record => String(record.date || "").startsWith(month));
   const actualIncome = monthMoney.filter(r => r.type === "income").reduce((sum,r) => sum + Number(r.amount || 0),0);
   const actualExpense = monthMoney.filter(r => r.type === "expense").reduce((sum,r) => sum + Number(r.amount || 0),0);
-  const income = monthMoney.length ? actualIncome : (Number(values.income) || 0);
+  const income = moneyRecords.length ? actualIncome : (Number(values.income) || 0);
   const hours = monthRecords.reduce((sum,record) => sum + (Number(record.actualMinutes) || 0),0) / 60;
   const savingRecords = await getValue("saving-transactions").catch(() => []) || [];
-  const balance = savingRecords.reduce((sum,r) => sum + (r.type === "deposit" ? 1 : -1) * Number(r.amount || 0),0);
+  const todayKey = localDateString();
+  const balance = savingRecords.filter(r => String(r.date || "") <= todayKey)
+    .reduce((sum,r) => sum + (r.type === "deposit" ? 1 : -1) * Number(r.amount || 0),0);
   document.querySelector("#incomeTotal").textContent = formatYen(income);
   document.querySelector("#hoursTotal").textContent = Number(hours.toFixed(1)).toLocaleString("ja-JP");
-  document.querySelector("#expenseTotal").textContent = formatYen(monthMoney.length ? actualExpense : (Number(values.expenses) || 0));
+  document.querySelector("#expenseTotal").textContent = formatYen(moneyRecords.length ? actualExpense : (Number(values.expenses) || 0));
   document.querySelector("#savingTotal").textContent = formatYen(savingRecords.length ? balance : (Number(values.savings) || 0));
   const settings = await getValue("onboarding-settings").catch(() => ({})) || {};
   const goal = Number(settings.savingGoal) || 0;
@@ -441,14 +443,9 @@ function getSimulationMonthTotals() {
   const monthKey=getSimulationMonthKey();
   const [year,month]=monthKey.split("-").map(Number);
   const days=new Date(year,month,0).getDate();
-  let hours=0,income=0;
-  for(let day=1;day<=days;day++){
-    const date=monthKey+"-"+String(day).padStart(2,"0");
-    simulationRows.forEach(row=>{
-      const dayHours=getSimulationDateHours(date,row);
-      hours+=dayHours;income+=dayHours*row.hourlyWage;
-    });
-  }
+  const plan=getSimulationMonthPlan(monthKey);
+  const hours=plan.reduce((sum,item)=>sum+item.hours,0);
+  const income=plan.reduce((sum,item)=>sum+item.income,0);
   return {hours,income,days,monthKey};
 }
 function calculateSimulation() {
@@ -800,7 +797,9 @@ function updateMoneySummary() {
   const month=moneyRecordsCache.filter(r=>r.date.startsWith(key));
   const income=month.filter(r=>r.type==="income").reduce((s,r)=>s+r.amount,0);
   const expense=month.filter(r=>r.type==="expense").reduce((s,r)=>s+r.amount,0);
-  const balance=savingRecordsCache.reduce((s,r)=>s+(r.type==="deposit"?1:-1)*r.amount,0);
+  const todayKey=localDateString();
+  const balance=savingRecordsCache.filter(r=>String(r.date||"")<=todayKey)
+    .reduce((s,r)=>s+(r.type==="deposit"?1:-1)*r.amount,0);
   const monthSaving=savingRecordsCache.filter(r=>r.date.startsWith(key)).reduce((s,r)=>s+(r.type==="deposit"?1:-1)*r.amount,0);
   const work=workRecordsCache.filter(r=>r.date.startsWith(key));
   document.querySelector("#moneyMonthIncome").textContent=yen(income);
@@ -988,9 +987,15 @@ function updatePayrollPreview() {
   const calculated = document.querySelector("#payrollCalculatedNet");
   if (calculated) calculated.textContent = yen(Math.max(0, gross - deductions));
   const hint = document.querySelector("#payrollValidation");
-  if (hint) hint.textContent = gross > 0 && deductions <= gross && net > 0 && net <= gross
-    ? "入力内容を確認できます。"
-    : "総支給額・控除額・差引支給額を確認してください。";
+  if (hint) {
+    if (!(gross > 0 && deductions <= gross && net > 0 && net <= gross)) {
+      hint.textContent = "総支給額・控除額・差引支給額を確認してください。";
+    } else if (net !== gross - deductions) {
+      hint.textContent = "差額あり：差引支給額は総支給額 − 控除額と一致していません。";
+    } else {
+      hint.textContent = "計算一致：総支給額 − 控除額 = 差引支給額";
+    }
+  }
 }
 
 function renderPayrollAnalytics() {
@@ -1356,11 +1361,24 @@ async function initializePayroll() {
       if(value!==null&&(!Number.isSafeInteger(value)||value<0||value>100000000))breakdownValid=false;
       breakdownValues[field.key]=value;
     });
+    const earningsComplete=PAYROLL_EARNING_FIELDS.every(field=>earningValues[field.key]!==null);
+    const deductionsComplete=PAYROLL_DEDUCTION_FIELDS.every(field=>breakdownValues[field.key]!==null);
+    const earningsTotal=PAYROLL_EARNING_FIELDS.reduce((sum,field)=>sum+(earningValues[field.key]??0),0);
+    const deductionsTotal=PAYROLL_DEDUCTION_FIELDS.reduce((sum,field)=>sum+(breakdownValues[field.key]??0),0);
     if (!payday || !workplace || ((periodStart || periodEnd) && (!periodStart || !periodEnd || periodStart > periodEnd)) || !Number.isSafeInteger(gross) || gross < 1 || gross > 100000000 ||
         !Number.isSafeInteger(deductions) || deductions < 0 || deductions > gross ||
         !Number.isSafeInteger(net) || net < 1 || net > gross ||
         !Number.isSafeInteger(expected) || expected < 0 || expected > 100000000 || !breakdownValid) {
       showToast("給与明細の金額・日付・勤務先を確認してください"); return;
+    }
+    if(net!==gross-deductions){
+      showToast("差引支給額が「総支給額 − 控除額」と一致しません。金額を確認してください");return;
+    }
+    if(earningsComplete&&earningsTotal!==gross){
+      showToast("支給項目の合計が総支給額と一致しません");return;
+    }
+    if(deductionsComplete&&deductionsTotal!==deductions){
+      showToast("控除項目の合計が控除額合計と一致しません");return;
     }
     const old = payrollRecordsCache.find(record => record.id === editingPayrollId);
     const attachmentFile=document.querySelector("#payrollAttachment").files?.[0];
