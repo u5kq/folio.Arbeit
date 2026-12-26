@@ -296,3 +296,11 @@
 .calendar-income-previous{grid-column:1/-1;display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:11px;font-size:11px}
 .calendar-income-previous strong{font-size:15px}
 @media(max-width:360px){.calendar-income-summary{grid-template-columns:1fr}}
+
+/* STEP 19: payroll statement tracking */
+.payroll-summary{margin:12px 0 18px}
+.payroll-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:13px;border-radius:14px;background:var(--paper);border:1px solid var(--line)}
+.payroll-preview span{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.payroll-preview strong{display:block;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
+.payroll-record-item .money-record-main small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+@media(max-width:360px){.payroll-preview{grid-template-columns:1fr}}
