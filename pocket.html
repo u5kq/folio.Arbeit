@@ -31,7 +31,6 @@
         <button type="button" id="pocketGuideDismiss" aria-label="ガイドを閉じる">×</button>
       </section>
       <aside id="pocketShortcutNotice" class="pocket-shortcut-notice" role="status" aria-live="polite" hidden></aside>
-      <aside id="pocketShortcutNotice" class="pocket-shortcut-notice" role="status" aria-live="polite" hidden></aside>
       <section class="pocket-actions" aria-label="お金を記録">
         <form id="pocketForm" class="pocket-card">
           <div class="pocket-card-title"><span class="pocket-icon">🎁</span><div><h2 id="pocketFormTitle">おこづかいをもらった！</h2><p>もらった金額を入力してね</p></div></div>
@@ -53,6 +52,34 @@
           <label class="pocket-memo-field">ひとことメモ（任意）<input id="pocketSpendMemo" type="text" maxlength="80" placeholder="例：ノートを買ったよ"></label>
           <button class="pocket-button pocket-pink" type="submit">− お金をつかった</button>
         </form>
+      </section>
+      <section class="pocket-card pocket-shortcut-guide" id="shortcutGuide" aria-labelledby="shortcutGuideTitle">
+        <div class="pocket-history-heading"><div><span class="pocket-kicker">IPHONE SHORTCUTS</span><h2 id="shortcutGuideTitle">📲 ワンタップで自動記録</h2></div><span class="pocket-sparkle">⚡</span></div>
+        <p class="pocket-shortcut-lead">iPhoneの「ショートカット」アプリとつなぐと、金額などを入力して、このノートに自動で記録できます。最初に一度だけ設定すればOK！</p>
+        <div class="pocket-shortcut-callout"><strong>できること</strong><span>金額を入力 → カテゴリを選ぶ → メモを入力 → folio.に自動登録！</span></div>
+        <details class="pocket-shortcut-details">
+          <summary>支出ショートカットの作り方（くわしく）</summary>
+          <ol>
+            <li><strong>ショートカット</strong>アプリを開き、右上の「＋」から新規作成。名前を「支出を登録」にします。</li>
+            <li>「アクションを追加」から<strong>「入力を要求」</strong>を追加。質問を「いくら使った？」、入力の種類を「数字」にします。</li>
+            <li>「リスト」アクションに「おやつ・おもちゃ・本・文房具・そのほか」を登録し、「リストから選択」を追加します。</li>
+            <li>もう一度「入力を要求」を追加。質問を「何に使った？」、種類を「テキスト」にします。</li>
+            <li>「現在の日付」を追加し、「日付をフォーマット」で形式をカスタム「yyyy-MM-dd」にします。</li>
+            <li>カテゴリとメモをそれぞれ<strong>「URLエンコード」</strong>アクションに通します。</li>
+            <li>「テキスト」アクションに下のURLを作り、末尾の各項目へ対応するマジック変数を順番に入れます。</li>
+            <li>そのテキストを「URL」アクションに渡し、最後に<strong>「URLを開く」</strong>を追加します。</li>
+            <li>右上の完了を押して保存。ショートカットの詳細から「ホーム画面に追加」すると、ホーム画面から起動できます。</li>
+          </ol>
+          <p class="pocket-shortcut-template-label">URLの土台（変数を入れて完成させます）</p>
+          <code class="pocket-shortcut-template">https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=【金額】&amp;category=【エンコードしたカテゴリ】&amp;memo=【エンコードしたメモ】&amp;date=【日付】</code>
+          <button type="button" class="pocket-shortcut-copy" data-copy="https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=">URLの土台をコピー</button>
+        </details>
+        <details class="pocket-shortcut-details">
+          <summary>収入ショートカットの作り方</summary>
+          <p>上の支出用を複製して、名前を「収入を登録」に変更。カテゴリを「おこづかい・お手伝い・お祝い・そのほか」にし、URLの <code>type=out</code> を <code>type=in</code> に変更すればOKです。</p>
+        </details>
+        <p class="pocket-shortcut-warning">⚠️ このショートカットは、URLを開くとすぐに記録します。最初は少額のテストで確認してください。記録はショートカットを実行した端末の中に保存されます。別の端末とは自動同期されません。</p>
+        <p class="pocket-shortcut-note">※このページからショートカットを直接インストールするには、AppleのiCloud共有リンクが必要です。ここでは、誰でも自分で作れる手順を公開しています。</p>
       </section>
       <section class="pocket-insights" aria-label="貯金と月ごとの記録">
         <article class="pocket-card pocket-goal-card">
