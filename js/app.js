@@ -906,9 +906,17 @@ function readPayrollAttachment(file) {
     reader.readAsDataURL(file);
   });
 }
+function isSafePayrollAttachment(attachment) {
+  return !!attachment&&PAYROLL_ATTACHMENT_TYPES.has(attachment.type)&&
+    Number.isInteger(attachment.size)&&attachment.size>0&&attachment.size<=PAYROLL_ATTACHMENT_MAX_BYTES&&
+    typeof attachment.name==="string"&&typeof attachment.dataUrl==="string"&&
+    attachment.dataUrl.startsWith("data:"+attachment.type+";base64,");
+}
 function payrollAttachmentLabel(attachment) {
   if(!attachment)return "ファイルは添付されていません。";
-  return "添付済み："+attachment.name+" · "+(attachment.size/1024).toFixed(0)+"KB";
+  return isSafePayrollAttachment(attachment)
+    ?"添付済み："+attachment.name+" · "+(attachment.size/1024).toFixed(0)+"KB"
+    :"添付データを確認できません。";
 }
 async function removePayrollAttachment(id) {
   const record=payrollRecordsCache.find(item=>item.id===id);
@@ -1110,13 +1118,15 @@ function renderPayrollRecords() {
     const earning=document.createElement("small");earning.className="payroll-record-breakdown";earning.textContent=payrollEarningsSummary(record);
     const breakdown=document.createElement("small");breakdown.className="payroll-record-breakdown";breakdown.textContent=payrollBreakdownSummary(record);
     main.append(title,meta,detail,earning,breakdown);
-    if(record.attachment){
+    if(record.attachment&&isSafePayrollAttachment(record.attachment)){
       const attachmentRow=document.createElement("div");attachmentRow.className="payroll-attachment-actions";
       const open=document.createElement("a");open.className="small-action";open.textContent="明細を開く";open.href=record.attachment.dataUrl;open.target="_blank";open.rel="noopener noreferrer";open.setAttribute("aria-label",record.attachment.name+"を新しいタブで開く");
       const filename=document.createElement("small");filename.textContent=record.attachment.name+" · "+(record.attachment.size/1024).toFixed(0)+"KB";
       const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="ファイル削除";remove.addEventListener("click",()=>removePayrollAttachment(record.id));
       attachmentRow.append(open,filename,remove);main.append(attachmentRow);
-    }else{const noFile=document.createElement("small");noFile.className="payroll-record-breakdown";noFile.textContent="添付ファイルなし";main.append(noFile);}
+    }else{const noFile=document.createElement("small");noFile.className="payroll-record-breakdown";noFile.textContent=record.attachment?"添付データを確認できません。":"添付ファイルなし";main.append(noFile);
+      if(record.attachment){const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="不正な添付データを削除";remove.addEventListener("click",()=>removePayrollAttachment(record.id));main.append(remove);}
+    }
     const actions=document.createElement("div");actions.className="money-record-actions";
     const amount=document.createElement("b");amount.className="money-positive";amount.textContent=yen(record.net);
     const edit=document.createElement("button");edit.type="button";edit.className="small-action";edit.textContent="編集";edit.addEventListener("click",()=>editPayrollRecord(record.id));
