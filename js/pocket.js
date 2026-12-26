@@ -227,6 +227,11 @@ function initializeRecordFilters(){
   ["#pocketSearch","#pocketTypeFilter","#pocketCategoryFilter","#pocketDateFrom","#pocketDateTo"].forEach(selector=>$(selector).addEventListener("input",render));
   $("#pocketFilterReset").addEventListener("click",()=>{$("#pocketSearch").value="";$("#pocketTypeFilter").value="all";$("#pocketCategoryFilter").value="all";$("#pocketDateFrom").value="";$("#pocketDateTo").value="";render();});
 }
+document.querySelectorAll("[data-copy]").forEach(button=>button.addEventListener("click",async()=>{
+  const value=button.dataset.copy||"";
+  try{await navigator.clipboard.writeText(value);toast("URLの土台をコピーしたよ！");}
+  catch{const field=document.createElement("textarea");field.value=value;document.body.append(field);field.select();try{document.execCommand("copy");toast("URLの土台をコピーしたよ！");}catch{toast("コピーできなかったよ。長押しでコピーしてね。");}field.remove();}
+}));
 function applyShortcutEntry(){
   const params=new URLSearchParams(location.search);
   if(params.get("quick")!=="1")return;
