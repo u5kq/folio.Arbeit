@@ -333,7 +333,12 @@ function renderSimulationRows() {
     wageLabel.className = "onboarding-field"; wageLabel.textContent = "時給（円）";
     const wage = document.createElement("input");
     wage.type = "number"; wage.min = "0"; wage.max = "100000"; wage.step = "1"; wage.inputMode = "numeric"; wage.value = row.hourlyWage;
-    wage.addEventListener("input", () => { row.hourlyWage = Number(wage.value); calculateSimulation(); });
+    wage.addEventListener("input", () => {
+      if(wage.value===""){row.hourlyWage=0;calculateSimulation();return;}
+      row.hourlyWage=Math.min(100000,Math.max(0,Math.round(Number(wage.value)||0)));
+      wage.value=String(row.hourlyWage);
+      calculateSimulation();
+    });
     wageLabel.append(wage);
     const fields = document.createElement("div");
     fields.className = "simulation-day-inputs";
@@ -344,7 +349,12 @@ function renderSimulationRows() {
       const input=document.createElement("input");
       input.type="number";input.min="0";input.max="24";input.step="0.5";input.inputMode="decimal";input.value=row.dailyHours[index]||0;
       input.setAttribute("aria-label",row.name+" "+day+"曜日の勤務時間");
-      input.addEventListener("input",()=>{row.dailyHours[index]=Number(input.value);calculateSimulation();});
+      input.addEventListener("input",()=>{
+        if(input.value===""){row.dailyHours[index]=0;calculateSimulation();return;}
+        row.dailyHours[index]=Math.min(24,Math.max(0,Math.round((Number(input.value)||0)*2)/2));
+        input.value=String(row.dailyHours[index]);
+        calculateSimulation();
+      });
       label.append(input);fields.append(label);
     });
     card.append(heading,wageLabel,fields);
@@ -410,8 +420,10 @@ function renderSimulationYearPlan() {
       const input=document.createElement("input");input.type="number";input.min="0";input.max="744";input.step="0.5";input.inputMode="decimal";input.value=Number(item.hours.toFixed(1));input.dataset.monthKey=month.monthKey;input.dataset.rowId=item.rowId;input.setAttribute("aria-label",month.monthKey+" "+item.name+" 月間勤務時間");
       input.addEventListener("input",()=>{
         if(input.value==="")return;
-        const hours=Number(input.value);
-        if(!Number.isFinite(hours)||hours<0||hours>744)return;
+        const entered=Number(input.value);
+        if(!Number.isFinite(entered))return;
+        const hours=Math.min(744,Math.max(0,Math.round(entered*2)/2));
+        input.value=String(hours);
         if(!simulationMonthHourOverrides[month.monthKey])simulationMonthHourOverrides[month.monthKey]={};
         simulationMonthHourOverrides[month.monthKey][item.rowId]=hours;
         updateSimulationYearPlanValues();
@@ -566,7 +578,9 @@ function renderSimulationSelectedInputs() {
     const input=document.createElement("input");input.type="number";input.min="0";input.max="24";input.step="0.5";input.value=getSimulationDateHours(simulationSelectedDate,row);
     input.addEventListener("input",()=>{
       if(!simulationDateHours[simulationSelectedDate]) simulationDateHours[simulationSelectedDate]={};
-      simulationDateHours[simulationSelectedDate][row.id]=Number(input.value);
+      const entered=input.value===""?0:Number(input.value);
+      simulationDateHours[simulationSelectedDate][row.id]=Math.min(24,Math.max(0,Math.round((entered||0)*2)/2));
+      input.value=String(simulationDateHours[simulationSelectedDate][row.id]);
       const totals=getSimulationMonthTotals();
       document.querySelector("#simulationMonthHours").textContent=totals.hours.toFixed(1)+"時間";
       document.querySelector("#simulationMonthIncome").textContent=yen(totals.income);
@@ -672,7 +686,8 @@ async function initializeSimulation() {
     if (!simulationRows.length) simulationRows = [createSimulationRow({name:"勤務先1",hourlyWage:1200,dailyHours:[0,0,0,0,0,0,0]})];
   }
   const savingRecords = await getValue(SAVING_KEY).catch(() => []) || [];
-  simulationCurrentSavings = savingRecords.reduce((sum,record) =>
+  const todayKey=localDateString();
+  simulationCurrentSavings = savingRecords.filter(record=>String(record.date||"")<=todayKey).reduce((sum,record) =>
     sum + (record.type === "deposit" ? 1 : -1) * Number(record.amount || 0), 0);
   renderSimulationRows();
   renderSimulationScenarios();
@@ -864,8 +879,10 @@ async function initializeMoney() {
     const type=document.querySelector("#savingType").value, note=document.querySelector("#savingNote").value.trim().slice(0,80);
     if(!Number.isSafeInteger(amount)||amount<1||amount>100000000||!date){showToast("金額と日付を確認してください");return;}
     const old=savingRecordsCache.find(r=>r.id===editingSavingId);
-    const currentBalance=savingRecordsCache.reduce((sum,r)=>sum+(r.type==="deposit"?1:-1)*r.amount,0);
-    const balanceWithoutEdited=currentBalance-(old?(old.type==="deposit"?1:-1)*old.amount:0);
+    const todayKey=localDateString();
+    const currentBalance=savingRecordsCache.filter(r=>String(r.date||"")<=todayKey).reduce((sum,r)=>sum+(r.type==="deposit"?1:-1)*r.amount,0);
+    const oldContribution=old&&String(old.date||"")<=todayKey?(old.type==="deposit"?1:-1)*old.amount:0;
+    const balanceWithoutEdited=currentBalance-oldContribution;
     if(type==="withdrawal" && amount>balanceWithoutEdited){showToast("貯金残高を超える金額は引き出せません");return;}
     const record={id:editingSavingId||makeId(),type,amount,date,note,createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
     const next=editingSavingId?savingRecordsCache.map(r=>r.id===editingSavingId?record:r):[...savingRecordsCache,record];
