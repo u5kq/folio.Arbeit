@@ -275,3 +275,13 @@
 .tax-check-subtitle{font-size:11px}
 .tax-check-sources{display:flex;flex-wrap:wrap;gap:8px 14px;border-top:1px solid var(--line);padding-top:10px}
 .tax-check-sources a{font-size:10px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+
+/* STEP 17: connect rolling 12-month income forecast to system checks */
+
+.tax-income-context{background:var(--surface-2,var(--paper));border:1px solid var(--line);border-radius:18px;padding:16px;margin:8px 0 4px}
+.tax-income-label{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.tax-income-context>strong{display:block;font-size:26px;letter-spacing:-.04em;margin:5px 0}
+.tax-income-context>p{font-size:11px;line-height:1.7;color:var(--muted);margin:3px 0}
+.tax-income-context ul{display:grid;gap:4px;margin:10px 0 0;padding:10px 0 0 17px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.tax-income-note,.tax-check-income-note{font-size:10px!important;line-height:1.7!important;color:var(--muted)!important}
+.tax-check-income-note{padding:8px 10px;background:var(--surface-2,var(--paper));border-radius:10px;margin-top:6px!important}
