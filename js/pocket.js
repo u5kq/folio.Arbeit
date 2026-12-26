@@ -253,7 +253,8 @@ function render(){
       event.preventDefault();
       const amount=Number(amountInput.value),dateValue=dateInput.value,categoryValue=categoryInput.value.trim(),memoValue=memoInput.value.trim();
       if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!isValidDate(dateValue)||!categoryValue||categoryValue.length>20||memoValue.length>80){toast("入力内容を確認してね");return;}
-      const balanceWithoutRecord=records.filter(item=>item.id!==record.id).reduce((sum,item)=>sum+(item.type==="in"?item.amount:-item.amount),0);
+      const todayKey=today();
+      const balanceWithoutRecord=records.filter(item=>item.id!==record.id&&item.date<=todayKey).reduce((sum,item)=>sum+(item.type==="in"?item.amount:-item.amount),0);
       if(typeInput.value==="out"&&amount>balanceWithoutRecord){toast("のこっている金額より大きいよ。金額を確認してね");return;}
       const previousRecords=records;
       records=records.map(item=>item.id===record.id?{...item,type:typeInput.value,amount,date:dateValue,category:categoryValue,memo:memoValue}:item);
