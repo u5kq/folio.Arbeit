@@ -256,6 +256,25 @@ function applyShortcutEntry(){
   form.classList.add("pocket-shortcut-prefilled");
   form.scrollIntoView({behavior:"smooth",block:"center"});
 }
+function applyShortcutEntry(){
+  const params=new URLSearchParams(location.search);
+  if(params.get("quick")!=="1")return;
+  const type=params.get("type"),amount=Number(params.get("amount"));
+  const date=params.get("date")||today(),category=(params.get("category")||"").trim().slice(0,20),memo=(params.get("memo")||"").trim().slice(0,80);
+  const validDate=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)&&!Number.isNaN(Date.parse(date+"T00:00:00"));
+  history.replaceState(null,"",location.pathname+location.hash);
+  if(!["in","out"].includes(type)||!Number.isSafeInteger(amount)||amount<1||amount>1000000||!validDate||!category){
+    const notice=$("#pocketShortcutNotice");notice.hidden=false;notice.textContent="ショートカットから受け取った内容を確認できなかったよ。アプリで入力し直してね。";return;
+  }
+  const income=type==="in",form=$(income?"#pocketForm":"#pocketSpendForm"),select=$(income?"#pocketCategory":"#pocketSpendCategory");
+  if(![...select.options].some(option=>option.value===category)){const option=document.createElement("option");option.value=category;option.textContent=category;select.append(option);}
+  $(income?"#pocketAmount":"#pocketSpendAmount").value=String(amount);
+  $(income?"#pocketDate":"#pocketSpendDate").value=date;select.value=category;
+  $(income?"#pocketMemo":"#pocketSpendMemo").value=memo;
+  const notice=$("#pocketShortcutNotice");notice.hidden=false;
+  notice.textContent=(income?"受取":"支出")+"の内容をショートカットから受け取ったよ。内容を確認して、下のボタンで登録してね。";
+  form.classList.add("pocket-shortcut-prefilled");form.scrollIntoView({behavior:"smooth",block:"center"});
+}
 function add(type,amount,date,category,memo=""){
   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000||!date){toast("金額と日付を確認してね");return false;}
   if(type==="out"&&amount>balance()){toast("のこっている金額より大きいよ。金額を確認してね");return false;}
@@ -272,4 +291,4 @@ $("#pocketInstall").addEventListener("click",async()=>{
   alert(ios?"Safariの共有ボタン →「ホーム画面に追加」を選んでね。":"ブラウザのメニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。");
 });
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();applyShortcutEntry();
+initializePocketDataTools();initializePocketGuide();initializePocketInsights();initializeRecordFilters();load();render();applyShortcutEntry();applyShortcutEntry();
