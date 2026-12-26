@@ -209,6 +209,11 @@
           <div id="simulationScenarioList" class="simulation-scenario-list"></div>
           <div id="simulationScenarioChart" class="simulation-scenario-chart" role="img" aria-label="保存したシナリオの月収比較グラフ"></div><div id="simulationCompare" class="simulation-compare"></div>
         </div>
+        <section class="panel-card calendar-income-panel" aria-labelledby="calendarIncomeTitle">
+          <div class="panel-title"><h2 id="calendarIncomeTitle">暦年収入の管理</h2><label class="month-picker-label" for="calendarIncomeYear">対象年</label><select id="calendarIncomeYear" class="month-picker" aria-label="暦年収入の対象年"></select></div>
+          <p class="form-hint">1月〜12月の収入記録を集計します。実際の収入記録、勤務記録からの給与見込み、シミュレーション予定収入を分けて表示します。</p>
+          <div id="calendarIncomeSummary" class="calendar-income-summary" aria-live="polite"></div>
+        </section>
         <section class="panel-card tax-guide" aria-labelledby="taxGuideTitle">
           <div class="panel-title"><h2 id="taxGuideTitle">税金・扶養・社会保険ガイド</h2><span class="tag">制度を分けて確認</span></div>
           <div class="tax-guide-meta"><strong>対象：2026年分・2026年度の制度情報</strong><span>確認日：2026年12月26日</span></div>
