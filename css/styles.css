@@ -254,3 +254,10 @@
 :root[data-theme="dark"] .tax-guide-item{background:#293246}
 :root[data-theme="dark"] .tax-guide-warning{background:#3d3832;border-color:#76634d}
 :root[data-theme="dark"] .tax-guide-warning strong,:root[data-theme="dark"] .tax-guide-warning p{color:#f0dfc8}
+
+/* STEP 15: optional tax and employment profile */
+.tax-profile-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.tax-profile-fields .onboarding-field{min-width:0}
+.tax-profile-fields input,.tax-profile-fields select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 11px;background:var(--paper);color:var(--ink);font:inherit;font-size:11px}
+.tax-profile-status{font-size:9px;color:var(--muted);text-align:right;margin:9px 0 0}
+@media(max-width:360px){.tax-profile-fields{grid-template-columns:1fr}}
