@@ -223,3 +223,23 @@ button,input,select{font:inherit}
 .pocket-wish-actions button{border:0;border-radius:9px;padding:8px 10px;background:#f2eff8;color:#76698f;font-size:10px;font-weight:900}
 .pocket-wish-actions button:first-child{background:#e6f4eb;color:#4e8067}
 @media(max-width:380px){.pocket-wish-form{grid-template-columns:1fr}}
+
+.pocket-shortcut-overview{margin:12px 0;padding:13px;border:1px solid #e8e1f5;border-radius:14px;background:#fff;font-size:11px;line-height:1.8;color:#746982}
+.pocket-shortcut-overview>strong{display:block;margin-bottom:6px;color:#66578f;font-size:12px}
+.pocket-shortcut-overview ul{margin:0;padding-left:19px}
+.pocket-shortcut-overview p{margin:8px 0 0;color:#9a8ca6;font-size:10px}
+.pocket-shortcut-steps{display:grid;gap:8px;margin:0;padding:0 13px 14px 34px;color:#756b80}
+.pocket-shortcut-steps li{padding:8px 9px 8px 3px;border-bottom:1px solid #f1edf5;font-size:11px;line-height:1.8}
+.pocket-shortcut-steps li:last-child{border-bottom:0}
+.pocket-shortcut-steps strong{display:block;color:#55496f;font-size:12px}
+.pocket-shortcut-steps span{display:block;margin-top:3px}
+.pocket-shortcut-steps code,.pocket-shortcut-hint code,.pocket-shortcut-troubleshoot code{padding:1px 4px;border-radius:5px;background:#f3eff9;color:#66578f;font-size:10px}
+.pocket-shortcut-hint{margin:0 13px 12px!important;padding:10px;border-radius:10px;background:#faf8fd;color:#756b80!important;font-size:10px!important;line-height:1.9!important}
+.pocket-shortcut-howto{display:grid;gap:9px;margin-top:13px;padding:14px;border-radius:15px;background:#f1efff;color:#66578f;font-size:11px;line-height:1.7}
+.pocket-shortcut-howto>strong{font-size:13px}
+.pocket-shortcut-howto>div{display:grid;gap:2px;padding-top:7px;border-top:1px solid #dfd9f4}
+.pocket-shortcut-howto b{font-size:11px}
+.pocket-shortcut-howto span{color:#756b80}
+.pocket-shortcut-troubleshoot{display:grid;gap:8px;margin:0;padding:0 14px 14px 31px;color:#756b80;font-size:11px;line-height:1.8}
+.pocket-shortcut-troubleshoot li{padding-left:2px}
+.pocket-shortcut-troubleshoot strong{display:block;color:#55496f;font-size:11px}
