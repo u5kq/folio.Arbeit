@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
+:root{font-family:"Nunito","Zen Maru Gothic",system-ui,sans-serif;color:#433b52;background:#fff8e9;font-synthesis:none;font-weight:600}
+*{box-sizing:border-box}
+body{margin:0;min-width:320px;background:radial-gradient(circle at 8% 4%,#ffe6ef 0 7%,transparent 23%),radial-gradient(circle at 94% 16%,#dff7f1 0 8%,transparent 25%),#fff8e9}
+button,input,select{font:inherit}
+.pocket-shell{width:min(100%,780px);margin:auto;padding:0 18px 30px}
+.pocket-header{height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pocket-brand{font-size:19px;font-weight:900;color:#514269;text-decoration:none;letter-spacing:-.7px}
+.pocket-brand span{display:block;font-size:9px;letter-spacing:2px;color:#f28aa5}
+.pocket-switch{font-size:11px;font-weight:900;color:#66568b;text-decoration:none;background:#fff;border:2px solid #e8dcff;border-radius:99px;padding:9px 12px}
+.pocket-hero{text-align:center;padding:18px 0 22px}
+.pocket-sticker{display:inline-block;background:#f7d96f;color:#76572b;padding:7px 13px;border-radius:99px;font-size:10px;letter-spacing:1.4px;transform:rotate(-2deg)}
+.pocket-hero h1{font-size:clamp(30px,8vw,48px);line-height:1.22;margin:17px 0 8px;font-weight:900;letter-spacing:-1.5px}
+.pocket-hero h1 em{font-style:normal;color:#ed7f9d;text-decoration:underline;text-decoration-color:#f7d96f;text-decoration-thickness:6px;text-underline-offset:3px}
+.pocket-hero>p{font-size:12px;color:#83788d;margin:0 0 19px}
+.pocket-balance-card{position:relative;overflow:hidden;margin:0 auto;max-width:460px;padding:20px;border-radius:27px;background:linear-gradient(125deg,#a8e5d7,#c7c9ff 55%,#f5bfd0);box-shadow:0 12px 0 #e9dff1}
+.pocket-balance-card:before,.pocket-balance-card:after{content:"";position:absolute;border-radius:50%;background:#fff7; width:95px;height:95px;right:-22px;top:-28px}
+.pocket-balance-card:after{width:48px;height:48px;right:auto;left:-15px;top:auto;bottom:-18px}
+.pocket-balance-card>span{display:block;font-size:12px;color:#4e5571;font-weight:900}
+.pocket-balance-card>strong{display:block;margin-top:4px;font-size:clamp(40px,10vw,58px);line-height:1.2;color:#3e4264;font-weight:900;overflow-wrap:anywhere}
+.pocket-balance-card>strong small{font-size:23px;margin-right:4px}
+.pocket-balance-deco{font-size:12px;color:#fff;letter-spacing:8px}
+.pocket-actions{display:grid;gap:14px;margin:8px 0 18px}
+.pocket-card{padding:18px;border:2px solid #fff;background:#fff;border-radius:23px;box-shadow:0 7px 0 #f1e7ed}
+.pocket-spend-card{background:#fffafd;border-color:#ffe1e9}
+.pocket-card-title{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.pocket-icon{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:#fff0b8;font-size:22px}
+.pocket-spend-card .pocket-icon{background:#ffe0e9}
+.pocket-card h2,.pocket-history h2{font-size:17px;margin:0;font-weight:900}
+.pocket-card-title p{font-size:10px;color:#94899c;margin:3px 0 0}
+.pocket-card label{display:grid;gap:6px;font-size:11px;font-weight:900;color:#655a73;min-width:0}
+.pocket-card input,.pocket-card select{width:100%;min-width:0;border:2px solid #eee8f1;background:#fffdfb;border-radius:13px;padding:12px;color:#453d53;font-size:16px;outline:none}
+.pocket-card input:focus,.pocket-card select:focus{border-color:#b9b5ed}
+.pocket-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:11px}
+.pocket-button{width:100%;border:0;border-radius:15px;padding:14px;margin-top:14px;font-size:13px;font-weight:900;color:#5c4c43;cursor:pointer;box-shadow:0 4px 0 #e7d9a9}
+.pocket-yellow{background:#ffe27d}
+.pocket-pink{background:#ffc5d6;color:#744b5d;box-shadow:0 4px 0 #edb2c4}
+.pocket-history{margin-top:18px}
+.pocket-history-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pocket-kicker{font-size:9px;color:#a39ab1;letter-spacing:2px;font-weight:900}
+.pocket-history h2{font-size:19px;margin-top:2px}
+.pocket-sparkle{font-size:30px;color:#f1a2b7}
+.pocket-history-list{display:grid}
+.pocket-history-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto 28px;align-items:center;gap:9px;padding:11px 0;border-top:1px dashed #eee5ef}
+.pocket-history-icon{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:#f4f0ff}
+.pocket-history-info{display:grid;gap:3px;min-width:0}
+.pocket-history-info strong{font-size:12px}
+.pocket-history-info small{font-size:10px;color:#9b91a5}
+.pocket-history-row>b{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.pocket-history-row.is-in>b{color:#3c9e83}
+.pocket-history-row.is-out>b{color:#e27c99}
+.pocket-delete{border:0;background:#f5f0f6;color:#9b90a2;border-radius:50%;width:27px;height:27px;font-size:18px}
+.pocket-empty{font-size:12px;color:#968ca0;text-align:center;padding:18px 6px;line-height:1.8}
+.pocket-footer-card{margin:16px 0;padding:16px;border-radius:20px;background:#e4f5ed;text-align:center;color:#54766c}
+.pocket-footer-card strong{font-size:13px}
+.pocket-footer-card p{font-size:10px;margin:6px 0 0}
+.pocket-footer{display:grid;justify-items:center;gap:12px;padding:10px 0 18px}
+.pocket-install{border:0;border-radius:99px;padding:13px 25px;background:#8276bf;color:white;font-weight:900;box-shadow:0 4px 0 #665a9e}
+.pocket-footer>a{font-size:11px;color:#786a9d;font-weight:900;text-decoration:none}
+.pocket-footer small{font-size:9px;color:#b0a6b4}
+.pocket-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#554c68;color:white;padding:11px 17px;border-radius:99px;font-size:12px;transition:.2s;max-width:90%;text-align:center}
+.pocket-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:650px){.pocket-actions{grid-template-columns:1fr 1fr;align-items:start}.pocket-card{padding:20px}.pocket-hero{padding-top:26px}}
+@media(max-width:380px){.pocket-shell{padding-left:12px;padding-right:12px}.pocket-card{padding:14px}.pocket-form-row{grid-template-columns:1fr}.pocket-switch{font-size:10px;padding:8px 9px}}
