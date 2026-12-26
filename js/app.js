@@ -173,6 +173,9 @@ async function refreshDashboard() {
 
 const WORKPLACES_KEY = "workplaces";
 const WORK_RECORDS_KEY = "work-records";
+const SHIFT_PLANS_KEY = "shift-plans";
+let shiftPlansCache = [];
+let scheduleWeekStart = null;
 let workplacesCache = [];
 let workRecordsCache = [];
 let editingWorkplaceId = null;
@@ -195,8 +198,76 @@ function calculateWork(start, end, breakMinutes, wage) {
 async function loadWorkData() {
   workplacesCache=await getValue(WORKPLACES_KEY).catch(()=>[])||[];
   workRecordsCache=await getValue(WORK_RECORDS_KEY).catch(()=>[])||[];
+  shiftPlansCache=await getValue(SHIFT_PLANS_KEY).catch(()=>[])||[];
+  if(!Array.isArray(shiftPlansCache))shiftPlansCache=[];
   if(!Array.isArray(workplacesCache)) workplacesCache=[];
   if(!Array.isArray(workRecordsCache)) workRecordsCache=[];
+}
+function dateKey(date){return localDateString(date);}
+function startOfWeek(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function shiftPlanCalculation(plan){const place=workplacesCache.find(p=>p.id===plan.workplaceId);return calculateWork(plan.start,plan.end,plan.breakMinutes,place?.hourlyWage||plan.hourlyWage||0);}
+function renderShiftPlans(){
+  if(!scheduleWeekStart)scheduleWeekStart=startOfWeek(new Date());
+  const grid=document.querySelector("#scheduleWeekGrid");
+  const label=document.querySelector("#scheduleWeekLabel");
+  const summary=document.querySelector("#scheduleWeekSummary");
+  const list=document.querySelector("#shiftPlanList");
+  const placeSelect=document.querySelector("#shiftPlanPlace");
+  if(!grid||!label||!summary||!list||!placeSelect)return;
+  const selected=placeSelect.value;
+  placeSelect.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent="勤務先を選択";placeSelect.append(first);
+  workplacesCache.forEach(place=>{const option=document.createElement("option");option.value=place.id;option.textContent=place.name;placeSelect.append(option);});
+  if(workplacesCache.some(p=>p.id===selected))placeSelect.value=selected;
+  const weekEnd=new Date(scheduleWeekStart);weekEnd.setDate(weekEnd.getDate()+6);
+  label.textContent=`${scheduleWeekStart.getFullYear()}/${scheduleWeekStart.getMonth()+1}/${scheduleWeekStart.getDate()} 〜 ${weekEnd.getMonth()+1}/${weekEnd.getDate()}`;
+  grid.replaceChildren();
+  let totalMinutes=0,totalPay=0,count=0;
+  for(let i=0;i<7;i++){
+    const date=new Date(scheduleWeekStart);date.setDate(date.getDate()+i);
+    const key=dateKey(date),dayPlans=shiftPlansCache.filter(p=>p.date===key).sort((a,b)=>a.start.localeCompare(b.start));
+    const card=document.createElement("article");card.className="schedule-day-card"+(key===dateKey(new Date())?" is-today":"");
+    const head=document.createElement("strong");head.textContent=`${["月","火","水","木","金","土","日"][i]} ${date.getMonth()+1}/${date.getDate()}`;card.append(head);
+    if(!dayPlans.length){const empty=document.createElement("span");empty.className="schedule-day-empty";empty.textContent="予定なし";card.append(empty);}
+    dayPlans.forEach(plan=>{
+      const place=workplacesCache.find(p=>p.id===plan.workplaceId),calc=shiftPlanCalculation(plan);
+      const item=document.createElement("div");item.className="schedule-day-plan";
+      const name=document.createElement("b");name.textContent=place?.name||"勤務先不明";
+      const time=document.createElement("span");time.textContent=`${plan.start}–${plan.end}`;
+      item.append(name,time);card.append(item);
+      if(calc){totalMinutes+=calc.actualMinutes;totalPay+=calc.estimatedPay;count++;}
+    });
+    grid.append(card);
+  }
+  summary.textContent=`今週の予定：${count}件 · ${(totalMinutes/60).toFixed(1)}時間 · 給与見込み ${yen(totalPay)}`;
+  list.replaceChildren();
+  const today=dateKey(new Date());
+  const upcoming=shiftPlansCache.filter(p=>p.date>=today).sort((a,b)=>a.date.localeCompare(b.date)||a.start.localeCompare(b.start)).slice(0,30);
+  if(!upcoming.length){const p=document.createElement("p");p.className="muted";p.textContent="これからのシフト予定はありません。上のフォームから登録できます。";list.append(p);}
+  upcoming.forEach(plan=>{
+    const row=document.createElement("article");row.className="shift-plan-row";
+    const info=document.createElement("div");info.className="shift-plan-info";
+    const place=workplacesCache.find(p=>p.id===plan.workplaceId),calc=shiftPlanCalculation(plan);
+    const title=document.createElement("strong");title.textContent=`${plan.date} · ${place?.name||"勤務先不明"}`;
+    const detail=document.createElement("span");detail.textContent=`${plan.start}〜${plan.end} · 休憩 ${plan.breakMinutes}分 · ${calc?(calc.actualMinutes/60).toFixed(1)+"時間 / "+yen(calc.estimatedPay):"再計算できません"}`;
+    info.append(title,detail);
+    const remove=document.createElement("button");remove.type="button";remove.className="small-action danger-action";remove.textContent="削除";
+    remove.addEventListener("click",async()=>{if(!confirm("このシフト予定を削除しますか？"))return;shiftPlansCache=shiftPlansCache.filter(p=>p.id!==plan.id);await setValue(SHIFT_PLANS_KEY,shiftPlansCache);renderShiftPlans();showToast("シフト予定を削除しました");});
+    row.append(info,remove);list.append(row);
+  });
+  const dash=document.querySelector("#shiftEmpty");
+  if(dash){
+    dash.replaceChildren();
+    if(!upcoming.length){const span=document.createElement("span");span.className="empty-icon";span.textContent="▣";const wrap=document.createElement("div");const b=document.createElement("b");b.textContent="勤務予定はまだありません";const p=document.createElement("p");p.textContent="WORKでシフトを登録すると、ここに表示されます。";wrap.append(b,p);dash.append(span,wrap);}
+    else{const wrap=document.createElement("div");const b=document.createElement("b");b.textContent="次の勤務予定";const p=document.createElement("p");p.textContent=upcoming.slice(0,3).map(plan=>{const place=workplacesCache.find(x=>x.id===plan.workplaceId);return `${plan.date} ${plan.start}〜${plan.end} · ${place?.name||"勤務先"}`;}).join(" ／ ");wrap.append(b,p);dash.append(wrap);}
+  }
+}
+function updateShiftPlanEstimate(){
+  const place=workplacesCache.find(p=>p.id===document.querySelector("#shiftPlanPlace")?.value);
+  const result=calculateWork(document.querySelector("#shiftPlanStart")?.value,document.querySelector("#shiftPlanEnd")?.value,document.querySelector("#shiftPlanBreak")?.value,place?.hourlyWage||0);
+  const hours=document.querySelector("#shiftPlanHours"),pay=document.querySelector("#shiftPlanPay");
+  if(hours)hours.textContent=result?(result.actualMinutes/60).toFixed(2)+"時間":"—";
+  if(pay)pay.textContent=result?yen(result.estimatedPay):"—";
 }
 function renderWorkplaces() {
   const list=document.querySelector("#workplaceList");
@@ -274,6 +345,21 @@ async function initializeWork(){
     await setValue(WORKPLACES_KEY,workplacesCache);
   }
   renderWorkplaces();renderWorkRecords();resetWorkRecordForm();
+  document.querySelector("#shiftPlanDate").value=localDateString();
+  renderShiftPlans();
+  document.querySelector("#schedulePrevWeek").addEventListener("click",()=>{scheduleWeekStart.setDate(scheduleWeekStart.getDate()-7);renderShiftPlans();});
+  document.querySelector("#scheduleNextWeek").addEventListener("click",()=>{scheduleWeekStart.setDate(scheduleWeekStart.getDate()+7);renderShiftPlans();});
+  ["#shiftPlanPlace","#shiftPlanStart","#shiftPlanEnd","#shiftPlanBreak"].forEach(selector=>document.querySelector(selector).addEventListener("input",updateShiftPlanEstimate));
+  document.querySelector("#shiftPlanForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const workplaceId=document.querySelector("#shiftPlanPlace").value,date=document.querySelector("#shiftPlanDate").value,start=document.querySelector("#shiftPlanStart").value,end=document.querySelector("#shiftPlanEnd").value,breakMinutes=Number(document.querySelector("#shiftPlanBreak").value);
+    const place=workplacesCache.find(p=>p.id===workplaceId),calc=place&&calculateWork(start,end,breakMinutes,place.hourlyWage);
+    if(!place||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!start||!end||!Number.isInteger(breakMinutes)||breakMinutes<0||!calc){showToast("勤務先・日付・時刻・休憩時間を確認してください");return;}
+    if(shiftPlansCache.length>=500){showToast("シフト予定は500件まで保存できます");return;}
+    const plan={id:makeId(),workplaceId,date,start,end,breakMinutes,hourlyWage:place.hourlyWage,createdAt:new Date().toISOString()};
+    try{shiftPlansCache=[...shiftPlansCache,plan];await setValue(SHIFT_PLANS_KEY,shiftPlansCache);renderShiftPlans();document.querySelector("#shiftPlanForm").reset();document.querySelector("#shiftPlanDate").value=date;document.querySelector("#shiftPlanBreak").value="0";updateShiftPlanEstimate();showToast("シフト予定を登録しました");}
+    catch(error){shiftPlansCache=shiftPlansCache.filter(p=>p.id!==plan.id);showToast("シフト予定を保存できませんでした");}
+  });
   document.querySelector("#workplaceForm").addEventListener("submit",async event=>{
     event.preventDefault();const name=document.querySelector("#workplaceName").value.trim(),wage=Number(document.querySelector("#workplaceWage").value);
     if(!name||!Number.isInteger(wage)||wage<1||wage>100000){showToast("勤務先名と時給を確認してください");return;}
