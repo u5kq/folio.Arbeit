@@ -55,31 +55,83 @@
       </section>
       <section class="pocket-card pocket-shortcut-guide" id="shortcutGuide" aria-labelledby="shortcutGuideTitle">
         <div class="pocket-history-heading"><div><span class="pocket-kicker">IPHONE SHORTCUTS</span><h2 id="shortcutGuideTitle">📲 ワンタップで自動記録</h2></div><span class="pocket-sparkle">⚡</span></div>
-        <p class="pocket-shortcut-lead">iPhoneの「ショートカット」アプリとつなぐと、金額などを入力して、このノートに自動で記録できます。最初に一度だけ設定すればOK！</p>
-        <div class="pocket-shortcut-callout"><strong>できること</strong><span>金額を入力 → カテゴリを選ぶ → メモを入力 → folio.に自動登録！</span></div>
-        <details class="pocket-shortcut-details">
-          <summary>支出ショートカットの作り方（くわしく）</summary>
-          <ol>
-            <li><strong>ショートカット</strong>アプリを開き、右上の「＋」から新規作成。名前を「支出を登録」にします。</li>
-            <li>「アクションを追加」から<strong>「入力を要求」</strong>を追加。質問を「いくら使った？」、入力の種類を「数字」にします。</li>
-            <li>「リスト」アクションに「おやつ・おもちゃ・本・文房具・そのほか」を登録し、「リストから選択」を追加します。</li>
-            <li>もう一度「入力を要求」を追加。質問を「何に使った？」、種類を「テキスト」にします。</li>
-            <li>「現在の日付」を追加し、「日付をフォーマット」で形式をカスタム「yyyy-MM-dd」にします。</li>
-            <li>カテゴリとメモをそれぞれ<strong>「URLエンコード」</strong>アクションに通します。</li>
-            <li>「テキスト」アクションに下のURLを作り、末尾の各項目へ対応するマジック変数を順番に入れます。</li>
-            <li>そのテキストを「URL」アクションに渡し、最後に<strong>「URLを開く」</strong>を追加します。</li>
-            <li>右上の完了を押して保存。ショートカットの詳細から「ホーム画面に追加」すると、ホーム画面から起動できます。</li>
+        <p class="pocket-shortcut-lead">iPhoneの「ショートカット」アプリに登録しておくと、ホーム画面のボタンを押すだけで、おこづかいノートに収入・支出を自動で追加できます。金額やカテゴリは実行するたびに入力できるよ。</p>
+        <div class="pocket-shortcut-callout"><strong>完成すると、こうなるよ！</strong><span>ホーム画面の「支出を記録」をタップ → 金額を入力 → 使いみちを選ぶ → メモを入力 → おこづかいノートが開いて自動登録！</span><span>日付は実行した日を自動で使うので、毎回入力しなくてOK。</span></div>
+
+        <div class="pocket-shortcut-overview">
+          <strong>はじめる前に確認しよう</strong>
+          <ul>
+            <li>iPhoneにApple標準の「ショートカット」アプリが入っていること。</li>
+            <li>この「おこづかいノート」を一度Safariで開けること。</li>
+            <li>最初の設定は、支出用・収入用それぞれ約5〜10分が目安。</li>
+          </ul>
+          <p>※このページだけでショートカットを自動インストールする機能はありません。下の手順どおりに一度作れば、次からはホーム画面から使えます。</p>
+        </div>
+
+        <details class="pocket-shortcut-details" open>
+          <summary>① 支出を自動記録するボタンを作る（最初の設定）</summary>
+          <ol class="pocket-shortcut-steps">
+            <li><strong>「ショートカット」アプリを開く</strong><span>iPhoneのアプリ一覧から「ショートカット」を開きます。見つからない場合は、ホーム画面を下にスワイプして「ショートカット」と検索します。</span></li>
+            <li><strong>新しいショートカットを作る</strong><span>画面右上の「＋」をタップ。画面上部の名前をタップして「支出を記録」に変更します。</span></li>
+            <li><strong>金額を聞くアクションを追加</strong><span>「アクションを検索」で「入力を要求」と検索して追加します。質問は「いくら使った？」、入力の種類は「数字」にします。これが金額の入力画面になります。</span></li>
+            <li><strong>カテゴリを選べるようにする</strong><span>「リスト」アクションを追加し、項目を1行ずつ「おやつ」「おもちゃ」「本」「文房具」「そのほか」と入力します。その下に「リストから選択」を追加します。これで実行時に使いみちを選べます。</span></li>
+            <li><strong>メモを聞くアクションを追加</strong><span>もう一度「入力を要求」を追加します。質問は「何に使った？」、入力の種類は「テキスト」にします。メモがいらないときは空欄のまま進められます。</span></li>
+            <li><strong>今日の日付を用意する</strong><span>「現在の日付」を追加し、その次に「日付をフォーマット」を追加します。日付の形式を「カスタム」にし、書式を <code>yyyy-MM-dd</code> にします。例：2026年12月26日 → <code>2026-12-26</code>。</span></li>
+            <li><strong>カテゴリとメモをURL用に変換</strong><span>「URLエンコード」アクションを追加し、入力に「リストから選択」の結果（選んだカテゴリ）を指定します。もう1つ追加し、入力に「メモ」の結果を指定します。日本語やスペースをURLで正しく送るための大切な手順です。</span></li>
+            <li><strong>記録先URLを組み立てる</strong><span>「テキスト」アクションを追加し、下のURLを入力します。説明中の【 】部分は文字のまま残さず、キーボード上の「変数を選択」などから、対応する結果を差し込みます。</span></li>
+            <li><strong>URLを開く</strong><span>「URL」アクションを追加し、入力に直前の「テキスト」の結果を指定します。その次に「URLを開く」を追加します。これで、完成したURLを開いたときに記録されます。</span></li>
+            <li><strong>保存してテストする</strong><span>「完了」をタップします。ショートカット一覧に「支出を記録」ができたら、一度実行して少額でテスト。おこづかいノートに戻り、履歴に1件追加されているか確認します。</span></li>
           </ol>
-          <p class="pocket-shortcut-template-label">URLの土台（変数を入れて完成させます）</p>
-          <code class="pocket-shortcut-template">https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=【金額】&amp;category=【エンコードしたカテゴリ】&amp;memo=【エンコードしたメモ】&amp;date=【日付】</code>
-          <button type="button" class="pocket-shortcut-copy" data-copy="https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=">URLの土台をコピー</button>
+          <p class="pocket-shortcut-template-label">テキストアクションに入れるURLの形</p>
+          <code class="pocket-shortcut-template">https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=【金額の結果】&amp;category=【エンコードしたカテゴリ】&amp;memo=【エンコードしたメモ】&amp;date=【フォーマットした日付】</code>
+          <p class="pocket-shortcut-hint">【金額の結果】＝最初の「入力を要求」の結果<br>【エンコードしたカテゴリ】＝カテゴリ選択結果をURLエンコードした結果<br>【エンコードしたメモ】＝メモ入力結果をURLエンコードした結果<br>【フォーマットした日付】＝日付をフォーマットした結果</p>
+          <button type="button" class="pocket-shortcut-copy" data-copy="https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=out&amp;amount=&amp;category=&amp;memo=&amp;date=">支出用URLの土台をコピー</button>
         </details>
+
         <details class="pocket-shortcut-details">
-          <summary>収入ショートカットの作り方</summary>
-          <p>上の支出用を複製して、名前を「収入を登録」に変更。カテゴリを「おこづかい・お手伝い・お祝い・そのほか」にし、URLの <code>type=out</code> を <code>type=in</code> に変更すればOKです。</p>
+          <summary>② 収入を自動記録するボタンを作る</summary>
+          <ol class="pocket-shortcut-steps">
+            <li><strong>支出用を複製する</strong><span>ショートカット一覧で「支出を記録」を長押しし、「複製」を選びます。複製した方の名前を「収入を記録」に変更します。</span></li>
+            <li><strong>カテゴリの候補を変更する</strong><span>リストの中身を「おこづかい」「お手伝い」「お祝い」「そのほか」に変更します。</span></li>
+            <li><strong>質問文を変更する</strong><span>金額の質問を「いくらもらった？」に、メモの質問を「どんなお金？」などに変更します。</span></li>
+            <li><strong>URLの種類を変更する</strong><span>「テキスト」アクションのURL内にある <code>type=out</code> を <code>type=in</code> に変更します。それ以外の変数はそのままでOKです。</span></li>
+            <li><strong>保存してテストする</strong><span>「完了」をタップして、少額のテスト収入を登録します。履歴に「もらった」記録が追加されているか確認してください。</span></li>
+          </ol>
+          <code class="pocket-shortcut-template">https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=in&amp;amount=【金額】&amp;category=【エンコードしたカテゴリ】&amp;memo=【エンコードしたメモ】&amp;date=【フォーマットした日付】</code>
+          <button type="button" class="pocket-shortcut-copy" data-copy="https://u5kq.github.io/folio.Arbeit/pocket.html?quick=1&amp;type=in&amp;amount=&amp;category=&amp;memo=&amp;date=">収入用URLの土台をコピー</button>
         </details>
-        <p class="pocket-shortcut-warning">⚠️ このショートカットは、URLを開くとすぐに記録します。最初は少額のテストで確認してください。記録はショートカットを実行した端末の中に保存されます。別の端末とは自動同期されません。</p>
-        <p class="pocket-shortcut-note">※このページからショートカットを直接インストールするには、AppleのiCloud共有リンクが必要です。ここでは、誰でも自分で作れる手順を公開しています。</p>
+
+        <details class="pocket-shortcut-details">
+          <summary>③ ホーム画面にボタンを置く</summary>
+          <ol class="pocket-shortcut-steps">
+            <li>「ショートカット」アプリで作った「支出を記録」の右上にあるメニュー（…）を開きます。</li>
+            <li>ショートカット名の横にある詳細メニュー、または共有メニューから「ホーム画面に追加」を選びます（iOSのバージョンにより表示位置や名前が異なる場合があります）。</li>
+            <li>表示名を「支出を記録」など分かりやすい名前にして「追加」をタップします。</li>
+            <li>同じ手順で「収入を記録」も追加します。</li>
+          </ol>
+          <p>ホーム画面に2つのアイコンができたら設定完了！次からは使いたい方をタップするだけです。</p>
+        </details>
+
+        <div class="pocket-shortcut-howto">
+          <strong>④ 毎日の使い方はこれだけ！</strong>
+          <div><b>支出のとき</b><span>「支出を記録」→ 金額 → カテゴリ → メモ → 自動登録</span></div>
+          <div><b>収入のとき</b><span>「収入を記録」→ 金額 → カテゴリ → メモ → 自動登録</span></div>
+          <div><b>登録後</b><span>おこづかいノートが開き、「自動で記録したよ！」と表示されます。履歴と残高も確認できます。</span></div>
+        </div>
+
+        <details class="pocket-shortcut-details">
+          <summary>⑤ うまく記録できないときは？</summary>
+          <ul class="pocket-shortcut-troubleshoot">
+            <li><strong>ページは開くけれど記録されない</strong><span>金額が数字になっているか、カテゴリが空欄でないか、日付が <code>yyyy-MM-dd</code> 形式か確認します。</span></li>
+            <li><strong>日本語のカテゴリやメモが文字化けする</strong><span>カテゴリとメモの両方に「URLエンコード」を使っているか確認します。</span></li>
+            <li><strong>支出が登録できない</strong><span>入力した金額が現在の残高を超えていないか確認します。残高より大きい支出は登録されません。</span></li>
+            <li><strong>同じ記録が2回入った</strong><span>実行後にページを何度も再読み込みせず、まず履歴を確認してください。誤って重複した場合は履歴から不要な方を削除できます。</span></li>
+            <li><strong>ボタンを押しても何も起きない</strong><span>Safariでこのページが開けるか、ショートカットの最後に「URLを開く」があるか確認します。</span></li>
+          </ul>
+        </details>
+
+        <p class="pocket-shortcut-warning">⚠️ 実行すると確認画面をはさまずに記録します。最初は必ず少額でテストしてください。入力を間違えた場合は「おかねのきろく」から編集・削除できます。未来の日付や存在しない日付は登録できません。</p>
+        <p class="pocket-shortcut-note">大切：記録はショートカットを実行した端末の中に保存されます。iCloudなどでアプリのデータが自動同期されるわけではありません。別の端末へ移す場合は「きろくをおひっこし」のバックアップを使ってください。ショートカットの画面やアクション名はiOSのバージョンによって少し異なる場合があります。</p>
       </section>
       <section class="pocket-insights" aria-label="貯金と月ごとの記録">
         <article class="pocket-card pocket-goal-card">
