@@ -260,6 +260,38 @@
             <button class="theme-option" type="button" data-theme-choice="system" aria-pressed="false"><span class="theme-preview system-preview">◐</span><b>システム</b><small>端末設定に合わせる</small></button>
           </div>
         </div>
+        <section class="panel-card tax-profile-panel" aria-labelledby="taxProfileTitle">
+          <div class="panel-title"><h2 id="taxProfileTitle">制度プロフィール</h2><span class="tag">すべて任意</span></div>
+          <p class="form-hint">税金・扶養・社会保険の制度を確認するための基本情報です。生年月日・氏名・住所・家族の個人情報は入力しません。入力内容はこの端末内に保存されます。</p>
+          <div class="tax-profile-fields">
+            <label class="onboarding-field">年齢区分
+              <select id="taxProfileAge">
+                <option value="">未選択</option><option value="under16">16歳未満</option><option value="16-17">16〜17歳</option><option value="18">18歳</option><option value="19-22">19〜22歳</option><option value="23plus">23歳以上</option><option value="unknown">回答しない</option>
+              </select>
+            </label>
+            <label class="onboarding-field">現在の立場
+              <select id="taxProfileStudent">
+                <option value="">未選択</option><option value="junior-high">中学生</option><option value="high-school">高校生</option><option value="university">大学生</option><option value="junior-college">短期大学生</option><option value="vocational">専門学校生</option><option value="other-student">その他の学生</option><option value="not-student">学生ではない</option><option value="unknown">回答しない</option>
+              </select>
+            </label>
+            <label class="onboarding-field">収入の種類
+              <select id="taxProfileIncome">
+                <option value="">未選択</option><option value="salary-only">給与収入のみ</option><option value="salary-other">給与収入と給与以外の収入</option><option value="other-only">給与以外の収入のみ</option><option value="none">現在は収入なし</option><option value="unknown">わからない・回答しない</option>
+              </select>
+            </label>
+            <label class="onboarding-field">契約上の週の所定労働時間（任意・時間）
+              <input id="taxProfileWeeklyHours" type="number" min="0" max="168" step="0.5" inputmode="decimal" placeholder="例：20">
+            </label>
+            <label class="onboarding-field">勤務先の従業員規模（任意）
+              <select id="taxProfileEmployerSize">
+                <option value="">未選択</option><option value="under50">50人以下</option><option value="51-100">51〜100人</option><option value="101-500">101〜500人</option><option value="501plus">501人以上</option><option value="unknown">わからない・回答しない</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions"><button class="primary-button" id="saveTaxProfile" type="button">制度プロフィールを保存</button></div>
+          <p class="tax-profile-status" id="taxProfileStatus" aria-live="polite">まだ保存されていません。</p>
+          <p class="form-hint">この情報だけで税額・扶養資格・社会保険加入を確定することはできません。次の段階で、制度ごとに必要な条件と確認先を追加します。</p>
+        </section>
         <div class="panel-card"><h2>基本設定</h2><p class="muted">初回設定した内容は、ここからいつでも変更できます。</p><div class="settings-fields"><label class="onboarding-field">ニックネーム（任意）<input id="settingDisplayName" type="text" maxlength="20" placeholder="アプリ内の表示名"></label><label class="onboarding-field">勤務先の呼び名（任意）<input id="settingWorkplace" type="text" maxlength="30" placeholder="例：アルバイト先"></label><label class="onboarding-field">時給（円・任意）<input id="settingHourlyWage" type="number" min="0" max="100000" inputmode="numeric" placeholder="未設定"></label><label class="onboarding-field">貯金目標（円・任意）<input id="settingSavingGoal" type="number" min="0" max="100000000" inputmode="numeric" placeholder="未設定"></label></div><div class="button-row"><button class="secondary-button" id="saveBasicSettings" type="button">基本設定を保存</button></div></div><div class="panel-card"><h2>データ管理</h2><p class="muted">端末内のデータをJSON形式で保存・復元できます。復元・初期化の前には、現在のデータを自動でバックアップします。</p><div class="button-row"><button class="secondary-button" id="exportButton" type="button">データを書き出す</button><button class="secondary-button" id="importButton" type="button">バックアップを復元</button><button class="secondary-button" id="resetDataButton" type="button">データを初期化</button><input id="importFile" type="file" accept="application/json,.json" hidden></div></div>
         <p class="privacy-note">データはこの端末のブラウザ内に保存されます。現時点ではアカウント登録やクラウド同期はありません。</p>
       </section>
