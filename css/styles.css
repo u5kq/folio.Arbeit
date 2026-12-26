@@ -404,3 +404,20 @@
 .payroll-deduction-note{font-size:9px;line-height:1.7;color:var(--muted);margin:7px 0}
 .payroll-record-breakdown{display:block;margin-top:5px;color:var(--muted);font-size:9px;line-height:1.7;overflow-wrap:anywhere}
 :root[data-theme="dark"] .payroll-breakdown-fields{background:#293246}
+
+/* STEP 29: payroll statement comparison */
+.payroll-compare-panel{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface-soft,var(--surface))}
+.payroll-compare-select{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;font-size:10px;color:var(--muted)}
+.payroll-compare-select input{width:17px;height:17px;accent-color:var(--accent)}
+.payroll-compare-result{display:grid;gap:9px}
+.payroll-compare-warning{margin:0;padding:9px 11px;border-radius:10px;background:#fff2d8;color:#765b2b;font-size:10px;line-height:1.6}
+.payroll-compare-table{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.payroll-compare-row{display:grid;grid-template-columns:minmax(70px,.9fr) minmax(55px,1fr) minmax(55px,1fr);gap:6px;align-items:center;padding:9px;border-bottom:1px solid var(--line)}
+.payroll-compare-row:last-child{border-bottom:0}
+.payroll-compare-row>span{font-size:10px;color:var(--muted)}
+.payroll-compare-row>b{font-size:10px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.payroll-compare-row>small{grid-column:2/4;text-align:right;font-size:9px;color:var(--muted)}
+.payroll-compare-note{margin:0;font-size:9px;line-height:1.7;color:var(--muted)}
+.mode-switch-link{font-size:10px;font-weight:800;color:var(--accent-strong,var(--accent));text-decoration:none;white-space:nowrap}
+.install-button{border:0;border-radius:99px;padding:8px 11px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:430px){.topbar-actions{gap:6px}.status-pill{display:none}.mode-switch-link{font-size:9px}.install-button{font-size:9px;padding:8px}}
