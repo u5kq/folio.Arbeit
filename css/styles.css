@@ -223,3 +223,18 @@
 .scenario-chart-item strong{font-size:10px;white-space:nowrap}
 :root[data-theme="dark"] .simulation-scenario-chart{background:#293246}
 @media(max-width:360px){.scenario-chart-item{grid-template-columns:minmax(52px,.9fr) minmax(50px,1.5fr) auto;gap:6px}.scenario-chart-item strong{font-size:9px}}
+
+/* STEP 13: month-by-month work plan for annual forecast */
+.simulation-year-plan{display:grid;gap:10px;margin-top:14px}
+.simulation-year-month{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft,var(--surface))}
+.simulation-year-month-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.simulation-year-month-heading strong{font-size:11px}
+.simulation-year-month-heading span{font-size:11px;font-weight:800}
+.simulation-year-input-label{display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,110px);align-items:center;gap:10px;padding:6px 0;font-size:10px}
+.simulation-year-input-label+ .simulation-year-input-label{border-top:1px solid var(--line)}
+.simulation-year-input-label input{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);padding:0 9px;font:inherit;font-size:11px}
+.simulation-year-total{display:flex;justify-content:space-between;gap:10px;padding:13px;border-radius:13px;background:#fff3e6;margin-top:12px;font-size:10px}
+.simulation-year-total strong{font-size:14px}
+:root[data-theme="dark"] .simulation-year-month{background:#293246}
+:root[data-theme="dark"] .simulation-year-total{background:#454332}
+.simulation-projection{grid-template-columns:repeat(6,minmax(0,1fr))}
