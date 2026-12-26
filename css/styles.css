@@ -238,3 +238,19 @@
 :root[data-theme="dark"] .simulation-year-month{background:#293246}
 :root[data-theme="dark"] .simulation-year-total{background:#454332}
 .simulation-projection{grid-template-columns:repeat(6,minmax(0,1fr))}
+
+/* STEP 14: tax, dependent and social insurance guide */
+.tax-guide-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface-soft,var(--surface));font-size:9px;margin:12px 0}
+.tax-guide-meta span{color:var(--muted)}
+.tax-guide-list{display:grid;gap:10px;margin-top:14px}
+.tax-guide-item{padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-soft,var(--surface))}
+.tax-guide-kicker{font-size:8px;letter-spacing:.08em;font-weight:800;color:#b77a56}
+.tax-guide-item h3{font-size:12px;margin:4px 0 7px}
+.tax-guide-item p{font-size:10px;line-height:1.75;color:var(--muted);margin:0 0 8px}
+.tax-guide-item a{display:block;width:fit-content;max-width:100%;font-size:10px;font-weight:700;color:#b77a56;text-decoration:underline;text-underline-offset:3px;margin-top:6px;overflow-wrap:anywhere}
+.tax-guide-warning{margin-top:13px;padding:13px;border:1px solid #e8c69f;border-radius:13px;background:#fff8ed}
+.tax-guide-warning strong{font-size:10px;color:#805b3d}
+.tax-guide-warning p{font-size:10px;line-height:1.7;color:#756454;margin:6px 0 0}
+:root[data-theme="dark"] .tax-guide-item{background:#293246}
+:root[data-theme="dark"] .tax-guide-warning{background:#3d3832;border-color:#76634d}
+:root[data-theme="dark"] .tax-guide-warning strong,:root[data-theme="dark"] .tax-guide-warning p{color:#f0dfc8}
